@@ -1,0 +1,141 @@
+# UBMPC Nexus — Master Development Blueprint V1.1
+
+**Project:** UBMPC Nexus  
+**Main interface:** Nexus Terminal  
+**Owner:** UBMPC  
+**Status:** Phase 1.1 authorised; controlled execution  
+**Baseline:** Original V1.0 preserved at [MASTER_BLUEPRINT_V1.0.md](MASTER_BLUEPRINT_V1.0.md)
+
+## 1. Authority and change control
+
+This V1.1 document consolidates the original V1.0 blueprint, unanimous ChatGPT/Claude/Gemini design review, and owner decisions recorded before Phase 1.1 Master Approval. V1.0 is preserved unchanged as the historical baseline. If a conflict is found, do not silently overwrite the baseline: record the discrepancy and apply the latest explicit owner decision and approved consolidated specification.
+
+The owner is the final authority. Phase 1.1 Master Approval has been granted. Work must proceed in controlled steps with tests and owner confirmation of completed milestones. No paid subscription, additional cloud provider, purchase, or functionality outside the approved scope is authorised. Technical implementation must not be expanded into later phases.
+
+ChatGPT is integration lead and consolidates routine technical choices. Claude and Gemini provide independent review when their tools permit. Unanimous review agreement and separate owner Master Approval remain mandatory for material design changes or work outside this approved scope. Routine technical disagreements are resolved through documentation, engineering judgement and staging tests, not repeated owner debates.
+
+## 2. Product objective and scope
+
+Nexus is a private, multi-asset financial intelligence and trading decision-support platform. The complete Nexus Terminal interface is built from the beginning, while only the BTC trading-intelligence workflow becomes operational in the initial release.
+
+### Nine main navigation sections
+1. Overview
+2. Markets
+3. Intelligence
+4. Newsroom
+5. Signals
+6. Risk Centre
+7. Research Lab
+8. Performance
+9. Settings
+
+A persistent header notification bell opens a dedicated Notifications page. Notifications is not a tenth main navigation section.
+
+All sections must be navigable and professionally laid out. Any non-operational capability must display an explicit Work in Progress state. No fake live values, fabricated charts, signals, news, backtest results or paper-trading performance may be shown.
+
+### Operational priority
+BTC is the only initially fully operational trading-intelligence instrument. Scope includes validated live market data, freshness/latency controls, technical and market-structure analysis, range detection, regime identification, relevant news/catalysts, reliable derivatives metrics where available, long/short opportunity detection, entry/stop/target and R:R calculations, signal lifecycle and invalidation, independent risk gating, historical research, backtesting foundations and paper trading.
+
+ETH/SOL and a small cross-asset catalogue may be listed or show basic market visibility where reliable data exists, but must not be represented as fully operational. Other assets and future modules remain clearly marked WIP. No live order execution, exchange trading credentials or real-money order placement is authorised in Phase 1.
+
+## 3. Dashboard and placeholders
+
+Every future or not-yet-operational page must clearly state that its interface is prepared but its underlying functionality is not operational. Placeholder pages must not import or subscribe to market-data services. A shared placeholder component and explicit capability status are preferred. Page presence is not evidence of feature completion.
+
+## 4. Approved technical direction
+
+- Backend: Python, FastAPI, Pydantic; Pandas/NumPy where justified.
+- Frontend: React, TypeScript and Vite.
+- Database: PostgreSQL from Day 1, with Alembic migrations.
+- Configuration: validated YAML/environment configuration; secrets never committed.
+- Testing: pytest plus appropriate frontend tests.
+- Time: UTC storage; configurable display timezone.
+- Runtime: VPS/cloud-first; services continue independently of the owner's device/browser.
+- Process management: systemd/scheduler initially; avoid adding Celery, Redis or other infrastructure unless a documented need is demonstrated.
+- Development, staging and production are separated. Staging may share the VPS only if isolation and resource limits are demonstrably safe; otherwise revisit within approved provider/cost constraints.
+- Secure SSH, firewall, HTTPS, least privilege, protected secrets, service health checks, security updates, backups and recovery tests are required.
+
+Material stack changes require documented rationale and governance review. No second cloud provider is allowed. VPS and backup storage should use the same provider; backup isolation must still be enforced.
+
+## 5. Data, signal and risk integrity
+
+Market data is WebSocket-first where supported, with REST snapshots/recovery. Track source, receipt and processing timestamps, age, provider and feed health. Detect gaps, stale/out-of-order updates and reconnect safely. Stale, incomplete or untrusted data suppresses dependent actionable signals.
+
+Signals have explicit generation time, observed/current price, entry zone, stop, targets, rationale, quality/confidence basis, freshness, expiry and invalidation. NO TRADE is a valid outcome. No unsupported precision or guaranteed probability claims.
+
+Risk is an independent veto layer. Position size derives from explicitly selected trading account/wallet balance, acceptable risk and stop distance—not maximum leverage or an assumed main wallet. The owner can manually enter/change the active trading balance at any time. Future wallet connections may retrieve balances but cannot remove manual override. Risk configuration must not bypass the risk engine. Illustrative risk percentages in V1.0 are examples, not final owner-set values.
+
+Historical, simulated and live records remain distinct. Phase 1 uses paper trading only; no live execution.
+
+## 6. Time integrity
+
+Chrony is the sole clock discipliner; competing time daemons are disabled. Use multiple independent time sources with consistent leap/smear policy, and monitor offset, dispersion, delay, source health and monotonic-clock sanity. Exact sources and thresholds are verified during setup. Untrusted clock state suppresses actionable signals.
+
+## 7. Backup, recovery and Data Management Centre
+
+Owner-selected critical-record RPO target: maximum 15 minutes, conditional on successful WAL archiving and provider/VPS availability. This is not an unconditional guarantee during outages, archive failure, disk exhaustion or loss of unarchived WAL. A one-hour RTO is a planning target unless separately confirmed as an owner-selected guarantee.
+
+PostgreSQL base backups plus WAL/PITR are stored off-VPS in same-provider object storage, with separate project/account boundary where available without an additional subscription. Backup credentials are isolated and write-restricted/append-only where supported. Verify object-lock; if unavailable, use the strongest feasible versioning/deletion-denied fallback and document the limitation. Encryption is client-side; keys are held outside the VPS/provider and key recovery is included in restore drills. Protect the minimum usable base-backup plus WAL chain.
+
+WAL design is settled: fixed single-row UPSERT heartbeat every 5 minutes; archive_timeout 300 seconds; local WAL checker every 2 minutes; internal archive freshness threshold 8 minutes, validated in staging; Better Stack heartbeat period 5 minutes and grace 15 minutes subject to free-plan verification; monitor pg_stat_archiver, remote WAL object presence, disk headroom, failures, autovacuum/dead tuples and weekly WAL/archive growth. Application-level verification supplements but does not replace the fixed heartbeat. The 15-minute RPO remains conditional.
+
+### Data Management Centre boundaries
+Phase 1.1 establishes schemas and foundations for retention policies, backup records, export manifests, protected audit tombstones and recovery-chain safeguards, plus the interface shell. Before substantial operational BTC data accumulates in production, full enforcement must pass staging tests:
+- Per-category retention; unconfigured means Not Yet Set; no automatic deletion until explicitly configured; FOREVER is allowed.
+- Soft-delete with 30-day recovery grace period; Recently Deleted supports restore and earlier permanent deletion with explicit confirmation.
+- Scheduled retention deletion runs automatically once configured, with advance warnings and accurate counts/date ranges; no percentage-based pause.
+- Audit records excluded from automatic deletion. Manual deletion only via protected override and second confirmation, with a protected tombstone recording the deletion event.
+- Backup retention has an independent configurable schedule and is not shortened by live-data deletion.
+- Protect the minimum usable recovery chain from deletion.
+- Export-before-delete: create export, reread and verify row/schema/checksum/manifest; any failure aborts the batch.
+- User's Export Completed action is an attestation, not proof that an external file is valid.
+
+No production BTC data accumulation before these DMC safeguards pass staging.
+
+## 8. Monitoring and notifications
+
+Better Stack free plan is the selected external monitor (Option B). If its free tier cannot repeat external outage alerts every 15 minutes, accept available initial/recovery emails; do not purchase a paid plan solely for repeats or add another monitoring provider. Nexus repeats internal CRITICAL alerts every 15 minutes while operational. If Better Stack free lacks SSH/TCP monitoring, use HTTPS external check plus internal SSH alert and document the gap. One transactional email relay is permitted, free-tier preferred; no paid plan without approval.
+
+Notification dimensions are separate: severity, fault state (ACTIVE/RESOLVED), acknowledgement (ACKNOWLEDGED/UNACKNOWLEDGED) and read state (READ/UNREAD). Reading or acknowledging does not resolve an incident. Verified recovery resolves it; recurrence creates a new incident; hysteresis prevents micro-flapping. If backend is unreachable, status is Unknown.
+
+Manual backup-export reminders are completion-based and user-configurable. Due time = last completion + configured interval; if no completion exists, anchor to enable time. Interval changes recalculate immediately. Downtime produces one consolidated overdue WARNING. Clicking Export Completed is an attestation only.
+
+## 9. Data and audit retention owner decisions
+
+- 30-day soft-delete grace period.
+- Restore and manual permanent deletion available from Recently Deleted with safeguards and confirmation.
+- No percentage-based pause for scheduled retention deletion.
+- Backup retention independent from live-data deletion.
+- Fully configurable backup retention, while protecting the minimum recovery chain.
+- Audit records excluded from automatic deletion; protected manual override plus second confirmation and tombstone.
+
+## 10. Phase 1.1 task scope
+
+Retain all 17 original tasks:
+1. Create project repository.
+2. Establish Python development environment.
+3. Select/provision initial VPS.
+4. Establish secure server access.
+5. Configure server operating environment.
+6. Create modular project structure.
+7. Implement configuration management.
+8. Implement multi-asset instrument management.
+9. Establish database.
+10. Implement logging/error handling.
+11. Create application controller.
+12. Establish initial API endpoints.
+13. Build complete frontend shell/dashboard navigation.
+14. Configure development, staging and production separation.
+15. Establish deployment/startup procedures.
+16. Establish automated tests.
+17. Run and verify tests.
+
+This consolidated specification adds sequencing and acceptance gates; it does not authorise premature implementation of the later Phase 1 BTC intelligence workflow or later phases. The complete dashboard shell is required in Phase 1.1, but future capabilities remain WIP.
+
+## 11. Pre-deployment verification gates
+
+Before selecting/provisioning infrastructure or enabling dependent services, verify: VPS sizing/pricing and region/latency suitability; same-provider object storage cost and isolation; object-lock/versioning availability; Better Stack free-plan limits; transactional email relay; Chrony/NTP source and leap-policy compatibility. Record source, date, result and fallback for each gate. No purchase or paid subscription without explicit owner approval.
+
+## 12. Acceptance and release governance
+
+Each task must have evidence: code/config/document references, test commands/results, environment and date. Failed gates block dependent deployment. Staging failures use documented fallback or are escalated only when they materially affect security, reliability, cost or owner requirements. No milestone is declared complete until verified and confirmed by the owner. No feature is described as operational merely because a UI or API route exists.
