@@ -2,8 +2,11 @@
 
 All notable project changes are recorded here. Dates are UTC.
 
+## 2026-12-04 — Recovery time objective confirmed
+- The owner approved a maximum 1-hour Recovery Time Objective (RTO). It is measured through restore drills and is not an unconditional guarantee during provider-wide failure or circumstances outside system control.
+
 ## 2026-12-05 — Nexus portability principle approved
-- Owner approved the infrastructure-independence and portability principle following unanimous independent ChatGPT, Claude and Gemini design agreement.
+- Owner approved the infrastructure-independence and portability principle after design-level technical review. This records the owner's approval of the principle, not unanimous approval of the subsequent PR #3 document diff.
 - Added provider-neutral core, isolated deployment definitions, repeatable/idempotent deployment, standard PostgreSQL/Alembic portability, authenticated API boundary, external production-state/secrets custody and rehearsed migration/recovery requirements.
 - Preserved the existing same-provider VPS/object-storage constraint, Phase 1.1 scope, RPO/RTO conditions and separate approval requirements for purchases, additional providers, paid services and production deployment.
 - No implementation, provider account, VPS, service, purchase or production deployment was authorized by this documentation decision.
@@ -17,8 +20,7 @@ All notable project changes are recorded here. Dates are UTC.
 - Claude and Gemini independently agreed with the eight-item correction set; this update did not implement application functionality or authorise production deployment.
 
 ## 2026-12-05 — P11-02 cloud Python environment started
-- Clarified the recovery objective from the owner's 2026-12-04 decision: maximum 1-hour RTO is an owner-approved target, measured through restore drills and not an unconditional provider-wide-failure guarantee.
-- Claude and Gemini independently agreed with the Python 3.13, uv and GitHub-hosted runner proposal; Claude's additional hardening corrections were incorporated.
+- Selected Python 3.13, uv and GitHub-hosted runners as the P11-02 technical baseline; implementation evidence is recorded separately from owner acceptance.
 - Began reproducible dependency manifest, lockfile generation, cloud CI and dependency-audit setup on `phase-1.1/p11-02-cloud-python-env`.
 - First hosted run completed Python installation, dependency sync, Ruff, mypy, pytest and pip-audit successfully; it generated the initial lockfile artifact, which was committed to the project branch as `uv.lock`.
 - A one-time narrowly scoped write job committed the first generated lockfile to the project branch, then was removed. The final workflow requires `uv lock --check` and uses read-only `contents: read` permissions.
@@ -26,7 +28,7 @@ All notable project changes are recorded here. Dates are UTC.
 - No VPS, paid service, additional provider or production infrastructure was provisioned.
 
 ## 2026-12-05 — P11-02 accepted and merged
-- Claude, Gemini and ChatGPT independently agreed that the P11-02 implementation is technically acceptable. Claude's C1–C5 corrections and additional hardening recommendations were incorporated; Gemini's remaining observations were assessed as non-blocking.
+- The owner accepted the P11-02 milestone. Reviewer attribution is not used as acceptance evidence in this entry; the hosted CI result and owner acceptance are recorded separately.
 - Final PR-head CI run #35 passed (run ID `47463581286`) on `be105be1556e0d81542b74ba4f64c42fa4810f99`.
 - The owner accepted the P11-02 milestone and approved merging PR #2.
 - PR #2, “P11-02: cloud Python development environment”, was squash-merged to `main` at commit `f90ffb3954c4c78bc78beedda43a34de832ac679`.
