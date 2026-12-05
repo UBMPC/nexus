@@ -24,6 +24,16 @@ Private browser-based Nexus Terminal → HTTPS API (FastAPI) → application/ser
 ## Hosting and resilience
 Cloud VPS from Day 1. Same provider for VPS and off-VPS object backup storage; separate backup project/account boundary where possible without another subscription. No second cloud provider. Dev/staging/prod separation is mandatory. Staging may share host only if isolation/resource controls are proven safe.
 
+## Infrastructure independence and portability
+- Nexus core application/domain logic remains provider-neutral; no provider SDK or provider-specific CLI dependency in core services.
+- Host/provider-specific provisioning and operating-system configuration live in replaceable deployment definitions, separate from backend/domain code.
+- Use compatible standard Linux, PostgreSQL + Alembic and systemd-managed services. Keep deployment reproducible and idempotent using locked dependencies and version-controlled non-secret configuration.
+- Object storage is accessed through a replaceable adapter; use S3 compatibility where available from the approved same provider, without introducing another provider solely for compatibility.
+- All clients use the authenticated, versioned API. No website, mobile or desktop client connects directly to PostgreSQL.
+- Runtime secrets, production data, backup artifacts and encryption keys stay outside the public GitHub repository. GitHub stores reviewed code and non-secret deployment definitions, not production state or the sole recovery trust anchor.
+- Provider migration is a rehearsed restore-and-cutover procedure with integrity checks, rollback and measured RPO/RTO evidence. It must not require rewriting core application logic.
+- This principle does not authorize another provider, paid service, multi-cloud, active-active deployment or future client implementation.
+
 ## Database and recovery
 PostgreSQL + Alembic. Base backups and WAL/PITR; owner-selected critical-record RPO target ≤15 minutes is conditional, not guaranteed during provider/VPS/archive failure. Client-side encryption; keys outside provider/VPS; tested key recovery. Protect minimum viable backup + WAL chain.
 
