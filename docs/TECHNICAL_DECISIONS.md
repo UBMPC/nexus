@@ -33,6 +33,7 @@ This register records settled owner decisions and consolidated technical resolut
 | TD-027 | `uv` is the dependency/lock tool; commit `uv.lock`, pin the CI `uv` release, and require `uv lock --check` plus `uv sync --locked` | Unanimous P11-02 technical review |
 | TD-028 | GitHub-hosted `ubuntu-24.04` runners provide P11-02 cloud build/CI; ephemeral runners do not replace VPS/staging verification | Unanimous P11-02 technical review |
 | TD-029 | GitHub Actions use full-SHA-pinned third-party actions, minimum `contents: read` permissions and no `pull_request_target` for untrusted test workflows | Unanimous P11-02 security review |
+| TD-030 | Recovery Time Objective (RTO): maximum 1 hour | Owner-approved target, accepted 2026-12-04; measure through restore drills; not an unconditional guarantee during provider-wide failure |
 
 ### DMC scope requirements (owner-approved)
 - Export formats: CSV, JSON and Parquet; export manifest records schema/version.
@@ -46,6 +47,6 @@ This register records settled owner decisions and consolidated technical resolut
 - Better Stack free-tier exact feature limits.
 - Email relay selection.
 - Chrony/NTP source list and leap policy.
-- Exact RTO is a planning target, not represented here as a confirmed owner guarantee.
+
 - Exact exchange/contract market-data source is not yet fixed.
 - Python 3.14 adoption is deferred; do not change the Python 3.13 baseline without a reviewed compatibility decision.
