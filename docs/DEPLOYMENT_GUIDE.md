@@ -11,7 +11,7 @@
 - The supported Python minor line is pinned in `.python-version`; `pyproject.toml` declares the compatible minimum.
 - `uv.lock` is committed and is the authoritative exact dependency resolution.
 - CI must run `uv lock --check` and `uv sync --locked --all-groups`; stale or missing lock state is a failure.
-- Runtime deployment installs only production dependencies with `uv sync --locked --no-dev`. Never resolve or upgrade dependencies during production startup.
+- Runtime deployment installs only production dependencies with `uv sync --locked --no-dev --no-build`. Never resolve or upgrade dependencies during production startup.
 - Pin the `uv` tool version in the deployment image/procedure to the version recorded in the development-environment document.
 - Dependency updates are deliberate reviewed changes to `pyproject.toml` and `uv.lock`, followed by CI and vulnerability audit.
 
