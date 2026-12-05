@@ -21,7 +21,9 @@ Core runtime dependencies in this foundation are FastAPI, Pydantic, NumPy, Panda
 - Third-party GitHub Actions are pinned to full commit SHAs.
 - Workflow default token permissions: `contents: read`.
 - Test workflow uses `pull_request`, never `pull_request_target`; no repository secrets are needed or exposed.
-- CI runs Ruff lint/format checks, strict mypy checks, pytest environment smoke tests and pip-audit. The initial lockfile was generated on the hosted runner and committed through a one-time narrowly scoped write job. That bootstrap job is removed from the final workflow; ongoing validation uses only `contents: read`.
+- CI runs Ruff lint/format checks, strict mypy checks, pytest environment smoke tests and pip-audit. At this foundation stage, strict mypy covers `tests`; as application packages are introduced, they must be added to the strict type-check scope. The initial lockfile was generated on the hosted runner and committed through a one-time narrowly scoped write job. That bootstrap job is removed from the final workflow; ongoing validation uses only `contents: read`.
+- `pip-audit` findings fail CI by default. Any accepted exception must be a named, narrowly scoped ignore with a documented rationale, owner, tracking reference and expiry/review date; never suppress findings ad hoc.
+- Psycopg is currently installed with its `binary` extra for a self-contained wheel. This bundles libpq; security updates to that bundled library arrive through an updated Psycopg binary wheel and lockfile, not the VPS operating-system package manager. Reassess this choice during VPS build design.
 - `.gitignore` excludes environment files, local database files, backups and private-key material.
 - GitHub secret scanning and push protection are repository security settings. Their actual enabled state must be verified in GitHub settings; workflow files cannot prove that account-level setting.
 
