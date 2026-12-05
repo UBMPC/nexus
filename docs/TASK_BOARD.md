@@ -5,20 +5,20 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 | ID | Task | Current status | Acceptance evidence |
 |---|---|---|---|
 | P11-01 | Repository and documentation foundation | Owner Accepted | V1.1 authority/scope wording; V1.0 truncation provenance; DMC and configured-capital consistency; measurable exit criteria; unanimous reviews; merged PR #1 and commit `95f7bc0d3f98ce0091d2ad850751f97380d04ae1` |
-| P11-02 | Cloud Python development environment | Owner Accepted | Python 3.13 pin; reproducible `pyproject.toml` and committed `uv.lock`; pinned cloud CI; dependency audit; no local-device runtime/test dependency; unanimous ChatGPT/Claude/Gemini implementation agreement; CI runs #32 and #35 passed; owner accepted and PR #2 merged to main at `f90ffb3954c4c78bc78beedda43a34de832ac679` |
+| P11-02 | Cloud Python development environment | Owner Accepted | Python 3.13 pin; reproducible `pyproject.toml` and committed `uv.lock`; pinned cloud CI; dependency audit; no local-device runtime/test dependency; CI runs #32 and #35 passed; owner accepted and PR #2 merged to main at `f90ffb3954c4c78bc78beedda43a34de832ac679` |
 | P11-03 | Select/provision initial VPS | Not Started | Verified provider/region/spec/cost/latency gate; no purchase without approval |
 | P11-04 | Secure server access | Not Started | SSH policy, key access, least privilege, tested recovery |
-| P11-05 | Server operating baseline | Not Started | Firewall, updates, time sync, storage, monitoring and health checks |
+| P11-05 | Server operating baseline | Not Started | Firewall, updates, time sync, storage, monitoring and health checks; repeatable/idempotent host baseline with provider-specific definitions isolated from application core |
 | P11-06 | Modular project structure | Not Started | Approved structure; no unnecessary empty/future modules |
 | P11-07 | Configuration management | Not Started | Validated config, safe defaults, secret separation |
 | P11-08 | Multi-asset instrument management | Not Started | Structured IDs; BTC operational boundary; other instruments clearly non-operational |
-| P11-09 | PostgreSQL and migrations | Not Started | Roles, schema, Alembic migrations and staging restore test |
+| P11-09 | PostgreSQL and migrations | Not Started | Roles, schema, Alembic migrations, documented major-version compatibility, defined minimum usable base-backup/WAL recovery chain, portable restore and staging recovery test; owner confirmation of encryption-key custodian and offline recovery-copy location before backup implementation |
 | P11-10 | Logging and error handling | Not Started | Structured logs, redaction, correlation and tested failure paths |
 | P11-11 | Application controller | Not Started | Lifecycle, configuration, dependency and health orchestration |
 | P11-12 | Initial API endpoints | Not Started | Versioned, validated, authenticated endpoints and API tests |
 | P11-13 | Complete frontend shell | Not Started | Nine navigable sections, responsive shell, WIP boundaries, bell-to-notifications page |
-| P11-14 | Environment separation | Not Started | Dev/staging/prod isolation and promotion controls |
-| P11-15 | Deployment/startup procedures | Not Started | Reproducible deploy, systemd startup/recovery, rollback and runbook |
+| P11-14 | Environment separation | Not Started | Dev/staging/prod isolation and promotion controls; production runtime secrets and data remain outside public GitHub; GitHub production deployment credentials, production environment secrets and any production deployment workflow are prohibited unless separately approved by the owner |
+| P11-15 | Deployment/startup procedures | Not Started | Idempotent reproducible deploy, systemd startup/recovery, provider-specific deployment definitions isolated, documented migration/rollback runbook and rehearsal evidence from an owner-approved staging environment; any additional host or paid resource requires separate approval, otherwise rehearsal remains gated |
 | P11-16 | Automated tests | Not Started | Backend/frontend test suites and CI or equivalent repeatable runner |
 | P11-17 | Run and verify tests | Not Started | Dated results, failed tests resolved or explicitly gated |
 
@@ -42,9 +42,22 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - `.gitignore` excludes environment files, local databases, backup files and private key material.
 - No Python runtime, dependency installation or test execution is required on the owner's Mac.
 - Run #32 passed on implementation commit `04be421dce41443c00bfa2964f7f5cd9d4867fc6` (run ID `47462949655`): Python 3.13.18; `uv lock --check` (58 packages resolved); wheel-only locked sync (56 packages installed); Ruff lint/format; strict mypy; pytest (1 passed); pip-audit (no known vulnerabilities).
-- Run #35 passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
-- Claude, Gemini and ChatGPT independently agreed that the P11-02 implementation is technically acceptable. Gemini's remaining observations were assessed as non-blocking.
-- PR #2 was squash-merged to `main` on 2026-12-05 at commit `f90ffb3954c4c78bc78beedda43a34de832ac679`. The owner confirmed acceptance and merge. This task is Owner Accepted.
+- [Run #35](https://github.com/UBMPC/nexus/actions/runs/47463581286) passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
+- On 2026-12-05, the owner replied “ok” to the explicit request to accept P11-02 and approve merging PR #2. PR #2 was squash-merged to `main` at [commit `f90ffb3954c4c78bc78beedda43a34de832ac679`](https://github.com/UBMPC/nexus/commit/f90ffb3954c4c78bc78beedda43a34de832ac679). This task is Owner Accepted.
+
+## Portability acceptance evidence
+- Core application/domain modules have no provider SDK or provider-specific CLI dependencies.
+- Host/provider-specific provisioning and operational settings are isolated in version-controlled deployment definitions.
+- On an owner-approved staging host, a second bootstrap run reports zero configuration changes; a clean rebuild reaches health-ready within a measured duration recorded in evidence.
+- No provider SDK import or provider-specific CLI invocation exists in `backend/`, verified by static inspection.
+- Repository secret scanning has zero confirmed, unremediated secret exposures; infrastructure identifiers such as hostnames, IPs, bucket endpoints, account identifiers and monitoring heartbeat URLs are absent from public templates.
+- The availability and enabled state of GitHub secret scanning and push protection are verified and recorded before P11-14 acceptance; if unavailable, an equivalent reviewed scan is recorded.
+- PostgreSQL schema is reproducible through Alembic; a verified base-backup plus complete required WAL chain can be restored using documented standard PostgreSQL tooling on compatible infrastructure.
+- Client integrations use the authenticated versioned API and do not access PostgreSQL directly.
+- Production secrets, data, backup artifacts and encryption keys are absent from the public repository.
+- GitHub production deployment credentials, production environment secrets and production deployment workflows are not authorized without separate explicit owner approval.
+- A migration/recovery rehearsal is performed only within an owner-approved staging environment. The base-backup/WAL restore and rollback test completes within 60 minutes from restore start to verified health-ready state; with healthy WAL archiving, the latest recoverable critical-record timestamp is no more than 15 minutes behind the simulated failure point. Record integrity checks, rollback readiness, duration and observed data loss. If no suitable staging environment is approved or available, the rehearsal is gated and this acceptance evidence remains incomplete. Any additional host, paid resource or second-provider rehearsal requires separate owner approval.
+- No extra provider, paid service, multi-cloud architecture or later-phase client implementation is introduced by this requirement.
 
 ## Blocking gates
 - No production BTC data accumulation before full DMC safeguards pass staging.
