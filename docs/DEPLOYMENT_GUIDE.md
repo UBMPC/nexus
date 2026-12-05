@@ -44,5 +44,15 @@ Record source, check date, result and fallback for:
 7. Promote only reviewed, tested artifacts to production with rollback plan.
 8. Do not accumulate substantial operational BTC data until full DMC safeguards pass staging.
 
+## Repeatable deployment and portability
+- Keep provider-neutral application code separate from host/provider-specific definitions under `deployment/`.
+- Store non-secret OS baseline, service-unit templates, time-sync and firewall configuration, deployment scripts and environment templates in Git. Never commit production values or secrets.
+- The host bootstrap/deployment procedure must be idempotent: repeated execution should converge safely on the documented baseline rather than create duplicate or unsafe state.
+- Use the committed `uv.lock` and pinned runtime/tool versions. Production deployment installs locked runtime dependencies only; it must not resolve or upgrade dependencies during startup.
+- Prefer standard Linux/PostgreSQL/systemd interfaces. Provider-specific APIs are permitted only behind isolated deployment/backup adapters and must have a documented replacement path.
+- Use the authenticated versioned API for all external clients. Do not expose PostgreSQL directly to websites or client applications.
+- Provider migration sequence: prepare and harden replacement host; verify time sync and access controls; deploy compatible application/runtime; restore a verified base backup and complete required WAL chain; validate schema, data integrity, health, market-data connections and risk behavior; perform controlled DNS/traffic cutover with rollback; retain the old host until owner-confirmed validation.
+- Rehearse migration in staging and record duration/data-loss evidence against approved RTO/RPO. A paid second-provider rehearsal requires separate owner approval. No second provider or additional service is authorized by this portability requirement.
+
 ## Recovery
 Document backup creation, off-VPS transfer, encryption/key custody, WAL archive freshness, chain validation, restore procedure, RPO limitations and restore-drill evidence. Loss of client-side encryption keys is a recovery failure; key recovery must be tested.
