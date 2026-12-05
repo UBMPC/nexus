@@ -2,6 +2,12 @@
 
 All notable project changes are recorded here. Dates are UTC.
 
+## 2026-12-05 — Nexus portability principle approved
+- Owner approved the infrastructure-independence and portability principle following unanimous independent ChatGPT, Claude and Gemini design agreement.
+- Added provider-neutral core, isolated deployment definitions, repeatable/idempotent deployment, standard PostgreSQL/Alembic portability, authenticated API boundary, external production-state/secrets custody and rehearsed migration/recovery requirements.
+- Preserved the existing same-provider VPS/object-storage constraint, Phase 1.1 scope, RPO/RTO conditions and separate approval requirements for purchases, additional providers, paid services and production deployment.
+- No implementation, provider account, VPS, service, purchase or production deployment was authorized by this documentation decision.
+
 ## 2026-12-05 — Phase 1.1 review corrections
 - Clarified that Master Approval covers controlled Phase 1.1 execution only, subject to dependencies, verification gates and owner confirmation; owner-return approval remains required for purchases, paid services, additional providers and production deployment.
 - Disclosed that the preserved V1.0 archival copy ends mid-sentence in Section 16 at “The mi”; no missing text was reconstructed and no complete original source was verified.
