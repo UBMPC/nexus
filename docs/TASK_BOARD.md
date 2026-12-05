@@ -4,7 +4,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 
 | ID | Task | Current status | Acceptance evidence |
 |---|---|---|---|
-| P11-01 | Repository and documentation foundation | In Progress | Preserved V1.0, consolidated V1.1, reviewed docs, branch and commit links |
+| P11-01 | Repository and documentation foundation | In Progress | V1.1 authority/scope wording; explicit V1.0 truncation provenance; DMC formats/categories/granularity; configured trading-capital distinction; measurable acceptance criteria; cross-document consistency; review verdicts and branch/commit links |
 | P11-02 | Cloud Python development environment | Not Started | Reproducible environment and dependency lock/manifest; no local-device dependency |
 | P11-03 | Select/provision initial VPS | Not Started | Verified provider/region/spec/cost/latency gate; no purchase without approval |
 | P11-04 | Secure server access | Not Started | SSH policy, key access, least privilege, tested recovery |
@@ -21,6 +21,14 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 | P11-15 | Deployment/startup procedures | Not Started | Reproducible deploy, systemd startup/recovery, rollback and runbook |
 | P11-16 | Automated tests | Not Started | Backend/frontend test suites and CI or equivalent repeatable runner |
 | P11-17 | Run and verify tests | Not Started | Dated results, failed tests resolved or explicitly gated |
+
+## Documentation acceptance checks for P11-01
+- V1.0 archival copy remains unchanged and its truncation is disclosed in V1.1 as Section 16 ending mid-sentence at “The mi”; no missing text is reconstructed.
+- V1.1 states that Master Approval covers controlled Phase 1.1 execution only and identifies owner-return gates for purchases, paid services, additional providers and production deployment.
+- DMC export formats, deletion granularities and distinct data categories are explicit and consistent across V1.1, Technical Decisions and Data Dictionary.
+- Configured trading capital is distinguished from connected wallet actual balance in V1.1, Data Dictionary and API contract.
+- Phase 1.1 exit criteria are measurable and use the Testing Guide evidence template.
+- Gemini and Claude review verdicts and any conditions are recorded; no review access failure is treated as a technical objection.
 
 ## Blocking gates
 - No production BTC data accumulation before full DMC safeguards pass staging.
