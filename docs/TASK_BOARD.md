@@ -41,7 +41,8 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Workflow permissions default to `contents: read`; no `pull_request_target` or repository secrets are used.
 - `.gitignore` excludes environment files, local databases, backup files and private key material.
 - No Python runtime, dependency installation or test execution is required on the owner's Mac.
-- Evidence includes workflow run, commit, lockfile and audit result. P11-02 remains unverified until that evidence is reviewed.
+- Strict hosted CI passed at commit `b171f105e0891bbf078775a2c160e98a8ba5ea0a`, run `47462417598` (run #25): Python 3.13, `uv lock --check`, wheel-only locked sync, Ruff lint/format, strict mypy, pytest and pip-audit.
+- The committed `uv.lock` contains exact resolved package versions and hashes. P11-02 remains In Progress until the independent implementation reviews are reconciled, the final diff is accepted and the owner confirms the milestone.
 
 ## Blocking gates
 - No production BTC data accumulation before full DMC safeguards pass staging.
