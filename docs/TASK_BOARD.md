@@ -4,8 +4,8 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 
 | ID | Task | Current status | Acceptance evidence |
 |---|---|---|---|
-| P11-01 | Repository and documentation foundation | In Progress | V1.1 authority/scope wording; explicit V1.0 truncation provenance; DMC formats/categories/granularity; configured trading-capital distinction; measurable acceptance criteria; cross-document consistency; review verdicts and branch/commit links |
-| P11-02 | Cloud Python development environment | Not Started | Reproducible environment and dependency lock/manifest; no local-device dependency |
+| P11-01 | Repository and documentation foundation | Owner Accepted | V1.1 authority/scope wording; V1.0 truncation provenance; DMC and configured-capital consistency; measurable exit criteria; unanimous reviews; merged PR #1 and commit `95f7bc0d3f98ce0091d2ad850751f97380d04ae1` |
+| P11-02 | Cloud Python development environment | In Progress | Python 3.13 pin; reproducible `pyproject.toml` and committed `uv.lock`; pinned cloud CI; dependency audit; no local-device runtime/test dependency |
 | P11-03 | Select/provision initial VPS | Not Started | Verified provider/region/spec/cost/latency gate; no purchase without approval |
 | P11-04 | Secure server access | Not Started | SSH policy, key access, least privilege, tested recovery |
 | P11-05 | Server operating baseline | Not Started | Firewall, updates, time sync, storage, monitoring and health checks |
@@ -22,13 +22,27 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 | P11-16 | Automated tests | Not Started | Backend/frontend test suites and CI or equivalent repeatable runner |
 | P11-17 | Run and verify tests | Not Started | Dated results, failed tests resolved or explicitly gated |
 
-## Documentation acceptance checks for P11-01
+## P11-01 documentation acceptance evidence
 - V1.0 archival copy remains unchanged and its truncation is disclosed in V1.1 as Section 16 ending mid-sentence at “The mi”; no missing text is reconstructed.
 - V1.1 states that Master Approval covers controlled Phase 1.1 execution only and identifies owner-return gates for purchases, paid services, additional providers and production deployment.
 - DMC export formats, deletion granularities and distinct data categories are explicit and consistent across V1.1, Technical Decisions and Data Dictionary.
 - Configured trading capital is distinguished from connected wallet actual balance in V1.1, Data Dictionary and API contract.
 - Phase 1.1 exit criteria are measurable and use the Testing Guide evidence template.
-- Gemini and Claude review verdicts and any conditions are recorded; no review access failure is treated as a technical objection.
+- Gemini and Claude independently agreed with the correction set.
+- Documentation foundation PR #1 was merged to main at commit `95f7bc0d3f98ce0091d2ad850751f97380d04ae1`; owner confirmed proceeding after the merge. This task is Owner Accepted.
+
+## P11-02 acceptance criteria
+- A clean GitHub-hosted `ubuntu-24.04` runner installs the Python 3.13 interpreter selected by `.python-version`.
+- `pyproject.toml` declares `requires-python = ">=3.13"`; the committed `uv.lock` resolves the complete declared dependency set and records exact versions/hashes.
+- CI pins the `uv` version and every third-party action to a full commit SHA.
+- CI runs `uv lock --check` and `uv sync --locked --all-groups --no-build`; stale or missing lock state fails, and core dependencies cannot fall back to source builds.
+- Ruff lint/format checks, strict mypy checks and pytest smoke tests pass on the hosted runner.
+- Dependency audit runs and findings are reviewed; no vulnerability is silently ignored.
+- Workflow permissions default to `contents: read`; no `pull_request_target` or repository secrets are used.
+- `.gitignore` excludes environment files, local databases, backup files and private key material.
+- No Python runtime, dependency installation or test execution is required on the owner's Mac.
+- Latest strict hosted CI passed at PR head commit `04be421dce41443c00bfa2964f7f5cd9d4867fc6`, run `47462949655` (run #32): Python 3.13.18; `uv lock --check` (58 packages resolved); wheel-only locked sync (56 packages installed); Ruff lint/format; strict mypy; pytest (1 passed); pip-audit (no known vulnerabilities).
+- The committed `uv.lock` contains exact resolved package versions and hashes. P11-02 remains In Progress until the independent implementation reviews are reconciled, the final diff is accepted and the owner confirms the milestone.
 
 ## Blocking gates
 - No production BTC data accumulation before full DMC safeguards pass staging.

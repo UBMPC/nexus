@@ -73,7 +73,7 @@ Chrony is the sole clock discipliner; competing time daemons are disabled. Use m
 
 ## 7. Backup, recovery and Data Management Centre
 
-Owner-selected critical-record RPO target: maximum 15 minutes, conditional on successful WAL archiving and provider/VPS availability. This is not an unconditional guarantee during outages, archive failure, disk exhaustion or loss of unarchived WAL. A one-hour RTO is a planning target unless separately confirmed as an owner-selected guarantee.
+Owner-selected critical-record RPO target: maximum 15 minutes, conditional on successful WAL archiving and provider/VPS availability. This is not an unconditional guarantee during outages, archive failure, disk exhaustion or loss of unarchived WAL. Owner-approved RTO target: maximum 1 hour. This is the recovery objective to be measured through restore drills, not an unconditional guarantee during provider-wide failure or other circumstances outside the system's control.
 
 PostgreSQL base backups plus WAL/PITR are stored off-VPS in same-provider object storage, with separate project/account boundary where available without an additional subscription. Backup credentials are isolated and write-restricted/append-only where supported. Verify object-lock; if unavailable, use the strongest feasible versioning/deletion-denied fallback and document the limitation. Encryption is client-side; keys are held outside the VPS/provider and key recovery is included in restore drills. Protect the minimum usable base-backup plus WAL chain.
 
