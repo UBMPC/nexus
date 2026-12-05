@@ -21,7 +21,7 @@ Core runtime dependencies in this foundation are FastAPI, Pydantic, NumPy, Panda
 - Third-party GitHub Actions are pinned to full commit SHAs.
 - Workflow default token permissions: `contents: read`.
 - Test workflow uses `pull_request`, never `pull_request_target`; no repository secrets are needed or exposed.
-- CI runs Ruff lint/format checks, strict mypy checks, pytest environment smoke tests and pip-audit. The first lockfile is generated on the hosted runner and committed to the project branch by a separate job with narrowly scoped `contents: write`; all ordinary validation jobs retain `contents: read`.
+- CI runs Ruff lint/format checks, strict mypy checks, pytest environment smoke tests and pip-audit. The initial lockfile was generated on the hosted runner and committed through a one-time narrowly scoped write job. That bootstrap job is removed from the final workflow; ongoing validation uses only `contents: read`.
 - `.gitignore` excludes environment files, local database files, backups and private-key material.
 - GitHub secret scanning and push protection are repository security settings. Their actual enabled state must be verified in GitHub settings; workflow files cannot prove that account-level setting.
 
