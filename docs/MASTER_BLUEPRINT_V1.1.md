@@ -55,6 +55,22 @@ Every future or not-yet-operational page must clearly state that its interface i
 - Development, staging and production are separated. Staging may share the VPS only if isolation and resource limits are demonstrably safe; otherwise revisit within approved provider/cost constraints.
 - Secure SSH, firewall, HTTPS, least privilege, protected secrets, service health checks, security updates, backups and recovery tests are required.
 
+### Infrastructure independence and portability (owner-approved 2026-12-05)
+
+Nexus is an infrastructure-independent, modular platform. The application core must not depend on a particular VPS provider, hosting account, domain, website, frontend or provider SDK. The chosen provider is a replaceable runtime location, not an architectural owner of Nexus.
+
+- Keep domain/business logic and application services provider-neutral. Core application code must not import provider SDKs or assume provider-specific CLIs for compute, DNS, firewall or storage administration.
+- Isolate host/provider-specific provisioning, OS baseline, firewall, systemd, time-sync, monitoring and backup-transfer configuration in replaceable deployment definitions under `deployment/`; do not mix these concerns into `backend/` or domain logic.
+- Use standard Linux, PostgreSQL and Alembic. Keep PostgreSQL major-version compatibility explicit; use deliberate, tested upgrade procedures rather than assuming arbitrary cross-major restores.
+- Access object storage through a replaceable adapter/configuration boundary. Prefer an S3-compatible interface when the selected same-provider storage supports it; do not require an additional provider or service merely to obtain S3 compatibility.
+- Deployment must be repeatable and idempotent from version-controlled non-secret definitions and locked application dependencies. Select the simplest maintainable implementation; no mandatory choice between shell tooling, Ansible or containers is made by this principle.
+- Web, mobile, desktop and other authorized clients consume the documented authenticated versioned API; clients must never connect directly to PostgreSQL. Future clients are not thereby authorized for Phase 1.1 implementation.
+- Production runtime secrets, database contents, backup artifacts and encryption recovery keys remain outside the public GitHub repository. GitHub is the canonical source for reviewed code and non-secret deployment definitions, not the production data store or sole recovery trust anchor.
+- Provider migration/recovery must be documented and rehearsed in staging. Restore the verified base-backup/WAL chain, validate services and data, then cut over traffic with an explicit rollback path. Record measured recovery duration against the approved one-hour RTO and observed data loss against the conditional 15-minute RPO.
+- Keep provider-specific features replaceable. Do not introduce Kubernetes, multi-cloud abstraction frameworks, active-active multi-provider deployment, a second database, message broker, cache or additional paid service solely for portability.
+
+This requirement does not authorize a second cloud provider, new paid service, VPS purchase, production deployment, additional client, multi-cloud operation or Phase 1.1 scope expansion. Existing same-provider VPS/object-storage constraint and all owner approval gates remain binding.
+
 Material stack changes require documented rationale and governance review. No second cloud provider is allowed. VPS and backup storage should use the same provider; backup isolation must still be enforced.
 
 ## 5. Data, signal and risk integrity
