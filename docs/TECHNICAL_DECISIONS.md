@@ -34,6 +34,7 @@ This register records settled owner decisions and consolidated technical resolut
 | TD-028 | GitHub-hosted `ubuntu-24.04` runners provide P11-02 cloud build/CI; ephemeral runners do not replace VPS/staging verification | Unanimous P11-02 technical review |
 | TD-029 | GitHub Actions use full-SHA-pinned third-party actions, minimum `contents: read` permissions and no `pull_request_target` for untrusted test workflows | Unanimous P11-02 security review |
 | TD-030 | Recovery Time Objective (RTO): maximum 1 hour | Owner-approved target, accepted 2026-12-04; measure through restore drills; not an unconditional guarantee during provider-wide failure |
+| TD-031 | Nexus is infrastructure-independent and portable: provider-neutral application core; provider/host-specific provisioning isolated under deployment definitions; repeatable/idempotent deployment on compatible Linux; standard PostgreSQL/Alembic and portable backup/WAL recovery; stable authenticated versioned API; production data and runtime secrets remain outside GitHub; migration/recovery rehearsed and measured against approved RPO/RTO | Owner-approved 2026-12-05 following unanimous ChatGPT/Claude/Gemini design review. Does not authorize a second provider, additional service, purchase, production deployment, multi-cloud, or later-phase client implementation. |
 
 ### DMC scope requirements (owner-approved)
 - Export formats: CSV, JSON and Parquet; export manifest records schema/version.
