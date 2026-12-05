@@ -8,17 +8,17 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 | P11-02 | Cloud Python development environment | Owner Accepted | Python 3.13 pin; reproducible `pyproject.toml` and committed `uv.lock`; pinned cloud CI; dependency audit; no local-device runtime/test dependency; unanimous ChatGPT/Claude/Gemini implementation agreement; CI runs #32 and #35 passed; owner accepted and PR #2 merged to main at `f90ffb3954c4c78bc78beedda43a34de832ac679` |
 | P11-03 | Select/provision initial VPS | Not Started | Verified provider/region/spec/cost/latency gate; no purchase without approval |
 | P11-04 | Secure server access | Not Started | SSH policy, key access, least privilege, tested recovery |
-| P11-05 | Server operating baseline | Not Started | Firewall, updates, time sync, storage, monitoring and health checks |
+| P11-05 | Server operating baseline | Not Started | Firewall, updates, time sync, storage, monitoring and health checks; repeatable/idempotent host baseline with provider-specific definitions isolated from application core |
 | P11-06 | Modular project structure | Not Started | Approved structure; no unnecessary empty/future modules |
 | P11-07 | Configuration management | Not Started | Validated config, safe defaults, secret separation |
 | P11-08 | Multi-asset instrument management | Not Started | Structured IDs; BTC operational boundary; other instruments clearly non-operational |
-| P11-09 | PostgreSQL and migrations | Not Started | Roles, schema, Alembic migrations and staging restore test |
+| P11-09 | PostgreSQL and migrations | Not Started | Roles, schema, Alembic migrations, documented major-version compatibility, portable base-backup/WAL restore and staging recovery test |
 | P11-10 | Logging and error handling | Not Started | Structured logs, redaction, correlation and tested failure paths |
 | P11-11 | Application controller | Not Started | Lifecycle, configuration, dependency and health orchestration |
 | P11-12 | Initial API endpoints | Not Started | Versioned, validated, authenticated endpoints and API tests |
 | P11-13 | Complete frontend shell | Not Started | Nine navigable sections, responsive shell, WIP boundaries, bell-to-notifications page |
-| P11-14 | Environment separation | Not Started | Dev/staging/prod isolation and promotion controls |
-| P11-15 | Deployment/startup procedures | Not Started | Reproducible deploy, systemd startup/recovery, rollback and runbook |
+| P11-14 | Environment separation | Not Started | Dev/staging/prod isolation and promotion controls; production runtime secrets and data remain outside public GitHub; deployment credentials are narrowly scoped and separately governed |
+| P11-15 | Deployment/startup procedures | Not Started | Idempotent reproducible deploy, systemd startup/recovery, provider-specific deployment definitions isolated, documented migration/rollback runbook and staging rehearsal evidence |
 | P11-16 | Automated tests | Not Started | Backend/frontend test suites and CI or equivalent repeatable runner |
 | P11-17 | Run and verify tests | Not Started | Dated results, failed tests resolved or explicitly gated |
 
@@ -45,6 +45,16 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Run #35 passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
 - Claude, Gemini and ChatGPT independently agreed that the P11-02 implementation is technically acceptable. Gemini's remaining observations were assessed as non-blocking.
 - PR #2 was squash-merged to `main` on 2026-12-05 at commit `f90ffb3954c4c78bc78beedda43a34de832ac679`. The owner confirmed acceptance and merge. This task is Owner Accepted.
+
+## Portability acceptance evidence
+- Core application/domain modules have no provider SDK or provider-specific CLI dependencies.
+- Host/provider-specific provisioning and operational settings are isolated in version-controlled deployment definitions.
+- A clean compatible Linux host can be configured repeatably using documented, idempotent procedures and locked application dependencies.
+- PostgreSQL schema is reproducible through Alembic; a verified base-backup plus complete required WAL chain can be restored using documented standard PostgreSQL tooling on compatible infrastructure.
+- Client integrations use the authenticated versioned API and do not access PostgreSQL directly.
+- Production secrets, data, backup artifacts and encryption keys are absent from the public repository.
+- A staging migration/recovery rehearsal records integrity checks, rollback readiness, measured duration and observed data loss. Any paid second-provider rehearsal requires separate owner approval.
+- No extra provider, paid service, multi-cloud architecture or later-phase client implementation is introduced by this requirement.
 
 ## Blocking gates
 - No production BTC data accumulation before full DMC safeguards pass staging.
