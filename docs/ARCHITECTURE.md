@@ -30,7 +30,8 @@ Cloud VPS from Day 1. Same provider for VPS and off-VPS object backup storage; s
 - Use compatible standard Linux, PostgreSQL + Alembic and systemd-managed services. Keep deployment reproducible and idempotent using locked dependencies and version-controlled non-secret configuration.
 - Object storage is accessed through a replaceable adapter; use S3 compatibility where available from the approved same provider, without introducing another provider solely for compatibility.
 - All clients use the authenticated, versioned API. No website, mobile or desktop client connects directly to PostgreSQL.
-- Runtime secrets, production data, backup artifacts and encryption keys stay outside the public GitHub repository. GitHub stores reviewed code and non-secret deployment definitions, not production state or the sole recovery trust anchor.
+- Runtime secrets, production data, backup artifacts and encryption keys stay outside the public GitHub repository. Hostnames, IP addresses, bucket endpoints, account identifiers and monitoring heartbeat URLs are also treated as sensitive and omitted from public templates. GitHub stores reviewed code and non-secret deployment definitions, not production state or the sole recovery trust anchor.
+- GitHub production deployment credentials, production environment secrets and any production deployment workflow are not authorized without separate explicit owner approval.
 - Provider migration is a rehearsed restore-and-cutover procedure with integrity checks, rollback and measured RPO/RTO evidence. It must not require rewriting core application logic.
 - This principle does not authorize another provider, paid service, multi-cloud, active-active deployment or future client implementation.
 
