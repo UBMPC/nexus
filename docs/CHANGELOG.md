@@ -16,5 +16,5 @@ All notable project changes are recorded here. Dates are UTC.
 - Began reproducible dependency manifest, lockfile generation, cloud CI and dependency-audit setup on `phase-1.1/p11-02-cloud-python-env`.
 - First hosted run completed Python installation, dependency sync, Ruff, mypy, pytest and pip-audit successfully; it generated the initial lockfile artifact, which was committed to the project branch as `uv.lock`.
 - A one-time narrowly scoped write job committed the first generated lockfile to the project branch, then was removed. The final workflow requires `uv lock --check` and uses read-only `contents: read` permissions.
-- Final strict post-lock CI passed at commit `b171f105e0891bbf078775a2c160e98a8ba5ea0a` (run #25): Python 3.13, `uv lock --check`, wheel-only locked sync, Ruff, strict mypy, pytest and pip-audit.
+- Latest strict post-lock CI passed at PR head commit `04be421dce41443c00bfa2964f7f5cd9d4867fc6` (run #32): Python 3.13.18; `uv lock --check` (58 packages resolved); wheel-only locked sync (56 packages installed); Ruff lint/format; strict mypy; pytest (1 passed); pip-audit (no known vulnerabilities).
 - No VPS, paid service, additional provider or production infrastructure was provisioned.
