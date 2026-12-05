@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Nexus local secrets, databases, backups and private key material
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+*.bak
+backups/
+*.pem
+*.key
+*.p12
+*.pfx
