@@ -8,9 +8,9 @@ This register records settled owner decisions and consolidated technical resolut
 | TD-002 | Nine main sections; Notifications page via persistent header bell, not tenth section | Owner-selected |
 | TD-003 | VPS/cloud-first; browser/device is not the always-on runtime | Binding |
 | TD-004 | PostgreSQL from Day 1; Alembic migrations | Consolidated architecture |
-| TD-005 | Explicit active trading wallet/account balance, manually editable at any time; future auto-fetch cannot remove override | Owner-selected |
+| TD-005 | Distinguish connected wallet's observed actual balance from manually configured trading capital; risk sizing uses explicitly selected configured capital, manually editable at any time; future auto-fetch cannot silently replace it | Owner-selected |
 | TD-006 | Critical-record RPO target ≤15 minutes | Owner-selected target; conditional, not unconditional |
-| TD-007 | WAL heartbeat: fixed UPSERT every 5m; archive_timeout 300s; checker every 2m; freshness threshold 8m pending staging validation | Settled technical reconciliation |
+| TD-007 | WAL heartbeat: fixed UPSERT every 5m; archive_timeout 300s; checker every 2m; freshness threshold 8m pending staging validation; test internal detection and external alert latency in staging | Settled technical reconciliation |
 | TD-008 | Better Stack free plan; accept initial/recovery emails if free tier cannot repeat external alerts; no paid upgrade/second monitor | Owner-selected |
 | TD-009 | Internal CRITICAL alerts repeat every 15m while operational | Owner-selected |
 | TD-010 | One transactional email relay allowed; free tier preferred; no paid plan without approval | Owner-selected constraint |
@@ -28,6 +28,13 @@ This register records settled owner decisions and consolidated technical resolut
 | TD-022 | No live order execution in Phase 1 | Binding scope boundary |
 | TD-023 | Unanimous ChatGPT/Claude/Gemini review for material design agreement plus separate owner Master Approval | Governance |
 | TD-024 | No unnecessary repeated owner debates; ChatGPT reconciles routine technical differences using docs/tests | Owner instruction |
+| TD-025 | Existing Master Approval authorises controlled execution of the Phase 1.1 task sequence only, subject to dependencies, verification gates, safeguards and owner milestone confirmation; purchases, paid services, additional providers and production deployment requiring approval return to the owner | Owner-approved governance clarification |
+
+### DMC scope requirements (owner-approved)
+- Export formats: CSV, JSON and Parquet; export manifest records schema/version.
+- Deletion granularity: individual records, selected records, date ranges and entire categories.
+- Managed categories: market history/candles; signals; news/catalysts; paper-trading history; backtesting; research/analysis; system/diagnostic logs; and audit records as a distinct protected category.
+- Audit records are not system/diagnostic logs and remain excluded from automatic deletion.
 
 ### Pending verification, not owner decisions
 - Exact VPS provider, region, size and price.
