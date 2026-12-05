@@ -30,7 +30,7 @@ jobs:
           require-checksums: true
 
       - name: Install pinned Python
-        run: uv python install
+        run: uv python install 3.13
 
       - name: Verify committed dependency lock
         run: uv lock --check
