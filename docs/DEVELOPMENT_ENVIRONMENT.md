@@ -12,7 +12,7 @@ The repository is public. Standard GitHub-hosted runners are used without Codesp
 - `uv`: pinned to 0.13.9 in CI.
 - `uv.lock`: committed exact dependency resolution with hashes; update it only through reviewed dependency changes.
 - CI checks lock consistency with `uv lock --check` and installs with `uv sync --locked --all-groups --no-build`, so the hosted environment fails rather than compiling dependencies from source.
-- Production install command: `uv sync --locked --no-dev`.
+- Production install command: `uv sync --locked --no-dev --no-build`.
 
 Core runtime dependencies in this foundation are FastAPI, Pydantic, NumPy, Pandas, SQLAlchemy, Alembic and Psycopg 3. Version ranges constrain major compatibility; the lockfile records the exact resolved versions. CI installation must use published wheels for the core compiled dependencies and fail rather than silently compiling them from source.
 
