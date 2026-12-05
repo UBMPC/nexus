@@ -19,7 +19,7 @@ This register records settled owner decisions and consolidated technical resolut
 | TD-013 | Retention unconfigured = Not Yet Set; no automatic deletion until configured; FOREVER allowed | Owner-selected |
 | TD-014 | Scheduled retention deletion has no percentage-based pause; provide advance warning and counts/date ranges | Owner-selected |
 | TD-015 | Audit excluded from automatic deletion; protected override + second confirmation + tombstone | Owner-selected |
-| TD-016 | Backup retention independent from live-data deletion and fully configurable, while preserving minimum recovery chain | Owner-selected |
+| TD-016 | Backup retention independent from live-data deletion and fully configurable, while preserving the minimum usable recovery chain: the most recent verified base backup covering the protected PITR window plus every subsequent WAL segment needed to restore to each protected recovery point through the latest successfully archived position | Owner-selected retention rule; technical chain definition added for implementation |
 | TD-017 | Export-before-delete requires reread and row/schema/checksum/manifest verification; failure aborts batch | Consolidated safeguard |
 | TD-018 | Chrony sole clock discipliner; multiple independent time sources and consistent leap policy | Settled technical direction; exact sources verified at setup |
 | TD-019 | Same cloud provider for VPS and off-VPS object backup; no second cloud provider | Owner constraint |
@@ -29,12 +29,12 @@ This register records settled owner decisions and consolidated technical resolut
 | TD-023 | Unanimous ChatGPT/Claude/Gemini review for material design agreement plus separate owner Master Approval | Governance |
 | TD-024 | No unnecessary repeated owner debates; ChatGPT reconciles routine technical differences using docs/tests | Owner instruction |
 | TD-025 | Existing Master Approval authorises controlled execution of the Phase 1.1 task sequence only, subject to dependencies, verification gates, safeguards and owner milestone confirmation; purchases, paid services, additional providers and production deployment requiring approval return to the owner | Owner-approved governance clarification |
-| TD-026 | Python 3.13 is the project runtime baseline; `requires-python >=3.13` and `.python-version` pin the supported minor line | Unanimous P11-02 technical review; package wheel compatibility verified by CI |
-| TD-027 | `uv` is the dependency/lock tool; commit `uv.lock`, pin the CI `uv` release, and require `uv lock --check` plus `uv sync --locked` | Unanimous P11-02 technical review |
-| TD-028 | GitHub-hosted `ubuntu-24.04` runners provide P11-02 cloud build/CI; ephemeral runners do not replace VPS/staging verification | Unanimous P11-02 technical review |
-| TD-029 | GitHub Actions use full-SHA-pinned third-party actions, minimum `contents: read` permissions and no `pull_request_target` for untrusted test workflows | Unanimous P11-02 security review |
+| TD-026 | Python 3.13 is the project runtime baseline; `requires-python >=3.13` and `.python-version` pin the supported minor line | P11-02 baseline; package wheel compatibility verified by hosted CI |
+| TD-027 | `uv` is the dependency/lock tool; commit `uv.lock`, pin the CI `uv` release, and require `uv lock --check` plus `uv sync --locked` | P11-02 baseline; verified by hosted CI |
+| TD-028 | GitHub-hosted `ubuntu-24.04` runners provide P11-02 cloud build/CI; ephemeral runners do not replace VPS/staging verification | P11-02 baseline; verified by hosted CI |
+| TD-029 | GitHub Actions use full-SHA-pinned third-party actions, minimum `contents: read` permissions and no `pull_request_target` for untrusted test workflows | P11-02 security baseline; verified by workflow inspection |
 | TD-030 | Recovery Time Objective (RTO): maximum 1 hour | Owner-approved target, accepted 2026-12-04; measure through restore drills; not an unconditional guarantee during provider-wide failure |
-| TD-031 | Nexus is infrastructure-independent and portable: provider-neutral application core; provider/host-specific provisioning isolated under deployment definitions; repeatable/idempotent deployment on compatible Linux; standard PostgreSQL/Alembic and portable backup/WAL recovery; stable authenticated versioned API; production data and runtime secrets remain outside GitHub; migration/recovery rehearsed and measured against approved RPO/RTO | Owner-approved 2026-12-05 following unanimous ChatGPT/Claude/Gemini design review. Does not authorize a second provider, additional service, purchase, production deployment, multi-cloud, or later-phase client implementation. |
+| TD-031 | Nexus is infrastructure-independent and portable: provider-neutral application core; provider/host-specific provisioning isolated under deployment definitions; repeatable/idempotent deployment on compatible Linux; standard PostgreSQL/Alembic and portable backup/WAL recovery; stable authenticated versioned API; production data and runtime secrets remain outside GitHub; migration/recovery rehearsed and measured against approved RPO/RTO | Owner-approved 2026-12-05 after design-level technical review. Does not authorize a second provider, additional service, purchase, production deployment, GitHub production deployment credentials, production environment secrets, production deployment workflows, multi-cloud, or later-phase client implementation; each GitHub production deployment item requires separate explicit owner approval. |
 
 ### DMC scope requirements (owner-approved)
 - Export formats: CSV, JSON and Parquet; export manifest records schema/version.
@@ -43,6 +43,8 @@ This register records settled owner decisions and consolidated technical resolut
 - Audit records are not system/diagnostic logs and remain excluded from automatic deletion.
 
 ### Pending verification, not owner decisions
+- Before P11-09, owner confirmation is required for the encryption-key custodian and the exact location/form of an offline recovery copy; key-recovery testing remains mandatory.
+- Before P11-14, verify and record whether GitHub secret scanning and push protection are available and enabled for the public repository; do not assume their state.
 - Exact VPS provider, region, size and price.
 - Object-lock availability and backup storage pricing.
 - Better Stack free-tier exact feature limits.
