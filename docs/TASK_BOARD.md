@@ -42,8 +42,8 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - `.gitignore` excludes environment files, local databases, backup files and private key material.
 - No Python runtime, dependency installation or test execution is required on the owner's Mac.
 - Run #32 passed on implementation commit `04be421dce41443c00bfa2964f7f5cd9d4867fc6` (run ID `47462949655`): Python 3.13.18; `uv lock --check` (58 packages resolved); wheel-only locked sync (56 packages installed); Ruff lint/format; strict mypy; pytest (1 passed); pip-audit (no known vulnerabilities).
-- Run #35 passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
-- PR #2 was squash-merged to `main` on 2026-12-05 at commit `f90ffb3954c4c78bc78beedda43a34de832ac679`. The owner confirmed acceptance and merge. This task is Owner Accepted.
+- [Run #35](https://github.com/UBMPC/nexus/actions/runs/47463581286) passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
+- On 2026-12-05, the owner replied “ok” to the explicit request to accept P11-02 and approve merging PR #2. PR #2 was squash-merged to `main` at [commit `f90ffb3954c4c78bc78beedda43a34de832ac679`](https://github.com/UBMPC/nexus/commit/f90ffb3954c4c78bc78beedda43a34de832ac679). This task is Owner Accepted.
 
 ## Portability acceptance evidence
 - Core application/domain modules have no provider SDK or provider-specific CLI dependencies.
@@ -51,6 +51,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - On an owner-approved staging host, a second bootstrap run reports zero configuration changes; a clean rebuild reaches health-ready within a measured duration recorded in evidence.
 - No provider SDK import or provider-specific CLI invocation exists in `backend/`, verified by static inspection.
 - Repository secret scanning has zero confirmed, unremediated secret exposures; infrastructure identifiers such as hostnames, IPs, bucket endpoints, account identifiers and monitoring heartbeat URLs are absent from public templates.
+- The availability and enabled state of GitHub secret scanning and push protection are verified and recorded before P11-14 acceptance; if unavailable, an equivalent reviewed scan is recorded.
 - PostgreSQL schema is reproducible through Alembic; a verified base-backup plus complete required WAL chain can be restored using documented standard PostgreSQL tooling on compatible infrastructure.
 - Client integrations use the authenticated versioned API and do not access PostgreSQL directly.
 - Production secrets, data, backup artifacts and encryption keys are absent from the public repository.
