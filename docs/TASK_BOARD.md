@@ -35,7 +35,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - A clean GitHub-hosted `ubuntu-24.04` runner installs the Python 3.13 interpreter selected by `.python-version`.
 - `pyproject.toml` declares `requires-python = ">=3.13"`; the committed `uv.lock` resolves the complete declared dependency set and records exact versions/hashes.
 - CI pins the `uv` version and every third-party action to a full commit SHA.
-- CI runs `uv lock --check` and `uv sync --locked --all-groups`; stale or missing lock state fails.
+- CI runs `uv lock --check` and `uv sync --locked --all-groups --no-build`; stale or missing lock state fails, and core dependencies cannot fall back to source builds.
 - Ruff lint/format checks, strict mypy checks and pytest smoke tests pass on the hosted runner.
 - Dependency audit runs and findings are reviewed; no vulnerability is silently ignored.
 - Workflow permissions default to `contents: read`; no `pull_request_target` or repository secrets are used.
