@@ -3,14 +3,14 @@
 **Project:** UBMPC Nexus  
 **Main interface:** Nexus Terminal  
 **Owner:** UBMPC  
-**Status:** Phase 1.1 authorised; controlled execution  
+**Status:** Phase 1.1 authorised for controlled execution, subject to task sequence and gates  
 **Baseline:** Original V1.0 preserved at [MASTER_BLUEPRINT_V1.0.md](MASTER_BLUEPRINT_V1.0.md)
 
 ## 1. Authority and change control
 
-This V1.1 document consolidates the original V1.0 blueprint, unanimous ChatGPT/Claude/Gemini design review, and owner decisions recorded before Phase 1.1 Master Approval. V1.0 is preserved unchanged as the historical baseline. If a conflict is found, do not silently overwrite the baseline: record the discrepancy and apply the latest explicit owner decision and approved consolidated specification.
+This V1.1 document consolidates the available V1.0 baseline, unanimous ChatGPT/Claude/Gemini design reviews, and owner decisions recorded before Phase 1.1 Master Approval. The preserved `docs/MASTER_BLUEPRINT_V1.0.md` archival copy is incomplete: it ends mid-sentence in Section 16 at the words **“The mi”**. No missing text has been reconstructed, and no complete original V1.0 source has been verified or used. V1.1 is the operative consolidated specification; the incomplete V1.0 copy is retained for historical traceability. If a conflict is found, record the discrepancy and apply the latest explicit owner decision and approved consolidated specification.
 
-The owner is the final authority. Phase 1.1 Master Approval has been granted. Work must proceed in controlled steps with tests and owner confirmation of completed milestones. No paid subscription, additional cloud provider, purchase, or functionality outside the approved scope is authorised. Technical implementation must not be expanded into later phases.
+The owner is the final authority. The owner has granted Master Approval for **controlled execution of the Phase 1.1 task sequence only**, subject to task dependencies, documented pre-deployment verification gates, security/recovery safeguards, testing, and owner confirmation of completed milestones. This approval is not blanket authority for unrestricted deployment, production release, later phases, or scope expansion. Any purchase, paid subscription, additional provider, or production deployment requiring owner approval must return to the owner for explicit approval before that action. No paid subscription, additional cloud provider, purchase, or functionality outside the approved scope is authorised. Technical implementation must not be expanded into later phases.
 
 ChatGPT is integration lead and consolidates routine technical choices. Claude and Gemini provide independent review when their tools permit. Unanimous review agreement and separate owner Master Approval remain mandatory for material design changes or work outside this approved scope. Routine technical disagreements are resolved through documentation, engineering judgement and staging tests, not repeated owner debates.
 
@@ -63,7 +63,7 @@ Market data is WebSocket-first where supported, with REST snapshots/recovery. Tr
 
 Signals have explicit generation time, observed/current price, entry zone, stop, targets, rationale, quality/confidence basis, freshness, expiry and invalidation. NO TRADE is a valid outcome. No unsupported precision or guaranteed probability claims.
 
-Risk is an independent veto layer. Position size derives from explicitly selected trading account/wallet balance, acceptable risk and stop distance—not maximum leverage or an assumed main wallet. The owner can manually enter/change the active trading balance at any time. Future wallet connections may retrieve balances but cannot remove manual override. Risk configuration must not bypass the risk engine. Illustrative risk percentages in V1.0 are examples, not final owner-set values.
+Risk is an independent veto layer. Position size derives from explicitly selected **configured trading capital**, acceptable risk and stop distance—not maximum leverage or an assumed main wallet. Configured trading capital is distinct from a connected wallet's observed actual balance: a wallet balance change must not silently change the capital selected for risk sizing. The owner can manually enter/change the configured trading capital for the active trading account at any time. Future wallet connections may retrieve and display actual balances but cannot remove manual override or silently replace configured trading capital. Risk configuration must not bypass the risk engine. Illustrative risk percentages in V1.0 are examples, not final owner-set values.
 
 Historical, simulated and live records remain distinct. Phase 1 uses paper trading only; no live execution.
 
@@ -80,8 +80,8 @@ PostgreSQL base backups plus WAL/PITR are stored off-VPS in same-provider object
 WAL design is settled: fixed single-row UPSERT heartbeat every 5 minutes; archive_timeout 300 seconds; local WAL checker every 2 minutes; internal archive freshness threshold 8 minutes, validated in staging; Better Stack heartbeat period 5 minutes and grace 15 minutes subject to free-plan verification; monitor pg_stat_archiver, remote WAL object presence, disk headroom, failures, autovacuum/dead tuples and weekly WAL/archive growth. Application-level verification supplements but does not replace the fixed heartbeat. The 15-minute RPO remains conditional.
 
 ### Data Management Centre boundaries
-Phase 1.1 establishes schemas and foundations for retention policies, backup records, export manifests, protected audit tombstones and recovery-chain safeguards, plus the interface shell. Before substantial operational BTC data accumulates in production, full enforcement must pass staging tests:
-- Per-category retention; unconfigured means Not Yet Set; no automatic deletion until explicitly configured; FOREVER is allowed.
+Phase 1.1 establishes schemas and foundations for retention policies, backup records, export manifests, protected audit tombstones and recovery-chain safeguards, plus the interface shell. Supported export formats are **CSV, JSON and Parquet**; each export manifest records the applicable schema/version. Manual deletion must support **individual records, selected records, date ranges and entire categories**. Managed categories include market history/candles; signals (including suspended, expired and invalidated); news/catalysts; paper-trading history; backtesting; research/analysis; system/diagnostic logs; and audit records. Audit records are a distinct protected category, not part of system/diagnostic logs, and remain excluded from automatic deletion. Before substantial operational BTC data accumulates in production, full enforcement must pass staging tests:
+- Per-category retention for each managed category; unconfigured means Not Yet Set; no automatic deletion until explicitly configured; FOREVER is allowed.
 - Soft-delete with 30-day recovery grace period; Recently Deleted supports restore and earlier permanent deletion with explicit confirmation.
 - Scheduled retention deletion runs automatically once configured, with advance warnings and accurate counts/date ranges; no percentage-based pause.
 - Audit records excluded from automatic deletion. Manual deletion only via protected override and second confirmation, with a protected tombstone recording the deletion event.
@@ -138,4 +138,20 @@ Before selecting/provisioning infrastructure or enabling dependent services, ver
 
 ## 12. Acceptance and release governance
 
-Each task must have evidence: code/config/document references, test commands/results, environment and date. Failed gates block dependent deployment. Staging failures use documented fallback or are escalated only when they materially affect security, reliability, cost or owner requirements. No milestone is declared complete until verified and confirmed by the owner. No feature is described as operational merely because a UI or API route exists.
+Each task must have evidence: code/config/document references, test commands/results, environment and date. Acceptance statements must be objectively testable; phrases such as “works correctly” are insufficient. Use the Testing Guide evidence template and link each result to its requirement and Task Board item.
+
+### Phase 1.1 measurable exit criteria
+Phase 1.1 is eligible for owner acceptance only when all applicable criteria below have recorded evidence and no unresolved blocking failure:
+1. **Documentation/governance:** all required foundation documents are present, mutually consistent, identify owner decisions versus pending technical choices, and preserve the incomplete V1.0 archival copy with the exact truncation disclosure.
+2. **Task completion:** P11-01 through P11-17 each has a verified status or an explicitly owner-approved deferral; every completed task has a commit/config/document reference, environment, dated test or verification evidence, result and reviewer.
+3. **Runtime foundation:** the application starts and stops through its documented controller/service procedure; health/liveness and readiness checks return the specified states without exposing secrets; configuration validation rejects invalid required settings.
+4. **Database:** PostgreSQL migrations apply cleanly in the target staging environment; database roles and access boundaries are verified; backup/restore and WAL recovery evidence is recorded before any dependent production use.
+5. **API:** implemented foundation routes pass schema, authentication/authorization, error-envelope and negative tests; planned routes are clearly labelled planned and are not represented as implemented.
+6. **Interface:** all nine main sections are navigable; the persistent header bell opens the separate Notifications page; non-operational pages display WIP states and make no operational data requests or fabricated-data displays.
+7. **Instrument/scope integrity:** BTC is the only fully operational initial instrument; any other catalogue entries are explicitly limited to verified basic visibility or WIP; no live-order endpoint or execution capability exists.
+8. **Security and environment separation:** secrets are absent from repository/frontend artifacts; access controls, HTTPS, least privilege, environment separation and deployment/rollback procedures pass documented checks.
+9. **Time, monitoring and recovery:** Chrony, WAL/archive monitoring, Better Stack free-plan behavior, internal/external alert paths, backup encryption/key recovery and restore procedures pass their documented staging tests; RPO remains explicitly conditional.
+10. **DMC production-data gate:** retention, export-before-delete, Recently Deleted restore/early permanent deletion, audit override/tombstone and minimum recovery-chain protection pass staging before substantial operational BTC data is accumulated in production.
+11. **Owner sign-off:** evidence is presented to the owner; no milestone or release is considered accepted until the owner confirms it.
+
+Failed gates block dependent deployment. Staging failures use documented fallback or are escalated when they materially affect security, reliability, cost or owner requirements. No feature is described as operational merely because a UI or API route exists.
