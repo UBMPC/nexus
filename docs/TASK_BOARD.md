@@ -5,7 +5,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 | ID | Task | Current status | Acceptance evidence |
 |---|---|---|---|
 | P11-01 | Repository and documentation foundation | Owner Accepted | V1.1 authority/scope wording; V1.0 truncation provenance; DMC and configured-capital consistency; measurable exit criteria; unanimous reviews; merged PR #1 and commit `95f7bc0d3f98ce0091d2ad850751f97380d04ae1` |
-| P11-02 | Cloud Python development environment | In Progress | Python 3.13 pin; reproducible `pyproject.toml` and committed `uv.lock`; pinned cloud CI; dependency audit; no local-device runtime/test dependency |
+| P11-02 | Cloud Python development environment | Owner Accepted | Python 3.13 pin; reproducible `pyproject.toml` and committed `uv.lock`; pinned cloud CI; dependency audit; no local-device runtime/test dependency; unanimous ChatGPT/Claude/Gemini implementation agreement; CI runs #32 and #35 passed; owner accepted and PR #2 merged to main at `f90ffb3954c4c78bc78beedda43a34de832ac679` |
 | P11-03 | Select/provision initial VPS | Not Started | Verified provider/region/spec/cost/latency gate; no purchase without approval |
 | P11-04 | Secure server access | Not Started | SSH policy, key access, least privilege, tested recovery |
 | P11-05 | Server operating baseline | Not Started | Firewall, updates, time sync, storage, monitoring and health checks |
@@ -31,7 +31,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Gemini and Claude independently agreed with the correction set.
 - Documentation foundation PR #1 was merged to main at commit `95f7bc0d3f98ce0091d2ad850751f97380d04ae1`; owner confirmed proceeding after the merge. This task is Owner Accepted.
 
-## P11-02 acceptance criteria
+## P11-02 acceptance evidence
 - A clean GitHub-hosted `ubuntu-24.04` runner installs the Python 3.13 interpreter selected by `.python-version`.
 - `pyproject.toml` declares `requires-python = ">=3.13"`; the committed `uv.lock` resolves the complete declared dependency set and records exact versions/hashes.
 - CI pins the `uv` version and every third-party action to a full commit SHA.
@@ -41,8 +41,10 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Workflow permissions default to `contents: read`; no `pull_request_target` or repository secrets are used.
 - `.gitignore` excludes environment files, local databases, backup files and private key material.
 - No Python runtime, dependency installation or test execution is required on the owner's Mac.
-- Latest strict hosted CI passed at PR head commit `04be421dce41443c00bfa2964f7f5cd9d4867fc6`, run `47462949655` (run #32): Python 3.13.18; `uv lock --check` (58 packages resolved); wheel-only locked sync (56 packages installed); Ruff lint/format; strict mypy; pytest (1 passed); pip-audit (no known vulnerabilities).
-- The committed `uv.lock` contains exact resolved package versions and hashes. P11-02 remains In Progress until the independent implementation reviews are reconciled, the final diff is accepted and the owner confirms the milestone.
+- Run #32 passed on implementation commit `04be421dce41443c00bfa2964f7f5cd9d4867fc6` (run ID `47462949655`): Python 3.13.18; `uv lock --check` (58 packages resolved); wheel-only locked sync (56 packages installed); Ruff lint/format; strict mypy; pytest (1 passed); pip-audit (no known vulnerabilities).
+- Run #35 passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
+- Claude, Gemini and ChatGPT independently agreed that the P11-02 implementation is technically acceptable. Gemini's remaining observations were assessed as non-blocking.
+- PR #2 was squash-merged to `main` on 2026-12-05 at commit `f90ffb3954c4c78bc78beedda43a34de832ac679`. The owner confirmed acceptance and merge. This task is Owner Accepted.
 
 ## Blocking gates
 - No production BTC data accumulation before full DMC safeguards pass staging.
