@@ -20,14 +20,16 @@ This document defines API boundaries for Phase 1.1. It does not claim endpoints 
 | `/instruments` | Instrument catalogue and metadata | Planned |
 | `/settings` | Authorized operational settings | Planned |
 | `/notifications` | Notification list/state/ack/read actions | Contract to be refined |
-| `/risk/account` | Selected trading account balance and manual override | Contract to be refined |
+| `/data-management` | DMC policy/status, export manifests and deletion workflow foundations | Planned / future contract to be refined; not implemented |
+| `/backup-reminders` | User-configurable completion-based backup-export reminder settings/status | Planned / future contract to be refined; not implemented |
+| `/risk/account` | Selected account's configured trading capital, distinct from connected wallet actual balance; manual override | Contract to be refined |
 | `/docs` | API schema in non-production or protected access | Deployment policy required |
 
 ## Domain contracts
 - Instrument identifiers are structured and provider/exchange aware; symbols alone are not globally unique.
-- Account balance mutations identify the explicitly selected account/wallet and record audit metadata.
+- Risk sizing uses explicitly selected configured trading capital, which is distinct from a connected wallet's observed actual balance. A wallet balance update must not silently change configured trading capital. Manual entry/override remains available; changes identify the selected account and record audit metadata.
 - Notification read/acknowledgement never resolves an incident; only verified recovery does.
-- WIP UI pages must not call unavailable future endpoints or show fabricated data.
+- WIP UI pages must not call unavailable future endpoints or show fabricated data. Phase 1.1 pages must not call `/data-management` or `/backup-reminders`; they may show only clearly labelled WIP states.
 - No endpoint for placing real exchange orders is in Phase 1.
 
 ## Implementation gate
