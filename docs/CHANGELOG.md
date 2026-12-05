@@ -19,4 +19,6 @@ All notable project changes are recorded here. Dates are UTC.
 ## 2026-12-05 — P11-02 cloud Python environment started
 - Claude and Gemini independently agreed with the Python 3.13, uv and GitHub-hosted runner proposal; Claude's additional hardening corrections were incorporated.
 - Began reproducible dependency manifest, lockfile generation, cloud CI and dependency-audit setup on `phase-1.1/p11-02-cloud-python-env`.
+- First hosted run completed Python installation, dependency sync, Ruff, mypy, pytest and pip-audit successfully; it generated the initial lockfile artifact.
+- CI uses a narrowly scoped write job only to commit that first generated lockfile to the project branch; routine validation remains read-only.
 - No VPS, paid service, additional provider or production infrastructure was provisioned.
