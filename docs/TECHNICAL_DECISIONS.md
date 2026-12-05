@@ -50,6 +50,5 @@ This register records settled owner decisions and consolidated technical resolut
 - Better Stack free-tier exact feature limits.
 - Email relay selection.
 - Chrony/NTP source list and leap policy.
-
 - Exact exchange/contract market-data source is not yet fixed.
 - Python 3.14 adoption is deferred; do not change the Python 3.13 baseline without a reviewed compatibility decision.
