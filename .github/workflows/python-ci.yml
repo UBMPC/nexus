@@ -19,6 +19,8 @@ jobs:
     name: Python 3.13 checks
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      lock-created: ${{ steps.lock.outputs.created }}
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,8 +46,8 @@ jobs:
             echo "created=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install locked dependencies
-        run: uv sync --locked --all-groups
+      - name: Install locked dependencies without source builds
+        run: uv sync --locked --all-groups --no-build
 
       - name: Ruff lint
         run: uv run --locked ruff check .
@@ -70,3 +72,29 @@ jobs:
           path: uv.lock
           retention-days: 3
           if-no-files-found: error
+
+  commit-initial-lock:
+    name: Commit initial uv.lock on project branch
+    needs: python
+    if: needs.python.outputs.lock-created == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/phase-1.1/p11-02-cloud-python-env'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out project branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download generated lockfile
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: p11-02-uv-lock
+          path: bootstrap
+
+      - name: Commit lockfile
+        run: |
+          cp bootstrap/uv.lock uv.lock
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add uv.lock
+          git commit -m "build: commit uv dependency lock"
+          git push
