@@ -21,5 +21,5 @@ All notable project changes are recorded here. Dates are UTC.
 - Began reproducible dependency manifest, lockfile generation, cloud CI and dependency-audit setup on `phase-1.1/p11-02-cloud-python-env`.
 - First hosted run completed Python installation, dependency sync, Ruff, mypy, pytest and pip-audit successfully; it generated the initial lockfile artifact, which was committed to the project branch as `uv.lock`.
 - Removed the one-time lock bootstrap/write job after lockfile creation; final CI now requires `uv lock --check` and uses read-only `contents: read` permissions.
-- CI uses a narrowly scoped write job only to commit that first generated lockfile to the project branch; routine validation remains read-only.
+- A one-time narrowly scoped write job committed the first generated lockfile to the project branch, then was removed; all ongoing validation is read-only.
 - No VPS, paid service, additional provider or production infrastructure was provisioned.
