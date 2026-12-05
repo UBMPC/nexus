@@ -29,7 +29,7 @@ All notable project changes are recorded here. Dates are UTC.
 
 ## 2026-12-05 — P11-02 accepted and merged
 - The owner accepted the P11-02 milestone. Reviewer attribution is not used as acceptance evidence in this entry; the hosted CI result and owner acceptance are recorded separately.
-- Final PR-head CI run #35 passed (run ID `47463581286`) on `be105be1556e0d81542b74ba4f64c42fa4810f99`.
-- The owner accepted the P11-02 milestone and approved merging PR #2.
-- PR #2, “P11-02: cloud Python development environment”, was squash-merged to `main` at commit `f90ffb3954c4c78bc78beedda43a34de832ac679`.
+- Final PR-head [CI run #35](https://github.com/UBMPC/nexus/actions/runs/47463581286) passed (run ID `47463581286`) on `be105be1556e0d81542b74ba4f64c42fa4810f99`.
+- On 2026-12-05, the owner replied “ok” to the explicit request to accept P11-02 and approve merging PR #2; that reply is the recorded owner acceptance and merge approval.
+- PR #2, “P11-02: cloud Python development environment”, was squash-merged to `main` at [commit `f90ffb3954c4c78bc78beedda43a34de832ac679`](https://github.com/UBMPC/nexus/commit/f90ffb3954c4c78bc78beedda43a34de832ac679).
 - P11-02 is now Owner Accepted. This merge does not provision a VPS, authorise purchases or paid services, deploy production, or expand Phase 1.1 scope.
