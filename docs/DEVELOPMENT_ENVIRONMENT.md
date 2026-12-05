@@ -11,7 +11,7 @@ The repository is public. Standard GitHub-hosted runners are used without Codesp
 - `pyproject.toml`: `requires-python = ">=3.13"`.
 - `uv`: pinned to 0.13.9 in CI.
 - `uv.lock`: committed exact dependency resolution with hashes; update it only through reviewed dependency changes.
-- CI checks lock consistency with `uv lock --check` and installs with `uv sync --locked --all-groups`.
+- CI checks lock consistency with `uv lock --check` and installs with `uv sync --locked --all-groups --no-build`, so the hosted environment fails rather than compiling dependencies from source.
 - Production install command: `uv sync --locked --no-dev`.
 
 Core runtime dependencies in this foundation are FastAPI, Pydantic, NumPy, Pandas, SQLAlchemy, Alembic and Psycopg 3. Version ranges constrain major compatibility; the lockfile records the exact resolved versions. CI installation must use published wheels for the core compiled dependencies and fail rather than silently compiling them from source.
@@ -21,7 +21,7 @@ Core runtime dependencies in this foundation are FastAPI, Pydantic, NumPy, Panda
 - Third-party GitHub Actions are pinned to full commit SHAs.
 - Workflow default token permissions: `contents: read`.
 - Test workflow uses `pull_request`, never `pull_request_target`; no repository secrets are needed or exposed.
-- CI runs Ruff lint/format checks, strict mypy checks, pytest environment smoke tests and pip-audit.
+- CI runs Ruff lint/format checks, strict mypy checks, pytest environment smoke tests and pip-audit. The first lockfile is generated on the hosted runner and committed to the project branch by a separate job with narrowly scoped `contents: write`; all ordinary validation jobs retain `contents: read`.
 - `.gitignore` excludes environment files, local database files, backups and private-key material.
 - GitHub secret scanning and push protection are repository security settings. Their actual enabled state must be verified in GitHub settings; workflow files cannot prove that account-level setting.
 
