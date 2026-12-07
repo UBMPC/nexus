@@ -43,3 +43,6 @@ Records design reviews, owner authorizations and the exact scope of each approva
 - **Explicit exclusions:**
 - **Evidence/links:**
 - **Status:** proposed / approved / implemented / verified / owner-accepted / superseded
+
+
+| APR-008 | 2026-12-07 | P11-06 modular project structure proposal | Owner approved in chat; unanimous technical review still pending | Owner approval applies to the proposal in [PR #5](https://github.com/UBMPC/nexus/pull/5). It does not waive the standing unanimous ChatGPT/Claude/Gemini design-review gate or separately authorize implementation before that gate is satisfied. |
