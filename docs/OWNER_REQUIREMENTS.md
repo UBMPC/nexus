@@ -1,0 +1,60 @@
+# Nexus Owner Requirements
+
+Consolidated owner instructions and non-negotiable constraints. This is an index/consolidation, not a replacement for the detailed [Master Blueprint](MASTER_BLUEPRINT_V1.1.md), [Technical Decisions](TECHNICAL_DECISIONS.md) or task-specific specifications.
+
+## Product and market intelligence
+1. Build the complete nine-section Nexus Terminal interface from the beginning.
+2. Initially make only the BTC trading-intelligence workflow operational; clearly mark other capabilities WIP.
+3. Make no fabricated live values, charts, signals, news, backtest results or paper-trading performance.
+4. Nexus must be capable of judging markets using chart reading and market structure together with news, macro developments, catalysts, sentiment and relevant cross-market context.
+5. Identify valid long and short opportunities; NO TRADE is a valid outcome.
+6. No live order execution in Phase 1. Preserve a path to future multi-asset support without implementing later phases prematurely.
+
+## Trading capital and risk
+- Allow manual entry and change of the trading account/wallet balance at any time.
+- Risk calculations use the explicitly selected trading account's configured capital, not an assumed main wallet.
+- Future wallet/exchange balance retrieval may assist but must not silently overwrite the user's manual setting.
+
+## Interface and notifications
+- Preserve nine main navigation sections.
+- A persistent header bell opens a dedicated Notifications page; Notifications is not a tenth main section.
+- Internal critical alerts repeat every 15 minutes while Nexus is operational.
+- Notification and email failures must not disable core Nexus operation.
+
+## Recovery, backups and monitoring
+- Critical-record RPO target: maximum 15 minutes, conditional on healthy configured recovery infrastructure.
+- RTO target: maximum one hour, measured through restore drills and not an unconditional provider-wide guarantee.
+- VPS and primary off-VPS object backups use the same cloud provider; do not add a second provider without separate approval.
+- Provide configurable periodic reminders for owner exports/downloads to their own computer. These copies supplement, not replace, primary continuous backup/WAL/PITR.
+- Better Stack free plan is preferred/selected; accept its available initial/recovery external alert emails if repeats are unavailable. Do not buy a paid plan solely for external repeat alerts or add a second monitoring provider.
+- One transactional email relay is allowed in principle, with a reliable free tier preferred and no paid subscription without owner approval. Provider/design must pass applicable review gates.
+
+## Data lifecycle
+- Two-stage deletion: 30-day soft-delete recovery.
+- Provide a Recently Deleted area with restore and early permanent deletion, explicit confirmation and safeguards.
+- Retention is configurable and automatically enforced once configured; no percentage-based pause.
+- Give advance warnings and accurate upcoming deletion counts/date ranges.
+- Backup retention is independent from live-data deletion and must preserve the minimum usable recovery chain.
+- Audit records remain a protected distinct category, not ordinary diagnostic logs.
+
+## Infrastructure, development and repository
+- OVHcloud VPS-3 Singapore purchased; accepted price basis $14.50/month, subject to matching checkout basis and no unexpected charges. Order processing/delivery was pending in the last recorded status; verify current state before updating.
+- Keep the application core provider-neutral and isolate provider/host-specific definitions under `deployment/`.
+- Do not introduce a second cloud provider, additional paid service, host or purchase without separate owner approval.
+- Nexus is separate from the owner's existing website; do not assume website hosting and Nexus runtime are the same.
+- Cloud-first development; do not require installation or runtime/test execution on the owner's Mac.
+- GitHub repository is intentionally public to enable Claude access. This is an explicit owner choice.
+- Never commit production secrets, credentials, database contents, encryption recovery keys, private infrastructure identifiers or monitoring heartbeat URLs.
+- GitHub is the durable project record. Every Nexus discussion/outcome must be documented in readable, organized repository files.
+- Keep all owner decisions, rationale, alternatives, changes, approvals, unresolved questions and implementation outcomes retrievable.
+
+## Governance
+- Owner is final authority.
+- ChatGPT consolidates routine engineering differences; owner should not have to arbitrate minor technical choices.
+- Existing unanimous ChatGPT/Claude/Gemini review and separate owner approval gates remain applicable unless the owner explicitly changes them.
+- The 2026-12-07 master order bypassed unanimous review only for creating this documentation-record system. It did not authorize unrelated scope expansion or waive other gates.
+- Master Approval authorizes only the controlled Phase 1.1 sequence and its stated safeguards; purchases, paid services, additional providers and production deployment requiring separate approval return to the owner.
+
+## Maintenance
+
+When the owner adds, changes or clarifies a requirement, append the event to [PROJECT_HISTORY.md](PROJECT_HISTORY.md), update this file and the relevant decision/specification record, and mark superseded text rather than silently deleting it.
