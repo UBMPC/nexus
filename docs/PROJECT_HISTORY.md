@@ -65,3 +65,12 @@ These entries summarize confirmed project records and retrievable context. They 
 ## Append-only maintenance rule
 
 Append new dated entries below the newest date. Do not rewrite retrospective entries to make them appear contemporaneous. If an entry is wrong or incomplete, append a correction and link the original.
+
+
+### HIST-20261207-004 — P11-06 modular structure proposal prepared
+- **Type/status:** Technical design proposal / Proposed; not approved or implemented.
+- **Discussion:** The owner asked to continue Phase 1.1 while VPS delivery remains pending. A live repository inspection found the Python/CI and documentation foundation in place, with no application package yet. Existing architecture requires a provider-neutral backend, clear API/application/domain/persistence boundaries, a separate frontend and provider-specific deployment definitions.
+- **Outcome:** Prepared [P11-06 modular structure proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md). It recommends a single backend/nexus package with domain, application, infrastructure, API and cross-cutting boundaries introduced only as active tasks need them; no microservices or empty future packages.
+- **Alternatives considered:** A root-level src/ layout and premature feature-specific packages were considered; the proposal favors backend/nexus to align with the existing documented backend/ portability inspection boundary and to keep feature packages deferred until needed.
+- **Authorization boundary:** Documentation proposal only. No application code, package directories, deployment configuration, infrastructure, secrets or runtime state changed. The standing unanimous design-review and separate owner-approval gates remain applicable.
+- **Related:** [P11-06 proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md), [Architecture](ARCHITECTURE.md), [Task Board](TASK_BOARD.md), Q-009.
