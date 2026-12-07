@@ -74,3 +74,11 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Alternatives considered:** A root-level src/ layout and premature feature-specific packages were considered; the proposal favors backend/nexus to align with the existing documented backend/ portability inspection boundary and to keep feature packages deferred until needed.
 - **Authorization boundary:** Documentation proposal only. No application code, package directories, deployment configuration, infrastructure, secrets or runtime state changed. The standing unanimous design-review and separate owner-approval gates remain applicable.
 - **Related:** [P11-06 proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md), [draft PR #5](https://github.com/UBMPC/nexus/pull/5), [Architecture](ARCHITECTURE.md), [Task Board](TASK_BOARD.md), Q-009.
+
+
+### HIST-20261207-005 — Owner approved the P11-06 structure proposal
+- **Type/status:** Owner approval / Approved at owner-decision stage; technical review gate remains open.
+- **Discussion:** Following preparation of the bounded modular backend proposal in PR #5, the owner explicitly stated: “Owner approved”.
+- **Outcome:** Record owner approval of the proposed P11-06 structure: one modular backend under backend/nexus, clear API/application/domain boundaries, infrastructure adapters behind application-owned ports, provider-specific operations isolated under deployment/, and no speculative empty future modules.
+- **Authorization boundary:** This records the owner's approval of the proposed design. The standing unanimous ChatGPT/Claude/Gemini technical-review requirement remains outstanding. No implementation starts until that review is unanimous; no unrelated scope, production deployment, secrets or infrastructure changes are authorized.
+- **Related:** [PR #5](https://github.com/UBMPC/nexus/pull/5), [proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md), [APR-008](APPROVAL_REGISTER.md).
