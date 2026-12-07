@@ -1,0 +1,37 @@
+# Nexus Decision Register
+
+This is the human-readable index of decisions. The detailed technical record remains in [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md); the operative product specification remains [MASTER_BLUEPRINT_V1.1.md](MASTER_BLUEPRINT_V1.1.md). This index captures owner choices, rationale and scope so decisions can be found without searching chat history.
+
+| ID | Decision | Authority/status | Notes |
+|---|---|---|---|
+| DEC-001 | Complete nine-section Nexus Terminal shell from the beginning; BTC workflow initially operational; other features WIP | Owner requirement / Binding | No fake data or unsupported operational claims |
+| DEC-002 | Market intelligence combines chart/market-structure analysis with news, macro, catalysts, sentiment and cross-market context | Owner requirement / Binding direction | Nexus must judge market conditions, not just display indicators |
+| DEC-003 | No live order execution in Phase 1 | Owner requirement / Binding | Decision support and paper trading only |
+| DEC-004 | Trading risk uses manually configurable selected-account trading capital, not an assumed main wallet | Owner decision / Binding | Future balance integrations cannot silently override manual configuration |
+| DEC-005 | Nine main navigation sections; notifications via persistent bell and dedicated page | Owner decision | No tenth main section |
+| DEC-006 | Critical-record RPO target ≤15 minutes | Owner decision / Conditional target | Does not guarantee recovery during provider/archive failure |
+| DEC-007 | Recovery Time Objective ≤1 hour | Owner decision / Target | Must be measured by restore drills; not unconditional |
+| DEC-008 | VPS and off-VPS object backups remain with same cloud provider | Owner constraint | No second cloud provider |
+| DEC-009 | Periodic export/download of important data to owner's own computer | Owner decision | Secondary recovery copy; does not replace primary WAL/PITR chain |
+| DEC-010 | Better Stack free plan; accept initial/recovery external alerts if repeat unavailable | Owner decision | No paid upgrade or second monitoring provider solely for repeats |
+| DEC-011 | Internal critical notifications repeat every 15 minutes while operational | Owner decision | Email failure must not disable internal alerts |
+| DEC-012 | One external transactional email relay permitted in principle | Owner decision in principle | Provider/design subject to existing technical review and approval gates; free tier preferred |
+| DEC-013 | Soft-deleted records recoverable for 30 days; early permanent deletion available with safeguards | Owner decision | Recently Deleted supports restore and explicit permanent deletion |
+| DEC-014 | Retention automatically applies once configured; no percentage-based pause | Owner decision | Advance warnings and accurate counts/date ranges required |
+| DEC-015 | Backup retention independent of live-data retention and preserves minimum usable recovery chain | Owner decision | See TD-016 for chain definition |
+| DEC-016 | Infrastructure-independent application core; provider-specific operations isolated under deployment definitions | Owner-approved portability direction | No second provider, extra service, production workflow or deployment authorization implied |
+| DEC-017 | Public GitHub repository is intentional to enable Claude access | Owner instruction | Keep secrets/private infrastructure details out; do not treat public visibility as accidental |
+| DEC-018 | Every Nexus discussion/outcome must be recorded in readable GitHub documentation | Owner master instruction, 2026-12-07 | This documentation system implements the requirement |
+| DEC-019 | Unanimous three-AI review bypassed for this documentation-system change only | Explicit owner master order, 2026-12-07 | Narrow waiver; all unrelated gates remain unless explicitly changed |
+
+## Existing detailed technical decisions
+
+See [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) for TD-001 onward, including WAL/archive timing, DMC safeguards, clock discipline, encryption, retention-chain requirements, Python/CI baseline and portability constraints.
+
+## Change protocol
+
+- Never delete a decision because it is superseded.
+- Add a new DEC ID, mark the old decision superseded, and cross-link both.
+- Record whether a decision is owner-selected, technically consolidated, proposed, approved, implemented or verified.
+- If a decision has a limited scope, state the boundary explicitly.
+- If the owner changes a standing governance rule, record the exact scope of the change; do not generalize it.
