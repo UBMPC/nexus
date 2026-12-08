@@ -339,3 +339,11 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Implementation:** App commit `6216b07181954a001f5d26eb81bbff09e72f34d5`; test/head commit `6d082f5ea8a999fcfebe3efe96e641093251f2cb`.
 - **Verification:** [Frontend CI #80](https://github.com/UBMPC/nexus/actions/runs/48168532513) and [Python CI #146](https://github.com/UBMPC/nexus/actions/runs/48168532393) passed for exact commit `6d082f5ea8a999fcfebe3efe96e641093251f2cb`. Frontend logs confirm seventeen passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
 - **Verification boundary:** Accessible-name assertions are automated DOM tests; screen-reader pronunciation/announcement still requires real browser and assistive-technology review. P11-13 remains In Progress.
+
+### HIST-20261209-032 — Publish consolidated frontend accessibility and responsive review
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation consolidation / source-level review snapshot published.
+- **Change:** Added `docs/FRONTEND_ACCESSIBILITY_AUDIT.md` to consolidate semantic landmarks, accessible names, mobile modal behavior, responsive source breakpoints, targeted text-contrast calculations, automated verification and the remaining real-browser/device acceptance checklist.
+- **Verification boundary:** The document explicitly distinguishes source-level and jsdom evidence from rendered browser/device testing. It does not claim full WCAG conformance or owner acceptance.
+- **Implementation:** Documentation commit `740083d0b5eedad59faaed42a770b52bc0899d20`; linked from the documentation index, README, Task Board and AI Handoff.
+- **Status:** P11-13 remains In Progress; real-browser/device and assistive-technology review, independent technical review and explicit owner acceptance remain pending.
