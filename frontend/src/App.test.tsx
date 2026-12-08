@@ -31,6 +31,24 @@ describe("Nexus Terminal shell", () => {
     expect(screen.getByRole("button", { name: /overview/i })).toHaveFocus();
   });
 
+  it("keeps keyboard focus inside the open mobile navigation", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    const dialog = screen.getByRole("dialog", { name: "Mobile navigation" });
+    const navigation = within(dialog);
+    const first = navigation.getByRole("button", { name: /overview/i });
+    const last = navigation.getByRole("button", { name: /settings/i });
+
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    last.focus();
+    fireEvent.keyDown(window, { key: "Tab" });
+    expect(first).toHaveFocus();
+
+    first.focus();
+    fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
+    expect(last).toHaveFocus();
+  });
+
   it("closes mobile navigation from its backdrop control", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
