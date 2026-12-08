@@ -1,7 +1,41 @@
 # UBMPC Nexus Terminal
 
-Authoritative project specifications are maintained in [`docs/MASTER_BLUEPRINT_V1.1.md`](docs/MASTER_BLUEPRINT_V1.1.md), with supporting architecture, roadmap, task, decision, API, data, testing and deployment documents under `docs/`.
+Nexus is UBMPC's cloud-first market-intelligence platform. The product interface is the **Nexus Terminal**.
 
-**Project memory and decision records:** start at [`docs/PROJECT_RECORDS.md`](docs/PROJECT_RECORDS.md). All Nexus discussions, requirements, decisions, approvals, open questions and implementation outcomes are recorded through this system.
+> **Project memory lives in this repository.** ChatGPT memory and chat history are not authoritative. Every material discussion, requirement, decision, approval, unresolved question, change and implementation outcome must be recorded in the linked project records.
 
-The preserved [`docs/MASTER_BLUEPRINT_V1.0.md`](docs/MASTER_BLUEPRINT_V1.0.md) is an incomplete historical archival copy; it ends mid-sentence in Section 16 at “The mi”. V1.1 is the operative consolidated specification.
+## Current project status — 2026-12-08
+
+- **Phase:** 1.1 foundation.
+- **Current active work:** P11-13 frontend shell, in draft PR [#6](https://github.com/UBMPC/nexus/pull/6).
+- **Frontend:** React + TypeScript + Vite; nine-section navigation and separate Notifications page scaffolded. Non-operational capabilities are WIP placeholders.
+- **Verification:** An earlier GitHub Actions frontend type-check/production build passed. The latest changes are undergoing CI; see the PR and [Task Board](docs/TASK_BOARD.md).
+- **Not operational:** No connected backend, live BTC feed, signals, trading, database or production deployment.
+- **VPS:** Contabo VPS purchased and credentials received. No SSH session, server hardening, runtime setup or deployment has occurred.
+- **Domain:** `nexus.ubmpc.com` has not been created or configured. Wait until deployment preparation calls for it.
+- **Governance:** P11-06 backend structure proposal remains separately gated; do not treat PR #6 as approval to implement it.
+
+## Start here
+
+1. **[AI / collaborator handoff](docs/AI_HANDOFF.md)** — current facts, workflow, constraints and what to do next.
+2. **[Documentation index](docs/README.md)** — map of the project records and technical documents.
+3. **[Canonical project records](docs/PROJECT_RECORDS.md)** — rules for preserving project memory and decisions.
+4. **[Task Board](docs/TASK_BOARD.md)** — actual task status and acceptance evidence.
+5. **[Project History](docs/PROJECT_HISTORY.md)** — chronological discussions, corrections and outcomes.
+6. **[Decision Register](docs/DECISION_REGISTER.md)** — settled decisions and their authority.
+7. **[Open Questions](docs/OPEN_QUESTIONS.md)** — pending decisions, blockers and dependencies.
+8. **[Approval Register](docs/APPROVAL_REGISTER.md)** — reviews, owner approvals and exact authorization scope.
+9. **[Owner Requirements](docs/OWNER_REQUIREMENTS.md)** — consolidated owner instructions.
+10. **[Master Blueprint v1.1](docs/MASTER_BLUEPRINT_V1.1.md)** — operative product and scope specification.
+
+## Product scope
+
+The complete nine-section Nexus Terminal interface is built from the beginning. Only the initial BTC trading-intelligence workflow is intended to become operational first. Other sections and capabilities must remain explicitly labelled Work in Progress until implemented and verified. Phase 1 does not authorize live order execution.
+
+## Governance and public-repository safety
+
+The repository is intentionally public for collaborator review. Never commit passwords, tokens, private keys, production secrets, database contents, encryption recovery keys, private infrastructure identifiers or monitoring heartbeat URLs. Owner decisions, technical review, unanimous agreement and separate implementation authorization are distinct gates; consult the approval register before acting.
+
+## Historical blueprint
+
+[Master Blueprint v1.0](docs/MASTER_BLUEPRINT_V1.0.md) is preserved as an incomplete historical archive and ends mid-sentence in Section 16 at “The mi”. [V1.1](docs/MASTER_BLUEPRINT_V1.1.md) is the operative consolidated specification.
