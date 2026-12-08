@@ -30,7 +30,7 @@ describe("Nexus Terminal shell", () => {
     expect(document.title).toBe("Notifications · Nexus Terminal");
 
     fireEvent.click(screen.getByRole("button", { name: "Close notifications" }));
-    fireEvent.click(screen.getByRole("button", { name: /markets/i }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: "Markets" }));
     expect(document.title).toBe("Markets · Nexus Terminal");
   });
 
@@ -38,7 +38,7 @@ describe("Nexus Terminal shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     const dialog = screen.getByRole("dialog", { name: "Mobile navigation" });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Close navigation" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close navigation drawer" }));
 
     expect(screen.queryByRole("dialog", { name: "Mobile navigation" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveFocus();
@@ -59,7 +59,7 @@ describe("Nexus Terminal shell", () => {
     expect(menu).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(menu);
     expect(menu).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: "Close navigation" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Close navigation drawer" })).toHaveFocus();
   });
 
   it("keeps keyboard focus inside the open mobile navigation", () => {
@@ -67,7 +67,7 @@ describe("Nexus Terminal shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     const dialog = screen.getByRole("dialog", { name: "Mobile navigation" });
     const navigation = within(dialog);
-    const close = navigation.getByRole("button", { name: "Close navigation" });
+    const close = navigation.getByRole("button", { name: "Close navigation drawer" });
     const first = navigation.getByRole("button", { name: /overview/i });
     const last = navigation.getByRole("button", { name: /settings/i });
 
@@ -80,7 +80,7 @@ describe("Nexus Terminal shell", () => {
     fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
     expect(last).toHaveFocus();
 
-    screen.getByRole("button", { name: "Close navigation" }).blur();
+    close.blur();
     screen.getByRole("button", { name: "Open navigation" }).focus();
     fireEvent.keyDown(window, { key: "Tab" });
     expect(close).toHaveFocus();
