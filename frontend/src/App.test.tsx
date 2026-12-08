@@ -14,6 +14,14 @@ describe("Nexus Terminal shell", () => {
     expect(navigation.getByRole("button", { name: /overview/i }).querySelector(".nav-dot")).not.toBeInTheDocument();
   });
 
+  it("exposes distinct banner, main and content-information landmarks", () => {
+    render(<App />);
+
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+    expect(screen.getByRole("contentinfo")).toBeInTheDocument();
+  });
+
   it("provides a keyboard skip link to the main content", () => {
     render(<App />);
     const skipLink = screen.getByRole("link", { name: "Skip to main content" });
