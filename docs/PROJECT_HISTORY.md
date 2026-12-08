@@ -168,3 +168,11 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Latest verified baseline:** PR head `c37a5ad367c24fbb7594838ed0eb8f9914f66a3a` passed Frontend CI run #38 (ID `48129026496`: locked npm install, eight UI tests, TypeScript check and production build) and Python CI run #104 (ID `48129026674`: lock verification, locked install, Ruff lint/format, strict type check, smoke tests and vulnerability audit).
 - **Verification boundary:** Runs #38 and #104 predate the drawer-scroll CSS commit. Do not describe the new CSS commit as CI-verified until fresh runs pass.
 - **Governance/status:** PR #6 remains open and draft; P11-13 remains In Progress. No owner acceptance, merge, VPS access, DNS setup or deployment is implied.
+
+
+### HIST-20261208-014 — Short-screen drawer refinement verified
+- **Date:** 2026-12-08.
+- **Type/status:** Verification result.
+- **Outcome:** The mobile drawer-scroll CSS implementation commit `6262bc846bddba9dd66d5e9d8cb2ac610ec64a24` passed Frontend CI run #39 (ID `48129463828`) and Python CI run #105 (ID `48129463888`). Frontend completed `npm ci`, all eight UI tests, TypeScript check and production build. Python completed lock verification, locked dependency installation, Ruff lint/format, strict type checking, environment smoke tests and dependency vulnerability audit.
+- **Verification boundary:** These workflows test the source commit containing the CSS change. They do not replace manual visual testing across real browsers/devices or complete accessibility review.
+- **Related:** HIST-20261208-013; PR #6 remains open/draft and P11-13 remains In Progress.
