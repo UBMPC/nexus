@@ -45,7 +45,7 @@ This register records settled owner decisions and consolidated technical resolut
 ### Pending verification, not owner decisions
 - Before P11-09, owner confirmation is required for the encryption-key custodian and the exact location/form of an offline recovery copy; key-recovery testing remains mandatory.
 - Before P11-14, verify and record whether GitHub secret scanning and push protection are available and enabled for the public repository; do not assume their state.
-- Exact VPS provider, region, size and price.
+- The purchased VPS is Contabo (6 vCPU, 12 GB RAM, 100 GB NVMe, Ubuntu 24.04, 300 Mbit/s, two snapshots; EU region). Exact datacenter, latency suitability, current server state and same-provider object-storage availability/cost remain to be verified. The earlier OVHcloud order was cancelled; see HIST-20261208-002.
 - Object-lock availability and backup storage pricing.
 - Better Stack free-tier exact feature limits.
 - Email relay selection.
