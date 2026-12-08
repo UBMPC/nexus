@@ -16,7 +16,7 @@ Records design reviews, owner authorizations and the exact scope of each approva
 | ID | Date | Subject | Record/status | Scope |
 |---|---|---|---|---|
 | APR-001 | Before Phase 1.1 execution; exact date per source record | Phase 1.1 Master Approval | Owner authorization recorded in Master Blueprint | Controlled Phase 1.1 task sequence only; not blanket production/later-phase authorization |
-| APR-002 | 2026-12-04 | OVHcloud VPS-3 price basis | Owner accepted $14.50/month price basis | Price acceptance alone was not purchase approval; purchase later separately made |
+| APR-002 | 2026-12-04 | Historical OVHcloud VPS-3 price basis | Owner accepted the quoted $14.50/month price basis at the time | The OVH order was subsequently cancelled and is not the purchased host. This historical price acceptance did not authorize the Contabo purchase; the actual Contabo purchase is separately recorded in APR-008. |
 | APR-003 | 2026-12-04 to 2026-12-05 | Monitoring and notification design choices | Owner decisions recorded in technical context | Better Stack free tier, internal 15-minute repeats, bell-based notifications, one relay in principle; implementation still subject to applicable gates |
 | APR-004 | 2026-12-04 | Data deletion/recovery choices | Owner decisions recorded | 30-day soft delete, Recently Deleted, retention behavior and independent backup retention |
 | APR-005 | 2026-12-05 | Infrastructure portability | Owner-approved after design-level review | Provider-neutral core and isolated deployment definitions; no second provider, extra paid resource or production deployment authorization |
