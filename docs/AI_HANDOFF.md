@@ -24,8 +24,8 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 - PR #6 head before the latest documentation-only reconciliation: `ec369bfa7510a6f43370935b5e99b29188bce93f`; always verify the live head before acting.
 - Frontend: React + TypeScript + Vite; nine main sections; persistent header bell opens a separate Notifications page; non-operational areas are WIP placeholders.
 - Frontend GitHub Actions type-check/production build passed on source commit `5fc9b36a2003610435dde396a70a148f9e23cdb8` (run #8, ID `48121460075`) and again on `3c45ff76410564e393976f444a7e6d3fbc9ee45b` (run #9, ID `48121542962`). Python CI run #75 (ID `48121542879`) also passed on `3c45ff76410564e393976f444a7e6d3fbc9ee45b`. Subsequent commits through the handoff update are documentation-only; verify the live PR/CI state before making a new claim.
-- Exact dependency versions are pinned in `frontend/package.json`; committed npm lockfile is still outstanding.
-- No automated frontend UI test suite is recorded as complete.
+- Exact dependency versions are pinned in `frontend/package.json`; `frontend/package-lock.json` is committed (npm lockfile v3, 115 package entries), and frontend CI uses `npm ci`.
+- Initial automated UI tests are implemented with Vitest and React Testing Library: navigation structure, separate Notifications page, WIP/non-operational labels and BTC no-fabrication empty states. Frontend CI run #20 and Python CI run #86 passed on commit `3ff6451677636efd95920019d1be3bca9f6c431a`. Broader visual, responsive and accessibility review remains outstanding.
 - P11-13 is In Progress, not Verified or Owner Accepted.
 - P11-06 backend modular-structure proposal is separate and remains blocked pending required technical review and implementation authorization. Do not implement it as part of P11-13.
 - P11-01 and P11-02 are Owner Accepted; PRs #1 and #2 merged. PR #3 portability merged; PR #4 documentation record system merged. PR #5 backend structure remains draft/open. Verify live PR state before relying on this snapshot.
