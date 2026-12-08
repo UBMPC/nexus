@@ -65,6 +65,21 @@ function App() {
     };
   }, [mobileNavOpen]);
 
+  useEffect(() => {
+    const handleViewportResize = () => {
+      const sidebar = document.querySelector(".sidebar");
+      if (window.innerWidth > 760) {
+        if (mobileNavOpen) setMobileNavOpen(false);
+        return;
+      }
+      if (!mobileNavOpen && sidebar?.contains(document.activeElement)) {
+        mobileMenuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("resize", handleViewportResize);
+    return () => window.removeEventListener("resize", handleViewportResize);
+  }, [mobileNavOpen]);
+
   const navigate = (section: Section) => {
     setActive(section);
     setNotificationsOpen(false);
