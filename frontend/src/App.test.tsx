@@ -13,6 +13,16 @@ describe("Nexus Terminal shell", () => {
     expect(navigation.queryByRole("button", { name: /notifications/i })).not.toBeInTheDocument();
   });
 
+  it("exposes the mobile navigation state to assistive technology", () => {
+    render(<App />);
+    const menu = screen.getByRole("button", { name: "Toggle navigation" });
+
+    expect(menu).toHaveAttribute("aria-controls", "main-navigation");
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(menu);
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("opens the separate Notifications page from the persistent header bell", () => {
     render(<App />);
 
