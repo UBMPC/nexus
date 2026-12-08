@@ -260,3 +260,11 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Verification:** Exact source/test commit `6b04fcd97237da698432d55154e6a8a26ef4b5d0` passed Frontend CI run #60 (ID `48160813939`) and Python CI run #126 (ID `48160813775`). Frontend logs confirm eleven passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
 - **Verification boundary:** Automated resize-event behavior is covered. Real browser orientation changes, device resizing, focus rendering and assistive-technology behavior still require browser/device review.
 - **Status:** P11-13 remains In Progress. No merge, owner acceptance or deployment authorization is implied.
+
+
+### HIST-20261209-024 — Clarify superseded initial frontend snapshot and remaining PR gate
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation clarity refinement.
+- **Finding:** The Task Board's dated initial P11-13 implementation notes accurately recorded the early scaffold state but did not explicitly say that the section was historical and superseded. The AI Handoff's immediate-next-work list also still described lockfile generation as a PR gate even though the lockfile is committed and verified.
+- **Change:** Labeled the initial implementation record as a historical snapshot superseded by the current Task Board row and later dated entries. Updated the AI Handoff's PR #6 gate to reflect the actual remaining work: real-browser/device review, required technical review and explicit owner acceptance.
+- **Status:** P11-13 remains In Progress. No implementation or approval gate was changed.
