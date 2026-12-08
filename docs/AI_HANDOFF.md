@@ -87,7 +87,7 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 4. Add appropriate automated frontend tests and review responsive/accessibility behavior.
 5. Keep all non-BTC and unimplemented pages as honest WIP placeholders.
 6. Update Task Board, Project History and relevant records with real commit/run evidence.
-7. Keep PR #6 draft until lockfile, verification and required review/owner acceptance are complete.
+7. Keep PR #6 draft until the remaining real-browser/device review, required technical review and explicit owner acceptance are complete.
 
 ## 8. When to involve the owner
 
