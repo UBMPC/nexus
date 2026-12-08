@@ -69,7 +69,7 @@ function App() {
           <div className="version">NEXUS · PHASE 1.1</div>
         </div>
       </aside>
-      {mobileNavOpen && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />}
+      {mobileNavOpen && <button className="nav-backdrop" aria-label="Dismiss navigation menu" onClick={() => setMobileNavOpen(false)} />}
 
       <main className="main-area">
         <header className="topbar">
