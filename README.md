@@ -4,12 +4,12 @@ Nexus is UBMPC's cloud-first market-intelligence platform. The product interface
 
 > **Project memory lives in this repository.** ChatGPT memory and chat history are not authoritative. Every material discussion, requirement, decision, approval, unresolved question, change and implementation outcome must be recorded in the linked project records.
 
-## Current project status — 2026-12-08
+## Current project status — 2026-12-09
 
 - **Phase:** 1.1 foundation.
 - **Current active work:** P11-13 frontend shell, in draft PR [#6](https://github.com/UBMPC/nexus/pull/6).
 - **Frontend:** React + TypeScript + Vite; nine-section navigation, separate Notifications page, explicit WIP placeholders, committed npm lockfile and ten automated UI tests; mobile drawer remains below the persistent header, restores focus on dismissal and traps keyboard Tab navigation while open; the shared sidebar scrolls internally on short desktop and mobile screens.
-- **Verification:** Latest verified frontend source/test commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a` passed [Frontend CI #52](https://github.com/UBMPC/nexus/actions/runs/48159555679) and [Python CI #118](https://github.com/UBMPC/nexus/actions/runs/48159555673). Frontend logs confirm ten UI tests (including mobile drawer focus containment, background scroll lock/restoration, and no misleading unread dot for an empty inbox), TypeScript checking and production build passed. The desktop short-viewport sidebar refinement is also verified by Frontend CI #45 and Python CI #111. See [Task Board](docs/TASK_BOARD.md) and [Project History](docs/PROJECT_HISTORY.md) for details.
+- **Verification:** Latest verified frontend source/test commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a` (later branch commits are documentation-only) passed [Frontend CI #52](https://github.com/UBMPC/nexus/actions/runs/48159555679) and [Python CI #118](https://github.com/UBMPC/nexus/actions/runs/48159555673). Frontend logs confirm ten UI tests (including mobile drawer focus containment, background scroll lock/restoration, and no misleading unread dot for an empty inbox), TypeScript checking and production build passed. The desktop short-viewport sidebar refinement is also verified by Frontend CI #45 and Python CI #111. See [Task Board](docs/TASK_BOARD.md) and [Project History](docs/PROJECT_HISTORY.md) for details.
 - **Not operational:** No connected backend, live BTC feed, signals, trading, database or production deployment.
 - **VPS:** Contabo VPS purchased and credentials received. No SSH session, server hardening, runtime setup or deployment has occurred.
 - **Domain:** `nexus.ubmpc.com` has not been created or configured. Wait until deployment preparation calls for it.
