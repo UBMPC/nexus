@@ -110,7 +110,7 @@ function App() {
           {sections.map((item) => (
             <button key={item.name} className={`nav-item ${active === item.name && !notificationsOpen ? "active" : ""}`}
               onClick={() => navigate(item.name)} aria-current={active === item.name && !notificationsOpen ? "page" : undefined}>
-              <span className="nav-icon">{item.icon}</span><span>{item.name}</span>
+              <span className="nav-icon" aria-hidden="true">{item.icon}</span><span>{item.name}</span>
             </button>
           ))}
         </nav>
@@ -152,21 +152,21 @@ function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: 
 function OverviewPage({ onNavigate }: { onNavigate: (section: Section) => void }) {
   return <>
     <PageHeading eyebrow="COMMAND OVERVIEW" title="Good to see you." description="Your Nexus workspace is being assembled. Operational data will appear here once its verified services are connected." />
-    <div className="status-banner"><div className="banner-symbol">◈</div><div><strong>Foundation build in progress</strong><p>The terminal interface shell is in place. Backend services and live data feeds are not connected yet.</p></div><span className="status-tag">NOT CONNECTED</span></div>
+    <div className="status-banner"><div className="banner-symbol" aria-hidden="true">◈</div><div><strong>Foundation build in progress</strong><p>The terminal interface shell is in place. Backend services and live data feeds are not connected yet.</p></div><span className="status-tag">NOT CONNECTED</span></div>
     <div className="section-title-row"><div><div className="eyebrow">INITIAL OPERATING SCOPE</div><h2>Bitcoin intelligence</h2></div><span className="scope-tag">PHASE 1 PRIORITY</span></div>
     <div className="btc-panel">
-      <div className="btc-panel-head"><div className="asset-identity"><div className="btc-icon">₿</div><div><strong>Bitcoin</strong><span>BTC · PRIMARY INSTRUMENT</span></div></div><span className="wip-tag"><i />AWAITING DATA SERVICES</span></div>
+      <div className="btc-panel-head"><div className="asset-identity"><div className="btc-icon" aria-hidden="true">₿</div><div><strong>Bitcoin</strong><span>BTC · PRIMARY INSTRUMENT</span></div></div><span className="wip-tag"><i />AWAITING DATA SERVICES</span></div>
       <div className="btc-panel-body"><div><span className="metric-label">MARKET PRICE</span><strong className="metric-placeholder">— — —</strong><small>Waiting for verified market feed</small></div><div><span className="metric-label">MARKET REGIME</span><strong className="metric-placeholder">Not assessed</strong><small>No analysis has been generated</small></div><div><span className="metric-label">ACTIVE SIGNALS</span><strong className="metric-placeholder">—</strong><small>No signals are being generated</small></div></div>
       <div className="panel-note"><span className="status-dot muted" />No simulated prices, signals or performance figures are displayed.</div>
     </div>
     <div className="section-title-row lower"><div><div className="eyebrow">YOUR WORKSPACE</div><h2>Terminal sections</h2></div></div>
-    <div className="quick-grid">{sections.slice(1).map((s) => <button key={s.name} className="quick-card" onClick={() => onNavigate(s.name)}><span className="quick-icon">{s.icon}</span><strong>{s.name}</strong><span>{s.description}</span><b>OPEN SECTION ↗</b></button>)}</div>
+    <div className="quick-grid">{sections.slice(1).map((s) => <button key={s.name} className="quick-card" onClick={() => onNavigate(s.name)}><span className="quick-icon" aria-hidden="true">{s.icon}</span><strong>{s.name}</strong><span>{s.description}</span><b>OPEN SECTION ↗</b></button>)}</div>
   </>;
 }
 
 function SectionPage({ section }: { section: Section }) {
   const item = sections.find((s) => s.name === section)!;
-  return <div className="placeholder-wrap"><div className="placeholder-icon">{item.icon}</div><PageHeading eyebrow="NEXUS WORKSPACE" title={section} description={item.description} /><div className="placeholder-card"><div className="placeholder-status"><span className="status-dot amber" />WORK IN PROGRESS</div><h2>This workspace is being prepared.</h2><p>The interface is part of the complete Nexus Terminal. Its underlying functionality will be enabled only when its approved implementation, data sources and verification requirements are complete.</p><div className="placeholder-divider" /><div className="placeholder-foot"><span>CAPABILITY STATUS</span><strong>NOT OPERATIONAL</strong></div></div></div>;
+  return <div className="placeholder-wrap"><div className="placeholder-icon" aria-hidden="true">{item.icon}</div><PageHeading eyebrow="NEXUS WORKSPACE" title={section} description={item.description} /><div className="placeholder-card"><div className="placeholder-status"><span className="status-dot amber" />WORK IN PROGRESS</div><h2>This workspace is being prepared.</h2><p>The interface is part of the complete Nexus Terminal. Its underlying functionality will be enabled only when its approved implementation, data sources and verification requirements are complete.</p><div className="placeholder-divider" /><div className="placeholder-foot"><span>CAPABILITY STATUS</span><strong>NOT OPERATIONAL</strong></div></div></div>;
 }
 
 function NotificationsPage() {
