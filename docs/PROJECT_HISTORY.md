@@ -249,3 +249,14 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Change:** Replaced the canonical P11-13 Task Board row with the current scope, ten-test coverage, latest verified code/test commit and exact CI evidence. Reconciled the AI Handoff's current-state section to one current snapshot and removed stale test-count/status statements from that section. Updated the root README current-status date and clarified that the latest verified source commit is distinct from later documentation-only branch commits.
 - **Evidence:** Latest verified code/test commit remains `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`; Frontend CI #52 and Python CI #118 passed. Documentation-only changes are recorded on the same feature branch and do not alter the verified source code.
 - **Status:** P11-13 remains In Progress. This documentation correction does not constitute visual/device acceptance, technical approval, owner acceptance, merge authorization or deployment approval.
+
+
+### HIST-20261209-023 — Close mobile navigation on desktop breakpoint changes
+- **Date:** 2026-12-09.
+- **Type/status:** Responsive behavior correction; automated verification passed.
+- **Finding:** If the mobile navigation drawer was open and the viewport widened beyond the 760px mobile breakpoint, the sidebar became the permanent desktop sidebar through CSS but React still treated it as a modal dialog. This could leave modal ARIA semantics and the body scroll lock active on desktop. Resizing back to mobile could also leave keyboard focus inside the now-hidden sidebar.
+- **Change:** Added a viewport resize handler. Crossing above 760px closes the mobile drawer and allows the existing effect cleanup to restore body scrolling. Returning to mobile moves focus to the visible menu button if focus was inside the now-hidden sidebar. Added a regression test covering open-on-mobile, resize to desktop, scroll restoration, resize back to mobile and focus restoration.
+- **Implementation:** App commit `6eda0a085d519ce4feef388ec0f6cf9fe529c093`; test commit `6b04fcd97237da698432d55154e6a8a26ef4b5d0`.
+- **Verification:** Exact source/test commit `6b04fcd97237da698432d55154e6a8a26ef4b5d0` passed Frontend CI run #60 (ID `48160813939`) and Python CI run #126 (ID `48160813775`). Frontend logs confirm eleven passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
+- **Verification boundary:** Automated resize-event behavior is covered. Real browser orientation changes, device resizing, focus rendering and assistive-technology behavior still require browser/device review.
+- **Status:** P11-13 remains In Progress. No merge, owner acceptance or deployment authorization is implied.
