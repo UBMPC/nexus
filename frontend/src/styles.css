@@ -20,3 +20,8 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Make the primary content reachable without traversing repeated navigation. */
+.skip-link{position:fixed;top:8px;left:8px;z-index:20;padding:10px 14px;border:1px solid var(--accent);border-radius:6px;background:#101720;color:var(--text);font-size:12px;transform:translateY(-160%);transition:transform .15s}
+.skip-link:focus{transform:translateY(0)}
