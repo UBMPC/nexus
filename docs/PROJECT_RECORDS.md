@@ -34,6 +34,8 @@ Never treat discussion as approval, approval as implementation, or implementatio
 | Record | Purpose |
 |---|---|
 | [PROJECT_HISTORY.md](PROJECT_HISTORY.md) | Chronological discussions, corrections, changes and outcomes |
+| [AI_HANDOFF.md](AI_HANDOFF.md) | Current-state handoff for any AI or collaborator |
+| [README.md](README.md) | Navigation guide for the documentation library |
 | [DECISION_REGISTER.md](DECISION_REGISTER.md) | Index of owner and technical decisions, including rationale and status |
 | [OWNER_REQUIREMENTS.md](OWNER_REQUIREMENTS.md) | Consolidated owner requirements, preferences and constraints |
 | [APPROVAL_REGISTER.md](APPROVAL_REGISTER.md) | AI reviews, owner approvals, authorization scope and evidence |
