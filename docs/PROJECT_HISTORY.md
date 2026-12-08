@@ -278,3 +278,14 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Implementation:** App commit `d0d52e9342db888b8184d62c0a09657a647d3730`; regression assertion commit `73f3ce7b97a1bdc301b3de76f8f3f7b12c508aad`.
 - **Verification:** Exact source/test commit `73f3ce7b97a1bdc301b3de76f8f3f7b12c508aad` passed Frontend CI run #61 (ID `48161409910`) and Python CI run #127 (ID `48161409791`). Frontend logs confirm eleven passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
 - **Status:** P11-13 remains In Progress. No deployment or owner acceptance is implied.
+
+
+### HIST-20261209-026 — Remove ambiguous deployment and navigation status indicators
+- **Date:** 2026-12-09.
+- **Type/status:** UI truthfulness refinement; automated verification passed.
+- **Finding:** The header showed a green status dot beside “INITIALISING” while Nexus was not deployed and its backend was disconnected. The Overview navigation item also carried a permanent dot without a corresponding alert or explanatory status, which could be mistaken for unread activity.
+- **Change:** Replaced the header label with “NOT DEPLOYED”, retained a neutral muted status dot, removed the unused green-dot styling and removed the unexplained static Overview dot. Added regression assertions for the deployment label and absence of the Overview dot.
+- **Implementation:** App commit `c7f8512dee1dd0bce2e32d63ad0d4f0d3e955b0a`; CSS commit `8f12c2e08ff63af125be42afbf1984331ee9065f`; test/source head `c7151beb1c28df6d920f5fb507fc0c885d24b808`.
+- **Verification:** Frontend CI #65 (ID `48163735512`) and Python CI #131 (ID `48163735311`) passed for PR head `c7151beb1c28df6d920f5fb507fc0c885d24b808`. Frontend logs confirm `npm ci`, eleven passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** Automated assertions cover the revised status cues. This is not a real-browser/device visual review or independent accessibility review.
+- **Status:** P11-13 remains In Progress. No owner acceptance, merge or deployment authorization is implied.
