@@ -176,3 +176,11 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Outcome:** The mobile drawer-scroll CSS implementation commit `6262bc846bddba9dd66d5e9d8cb2ac610ec64a24` passed Frontend CI run #39 (ID `48129463828`) and Python CI run #105 (ID `48129463888`). Frontend completed `npm ci`, all eight UI tests, TypeScript check and production build. Python completed lock verification, locked dependency installation, Ruff lint/format, strict type checking, environment smoke tests and dependency vulnerability audit.
 - **Verification boundary:** These workflows test the source commit containing the CSS change. They do not replace manual visual testing across real browsers/devices or complete accessibility review.
 - **Related:** HIST-20261208-013; PR #6 remains open/draft and P11-13 remains In Progress.
+
+
+### HIST-20261208-015 — Navigation drawer scrolling across short viewports
+- **Date:** 2026-12-08.
+- **Type/status:** Responsive implementation and automated verification.
+- **Finding/change:** The drawer's internal vertical scrolling was broadened from mobile-only to the shared sidebar so short desktop and mobile viewports can both reach every navigation item and the sidebar footer. The sidebar uses contained vertical scrolling when its content exceeds available height. Implementation commit: `333af294d3fd4437acf94fcab823e364ca038694`.
+- **Verification:** PR #6 Frontend CI run #42 (ID `48129725249`) and Python CI run #108 (ID `48129725281`) completed successfully. The PR event checked out branch head `333af294d3fd4437acf94fcab823e364ca038694`; frontend steps included locked npm install, eight UI tests, TypeScript check and production build; Python steps included lock verification, locked install, lint/format, strict type check, smoke tests and dependency audit.
+- **Limits/status:** This is automated build/test evidence, not real-browser visual confirmation. P11-13 remains In Progress; PR #6 remains draft pending full visual/responsive/accessibility review, technical review and owner acceptance.
