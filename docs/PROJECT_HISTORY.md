@@ -211,3 +211,13 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Verification:** Exact source commit `977b963bfd1a39b992726405fb9616edc063eb58` passed Frontend CI run #48 (ID `48153586877`) and Python CI run #114 (ID `48153586858`). Frontend logs confirm all eight UI tests passed, including focus assertions, and TypeScript/production build passed. Python CI completed successfully.
 - **Verification boundary:** Automated tests do not replace real-browser keyboard, screen-reader, touch or device-size review. Frontend CI emitted a Node.js 20 action-runtime deprecation warning for pinned checkout/setup-node actions; the job passed. Keep this as a maintenance item for a separately reviewed action upgrade.
 - **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No owner acceptance, merge, deployment, VPS access or DNS setup is implied.
+
+
+### HIST-20261208-019 — Mobile navigation focus containment
+- **Date:** 2026-12-08.
+- **Type/status:** Accessibility refinement; automated verification passed.
+- **Finding:** After the prior focus-restoration improvement, keyboard Tab navigation could still move out of the open mobile navigation and into page controls behind the backdrop. This undermined the drawer's modal interaction model.
+- **Change:** While open, the sidebar now has an accessible dialog name and `aria-modal="true"`. A keyboard handler wraps forward Tab from the final navigation item to the first, and Shift+Tab from the first to the final item. Escape and backdrop dismissal still restore focus to the menu button. Implementation commit: `cc791dba5076c9f42290e56d35af7f8e13feca47`; regression test commit: `39eac6991bcf39562a39906d2149dc1944a60775`.
+- **Verification:** Exact source/test commit `39eac6991bcf39562a39906d2149dc1944a60775` passed Frontend CI run #49 (ID `48158870746`) and Python CI run #115 (ID `48158870731`). Frontend logs confirm nine passing tests, TypeScript check and production build; Python CI completed successfully.
+- **Verification boundary:** Automated tests do not replace real-browser and assistive-technology testing. The focus trap is implemented for keyboard Tab/Shift+Tab; pointer/touch behavior and screen-reader announcement quality still require visual/device acceptance.
+- **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No merge or deployment authorization is implied.
