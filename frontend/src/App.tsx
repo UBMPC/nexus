@@ -107,7 +107,7 @@ function App() {
         </div>
         <div className="workspace-label">WORKSPACE</div>
         <nav id="main-navigation" className="main-nav" aria-label="Main navigation">
-          {sections.map((item, index) => (
+          {sections.map((item) => (
             <button key={item.name} className={`nav-item ${active === item.name && !notificationsOpen ? "active" : ""}`}
               onClick={() => navigate(item.name)} aria-current={active === item.name && !notificationsOpen ? "page" : undefined}>
               <span className="nav-icon">{item.icon}</span><span>{item.name}</span>
