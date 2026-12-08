@@ -24,6 +24,7 @@ This folder is the durable project memory and documentation library. Use this pa
 | [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) | Detailed technical resolutions and implementation constraints |
 | [DEVELOPMENT_ENVIRONMENT.md](DEVELOPMENT_ENVIRONMENT.md) | Cloud-first development environment and workflow |
 | [Testing Guide](TESTING_GUIDE.md) | Verification approach and evidence expectations, if present in this branch |
+| [Frontend Accessibility and Responsive Review](FRONTEND_ACCESSIBILITY_AUDIT.md) | P11-13 source-level accessibility, responsive, contrast findings and outstanding browser/device acceptance checks |
 | [API Contract](API_CONTRACT.md) | API definitions and conventions, if present in this branch |
 | [Data Dictionary](DATA_DICTIONARY.md) | Data entities and field definitions, if present in this branch |
 
