@@ -4,6 +4,14 @@ Chronological project record. This is a concise decision-and-outcome history, no
 
 ## 2026-12-08
 
+### HIST-20261208-010 — Accessible notification toggle state
+- **Type/status:** P11-13 accessibility refinement / Implemented and CI verified.
+- **Change:** The persistent notification bell now changes its accessible name between Open notifications and Close notifications while reflecting its pressed state. Activating it while the inbox is open returns to the Overview page.
+- **Test:** Extended the existing Notifications test to verify both toggle states and return navigation; the suite remains seven tests.
+- **Verification:** Frontend CI run #32 ([run ID `48125486876`](https://github.com/UBMPC/nexus/actions/runs/48125486876)) and Python CI run #98 ([run ID `48125486874`](https://github.com/UBMPC/nexus/actions/runs/48125486874)) passed on source commit `b75f4c2475368cbd74f0099eb6042fa19511b770`. Frontend checks include `npm ci`, seven UI tests, TypeScript check and production build.
+- **Status:** P11-13 remains In Progress; technical review and owner acceptance are still outstanding.
+- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
 ### HIST-20261208-009 — Mobile navigation refinement passed CI
 - **Type/status:** P11-13 implementation refinement / CI verified on source commit.
 - **Verification:** Frontend CI run #29 ([run ID `48124957832`](https://github.com/UBMPC/nexus/actions/runs/48124957832)) passed on `ba9411ecdbbb202a3a6b45737ef9362801f49289`, including locked dependency installation (`npm ci`), all seven UI tests, TypeScript checking and production build. Python CI run #95 ([run ID `48124957636`](https://github.com/UBMPC/nexus/actions/runs/48124957636)) also passed on the same commit.
