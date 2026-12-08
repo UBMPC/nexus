@@ -10,14 +10,14 @@ Chronological project record. This is a concise decision-and-outcome history, no
 - **Outcome:** Started the frontend shell on branch `feat/p11-13-frontend-shell`. Added a React/TypeScript/Vite app with all nine main navigation sections, responsive terminal layout, a persistent header notification control opening a separate Notifications page, and explicit WIP placeholders for non-operational sections. Overview uses unavailable-state labels rather than invented market data, signals or performance.
 - **Scope boundary:** No backend architecture implementation, API integration, live market feed, authentication, database, VPS access, deployment, production credentials or live trading. BTC is shown as the initial priority but is not represented as operational.
 - **Verification status:** Initial source files committed to the feature branch. Dependency lockfile generation, cloud build, automated tests, technical review and owner acceptance remain pending. No completion claim is made.
-- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [MASTER_BLUEPRINT_V1.1.md](MASTER_BLUEPRINT_V1.1.md), pull request to be linked after creation.
+- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [MASTER_BLUEPRINT_V1.1.md](MASTER_BLUEPRINT_V1.1.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
 
 ## 2026-12-07
 
 ### HIST-20261207-001 — Durable repository memory ordered
 - **Type/status:** Owner instruction / Owner-decided.
 - **Discussion:** Owner directed that every Nexus discussion and decision, from small to large, be preserved in readable GitHub documentation so it can be retrieved later. Chat memory alone is insufficient.
-- **Outcome:** Establish a canonical project-records index, chronological history, decision register, owner-requirements register, approval register and open-question register. Keep records concise, linked, searchable and historically traceable.
+- **Outcome:** Establish a canonical project-records index, chronological history, decision register, owner-requirements register, approval register and open-questions register. Keep records concise, linked, searchable and historically traceable.
 - **Rationale:** Prevent loss of requirements, rationale, corrections, approvals and project context across conversations.
 - **Related:** [PROJECT_RECORDS.md](PROJECT_RECORDS.md), [DECISION_REGISTER.md](DECISION_REGISTER.md), [OWNER_REQUIREMENTS.md](OWNER_REQUIREMENTS.md).
 
