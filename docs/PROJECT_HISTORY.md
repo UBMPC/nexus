@@ -4,6 +4,28 @@ Chronological project record. This is a concise decision-and-outcome history, no
 
 ## 2026-12-08
 
+### HIST-20261208-002 — Correct infrastructure provider and VPS status
+- **Type/status:** Factual correction / Owner-confirmed current state.
+- **Correction:** The retrospective entry HIST-RETRO-004 and earlier owner-requirement text described an OVHcloud VPS-3 Singapore order as purchased/selected. That order was cancelled by OVHcloud. The owner subsequently purchased a Contabo VPS; this Contabo server is the actual purchased VPS and supersedes the cancelled OVH order as the current infrastructure fact.
+- **Current known specification:** 6 vCPU, 12 GB RAM, 100 GB NVMe, Ubuntu 24.04, 300 Mbit/s and two snapshots. Region is EU; exact datacenter is not yet recorded/verified. The owner received server credentials. Do not publish IP addresses, passwords or other access details.
+- **Operational status:** No SSH or VNC session has been established; no server hardening, baseline installation, application runtime, database, deployment or DNS configuration has occurred. The purchased server is not yet a configured development or production environment.
+- **Record handling:** Preserve HIST-RETRO-004 as historical context but treat its OVH purchase statement as superseded by this correction. P11-03 is In Progress for provider verification/provisioning readiness; P11-04 and P11-05 remain Not Started.
+- **Related:** [DEC-020](DECISION_REGISTER.md), [APR-008](APPROVAL_REGISTER.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+### HIST-20261208-003 — Owner reaffirmed separate VPS and DNS notification triggers
+- **Type/status:** Owner instruction / Current workflow requirement.
+- **Outcome:** Notify the owner when VPS connection is genuinely required for a defined server task, and separately when creating/configuring `nexus.ubmpc.com` becomes necessary for a prepared deployment. Do not ask for either prematurely or bundle them as one action. The subdomain is not currently created/configured; the VPS has not yet been connected.
+- **Related:** [AI_HANDOFF.md](AI_HANDOFF.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+
+### HIST-20261208-004 — Repository documentation expanded as durable AI handoff
+- **Type/status:** Documentation implementation / Committed on the P11-13 feature branch.
+- **Discussion:** Owner instructed that current decisions, pending decisions, discussions and project context must be recorded in GitHub so work does not depend on ChatGPT memory.
+- **Outcome:** Added a repository landing-page status summary, a documentation navigation guide and a detailed AI/collaborator handoff. Reconciled the VPS provider correction and updated the related project registers. This records project facts; it does not approve new infrastructure work or bypass implementation gates.
+- **Commits:** Root README `ec9ee0e8ea8f596d1705f77edf9090639f2a8ae9`; docs guide `c4372ed199b11cabdfeff0b37d226e2558ead4b6`; AI handoff `2b2e1de900bd00084c1556dec9a865ba74c11ec7`.
+- **Related:** [README.md](../README.md), [docs/README.md](README.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PROJECT_RECORDS.md](PROJECT_RECORDS.md).
+
+## 2026-12-08
+
 ### HIST-20261208-001 — P11-13 frontend shell implementation started
 - **Type/status:** In-scope Phase 1.1 implementation / In Progress.
 - **Discussion:** Owner reiterated that coding should begin immediately rather than continuing planning discussion. P11-13 is an independent task in the approved Phase 1.1 sequence and does not require implementing the pending P11-06 backend structure.
