@@ -43,7 +43,7 @@ Chronological project record. This is a concise decision-and-outcome history, no
 
 ### HIST-20261208-006 — Reproducible frontend dependencies and first automated UI tests
 - **Type/status:** P11-13 implementation / Implemented and CI verified on commit `3ff6451677636efd95920019d1be3bca9f6c431a`.
-- **Dependency reproducibility:** Generated and committed `frontend/package-lock.json` (npm lockfile v3; 115 package entries) using a GitHub-hosted runner, without requiring the owner's Mac. Frontend CI now uses `npm ci` rather than floating dependency resolution via `npm install`.
+- **Dependency reproducibility:** Generated and committed `frontend/package-lock.json` (npm lockfile v3; 233 package entries) using a GitHub-hosted runner, without requiring the owner's Mac. Frontend CI now uses `npm ci` rather than floating dependency resolution via `npm install`.
 - **Automated tests:** Added Vitest, jsdom and React Testing Library. Tests cover the nine main navigation sections and confirm Notifications is not a tenth section; the persistent bell opens the separate Notifications page; unfinished sections are explicitly WIP/non-operational; BTC empty states do not fabricate prices, analysis or signals.
 - **Test refinement:** Initial run exposed missing Testing Library cleanup between tests. Added explicit cleanup after each test and reran successfully.
 - **Verification:** [Frontend CI run #20](https://github.com/UBMPC/nexus/actions/runs/48123267464) and [Python CI run #86](https://github.com/UBMPC/nexus/actions/runs/48123267390) both passed on the same commit `3ff6451677636efd95920019d1be3bca9f6c431a`.
