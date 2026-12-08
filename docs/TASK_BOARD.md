@@ -71,3 +71,9 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - No dependent deployment until infrastructure, time, backup and security verification gates are documented.
 - No paid subscriptions, second cloud provider or purchase without explicit approval.
 - No production deployment of unverified changes.
+
+
+### P11-13 keyboard skip-navigation refinement — 2026-12-08
+- Added a visible-on-focus “Skip to main content” link so keyboard users can bypass repeated navigation; the main content target is programmatically focusable.
+- Added a regression test for the link destination and focusable target. Frontend test count is now eight; verification is pending for the new source commits.
+- P11-13 remains In Progress. Visual/responsive review, broader accessibility review, independent technical review and explicit owner acceptance remain outstanding.
