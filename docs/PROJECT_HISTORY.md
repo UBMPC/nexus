@@ -184,3 +184,12 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Finding/change:** The drawer's internal vertical scrolling was broadened from mobile-only to the shared sidebar so short desktop and mobile viewports can both reach every navigation item and the sidebar footer. The sidebar uses contained vertical scrolling when its content exceeds available height. Implementation commit: `333af294d3fd4437acf94fcab823e364ca038694`.
 - **Verification:** PR #6 Frontend CI run #42 (ID `48129725249`) and Python CI run #108 (ID `48129725281`) completed successfully. The PR event checked out branch head `333af294d3fd4437acf94fcab823e364ca038694`; frontend steps included locked npm install, eight UI tests, TypeScript check and production build; Python steps included lock verification, locked install, lint/format, strict type check, smoke tests and dependency audit.
 - **Limits/status:** This is automated build/test evidence, not real-browser visual confirmation. P11-13 remains In Progress; PR #6 remains draft pending full visual/responsive/accessibility review, technical review and owner acceptance.
+
+
+### HIST-20261208-016 — Desktop short-viewport sidebar scrolling
+- **Date:** 2026-12-08.
+- **Type/status:** Responsive implementation; automated verification pending at time of record.
+- **Finding:** Review of the shared sidebar CSS found that vertical scrolling was enabled only inside the mobile media query. On short desktop viewports, the fixed sidebar could exceed available height and hide lower navigation items or its footer.
+- **Change:** Added `overflow-y:auto` and `overscroll-behavior:contain` to the base sidebar rule. The existing mobile behavior remains compatible. Implementation commit: `81d643489ec8bdee22d7a096ab706cac4a3b1d7a`.
+- **Verification boundary:** Frontend CI run #44 (ID `48130056642`) and Python CI run #110 (ID `48130056662`) passed on prior head `85fe01c82b3913601767b4b9e137b6fa59a8af5e`; they do not verify this new commit. Fresh workflow results are required.
+- **Status:** PR #6 remains open/draft and P11-13 remains In Progress. This change does not constitute visual/browser acceptance, technical approval, owner acceptance, merge authorization, VPS access, DNS setup or deployment.
