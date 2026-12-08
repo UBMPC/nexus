@@ -102,6 +102,31 @@ describe("Nexus Terminal shell", () => {
     expect(menu).toHaveFocus();
   });
 
+  it("closes the mobile drawer from the persistent menu control and restores scrolling", () => {
+    render(<App />);
+    document.body.style.overflow = "auto";
+
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close navigation" }));
+
+    expect(screen.queryByRole("dialog", { name: "Mobile navigation" })).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("auto");
+    expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("allows the persistent Notifications control to switch out of the mobile drawer", () => {
+    render(<App />);
+    document.body.style.overflow = "auto";
+
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open notifications" }));
+
+    expect(screen.queryByRole("dialog", { name: "Mobile navigation" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Notifications" })).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("auto");
+    expect(screen.getByRole("button", { name: "Close notifications" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("opens the separate Notifications page from the persistent header bell", () => {
     render(<App />);
 
