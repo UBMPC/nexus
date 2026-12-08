@@ -46,7 +46,7 @@ function App() {
           <div><div className="brand-name">NEXUS</div><div className="brand-sub">UBMPC TERMINAL</div></div>
         </div>
         <div className="workspace-label">WORKSPACE</div>
-        <nav className="main-nav" aria-label="Main navigation">
+        <nav id="main-navigation" className="main-nav" aria-label="Main navigation">
           {sections.map((item) => (
             <button key={item.name} className={`nav-item ${active === item.name && !notificationsOpen ? "active" : ""}`}
               onClick={() => navigate(item.name)} aria-current={active === item.name && !notificationsOpen ? "page" : undefined}>
@@ -63,7 +63,7 @@ function App() {
 
       <main className="main-area">
         <header className="topbar">
-          <button className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label="Toggle navigation">☰</button>
+          <button className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label="Toggle navigation" aria-controls="main-navigation" aria-expanded={mobileNavOpen}>☰</button>
           <div className="breadcrumb"><span>TERMINAL</span><span className="crumb-sep">/</span><strong>{notificationsOpen ? "Notifications" : active}</strong></div>
           <div className="topbar-actions">
             <div className="environment-pill"><span className="status-dot muted" />INITIALISING</div>
