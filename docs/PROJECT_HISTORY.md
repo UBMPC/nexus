@@ -268,3 +268,13 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Finding:** The Task Board's dated initial P11-13 implementation notes accurately recorded the early scaffold state but did not explicitly say that the section was historical and superseded. The AI Handoff's immediate-next-work list also still described lockfile generation as a PR gate even though the lockfile is committed and verified.
 - **Change:** Labeled the initial implementation record as a historical snapshot superseded by the current Task Board row and later dated entries. Updated the AI Handoff's PR #6 gate to reflect the actual remaining work: real-browser/device review, required technical review and explicit owner acceptance.
 - **Status:** P11-13 remains In Progress. No implementation or approval gate was changed.
+
+
+### HIST-20261209-025 — Clarify that the frontend shell is not deployed
+- **Date:** 2026-12-09.
+- **Type/status:** Product-status wording correction; automated verification passed.
+- **Finding:** The Overview banner said “The terminal interface is online” even though the frontend has not been deployed and the VPS has not been connected. Although the sentence distinguished the disconnected backend, “online” could imply that the Nexus application was already hosted and reachable.
+- **Change:** Reworded the banner to say “The terminal interface shell is in place.” Updated the existing BTC empty-state regression test to assert the accurate wording and guard against implying deployment.
+- **Implementation:** App commit `d0d52e9342db888b8184d62c0a09657a647d3730`; regression assertion commit `73f3ce7b97a1bdc301b3de76f8f3f7b12c508aad`.
+- **Verification:** Exact source/test commit `73f3ce7b97a1bdc301b3de76f8f3f7b12c508aad` passed Frontend CI run #61 (ID `48161409910`) and Python CI run #127 (ID `48161409791`). Frontend logs confirm eleven passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. No deployment or owner acceptance is implied.
