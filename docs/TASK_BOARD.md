@@ -45,7 +45,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - [Run #35](https://github.com/UBMPC/nexus/actions/runs/47463581286) passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
 - On 2026-12-05, the owner replied “ok” to the explicit request to accept P11-02 and approve merging PR #2. PR #2 was squash-merged to `main` at [commit `f90ffb3954c4c78bc78beedda43a34de832ac679`](https://github.com/UBMPC/nexus/commit/f90ffb3954c4c78bc78beedda43a34de832ac679). This task is Owner Accepted.
 
-## P11-13 initial implementation record
+## P11-13 initial implementation record (historical snapshot — 2026-12-08; superseded by the current Task Board row and later dated entries)
 - 2026-12-08: Started the independent frontend-shell task on branch `feat/p11-13-frontend-shell`.
 - Added the React/TypeScript/Vite application entry point, nine-section navigation, responsive dark terminal layout, separate notification inbox view and explicit WIP pages.
 - The BTC overview intentionally displays unavailable states rather than simulated market values or operational claims.
