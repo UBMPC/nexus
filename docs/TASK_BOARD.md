@@ -104,3 +104,10 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - **Implementation:** App change `cc791dba5076c9f42290e56d35af7f8e13feca47`; regression test commit `39eac6991bcf39562a39906d2149dc1944a60775`.
 - **Verification:** Exact test/source commit `39eac6991bcf39562a39906d2149dc1944a60775` passed [Frontend CI run](https://github.com/UBMPC/nexus/actions/runs/48158870746) and [Python CI run](https://github.com/UBMPC/nexus/actions/runs/48158870731). Frontend logs confirm nine passing UI tests, TypeScript checking and Vite production build. Python CI completed successfully.
 - **Status:** P11-13 remains In Progress. Automated keyboard-focus containment checks pass; real-browser keyboard/screen-reader/device review remains outstanding.
+
+
+### P11-13 mobile drawer background scroll lock — 2026-12-08
+- **Finding/change:** While the mobile navigation drawer was open, the underlying page could still scroll. The drawer effect now saves the body's prior inline overflow value, sets `overflow: hidden` while open, and restores the prior value on cleanup/close.
+- **Implementation:** App commit `872a49a019a408bc1dc8b9503ecb6077bff55179`; regression test commit `c736744cd9224fac811968a46cf50e31fc9365e2`.
+- **Verification:** Exact source/test commit `c736744cd9224fac811968a46cf50e31fc9365e2` passed [Frontend CI](https://github.com/UBMPC/nexus/actions/runs/48159234836) and [Python CI](https://github.com/UBMPC/nexus/actions/runs/48159234804). Frontend logs confirm ten passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. Automated scroll-lock and restoration test passes; real-browser mobile Safari/Chrome scroll behavior still requires device review.
