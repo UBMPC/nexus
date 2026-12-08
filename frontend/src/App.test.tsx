@@ -15,7 +15,7 @@ describe("Nexus Terminal shell", () => {
 
   it("exposes the mobile navigation state to assistive technology", () => {
     render(<App />);
-    const menu = screen.getByRole("button", { name: "Toggle navigation" });
+    const menu = screen.getByRole("button", { name: "Open navigation" });
 
     expect(menu).toHaveAttribute("aria-controls", "main-navigation");
     expect(menu).toHaveAttribute("aria-expanded", "false");
