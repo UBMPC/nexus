@@ -49,6 +49,17 @@ describe("Nexus Terminal shell", () => {
     expect(last).toHaveFocus();
   });
 
+  it("locks background scrolling while mobile navigation is open and restores it on close", () => {
+    render(<App />);
+    document.body.style.overflow = "auto";
+
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    expect(document.body.style.overflow).toBe("hidden");
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(document.body.style.overflow).toBe("auto");
+  });
+
   it("closes mobile navigation from its backdrop control", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
