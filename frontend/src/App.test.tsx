@@ -13,6 +13,13 @@ describe("Nexus Terminal shell", () => {
     expect(navigation.queryByRole("button", { name: /notifications/i })).not.toBeInTheDocument();
   });
 
+  it("provides a keyboard skip link to the main content", () => {
+    render(<App />);
+    const skipLink = screen.getByRole("link", { name: "Skip to main content" });
+    expect(skipLink).toHaveAttribute("href", "#main-content");
+    expect(document.getElementById("main-content")).toHaveAttribute("tabindex", "-1");
+  });
+
   it("exposes the mobile navigation state to assistive technology", () => {
     render(<App />);
     const menu = screen.getByRole("button", { name: "Open navigation" });
