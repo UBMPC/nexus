@@ -27,7 +27,15 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
-      - name: Install pinned frontend dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Generate and verify committed npm lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          echo "LOCKFILE_BASE64_BEGIN"
+          base64 -w0 package-lock.json
+          echo
+          echo "LOCKFILE_BASE64_END"
+          npm ci --no-audit --no-fund
+      - name: Run frontend tests
+        run: npm test
       - name: Type-check and build
         run: npm run build
