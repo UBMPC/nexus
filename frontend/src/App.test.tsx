@@ -11,6 +11,7 @@ describe("Nexus Terminal shell", () => {
     expect(navigation.getByRole("button", { name: /overview/i })).toBeInTheDocument();
     expect(navigation.getByRole("button", { name: /settings/i })).toBeInTheDocument();
     expect(navigation.queryByRole("button", { name: /notifications/i })).not.toBeInTheDocument();
+    expect(navigation.getByRole("button", { name: /overview/i }).querySelector(".nav-dot")).not.toBeInTheDocument();
   });
 
   it("provides a keyboard skip link to the main content", () => {
@@ -130,6 +131,7 @@ describe("Nexus Terminal shell", () => {
   it("does not fabricate BTC market prices, analysis or signals", () => {
     render(<App />);
 
+    expect(screen.getByText("NOT DEPLOYED")).toBeInTheDocument();
     expect(screen.getByText(/terminal interface shell is in place/i)).toBeInTheDocument();
     expect(screen.getByText("Waiting for verified market feed")).toBeInTheDocument();
     expect(screen.getByText("No analysis has been generated")).toBeInTheDocument();
