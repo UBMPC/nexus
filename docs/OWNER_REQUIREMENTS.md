@@ -38,7 +38,9 @@ Consolidated owner instructions and non-negotiable constraints. This is an index
 - Audit records remain a protected distinct category, not ordinary diagnostic logs.
 
 ## Infrastructure, development and repository
-- OVHcloud VPS-3 Singapore purchased; accepted price basis $14.50/month, subject to matching checkout basis and no unexpected charges. Order processing/delivery was pending in the last recorded status; verify current state before updating.
+- **Current infrastructure fact (correction dated 2026-12-08):** the OVHcloud order was cancelled. The owner purchased a Contabo VPS: 6 vCPU, 12 GB RAM, 100 GB NVMe, Ubuntu 24.04, 300 Mbit/s and two snapshots; EU region, exact datacenter pending verification. Credentials were received, but no server connection, hardening, baseline setup or deployment has occurred. See HIST-20261208-002 and DEC-020.
+- Keep Nexus on its own future subdomain, `nexus.ubmpc.com`, separate from the existing `ubmpc.com` company website. The subdomain is not yet created/configured. Notify the owner only when DNS setup is genuinely needed for a prepared deployment.
+- Notify the owner separately when a defined task genuinely requires VPS access; do not request VPS connection or DNS creation prematurely.
 - Keep the application core provider-neutral and isolate provider/host-specific definitions under `deployment/`.
 - Do not introduce a second cloud provider, additional paid service, host or purchase without separate owner approval.
 - Nexus is separate from the owner's existing website; do not assume website hosting and Nexus runtime are the same.
