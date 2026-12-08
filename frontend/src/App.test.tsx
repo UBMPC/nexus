@@ -68,7 +68,6 @@ describe("Nexus Terminal shell", () => {
     const dialog = screen.getByRole("dialog", { name: "Mobile navigation" });
     const navigation = within(dialog);
     const close = navigation.getByRole("button", { name: "Close navigation drawer" });
-    const first = navigation.getByRole("button", { name: /overview/i });
     const last = navigation.getByRole("button", { name: /settings/i });
 
     expect(dialog).toHaveAttribute("aria-modal", "true");
