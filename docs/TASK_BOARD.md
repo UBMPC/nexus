@@ -83,3 +83,11 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Responsive review found that the open mobile sidebar occupied the same top area as the persistent header, potentially covering the menu control used to close it.
 - Adjusted the mobile sidebar to begin below the 62px header; the backdrop already begins at the same boundary. This keeps the persistent header/menu control accessible while the navigation drawer is open.
 - Change is committed; CI verification for this latest CSS commit is pending. P11-13 remains In Progress.
+
+
+### P11-13 desktop short-viewport refinement — 2026-12-08
+- **Finding/change:** Source review found the shared desktop sidebar did not have its own overflow handling at short viewport heights, even though mobile navigation did. Added vertical overflow and contained scroll behavior to the base sidebar rule so desktop and mobile can both reach every navigation item and the sidebar footer when the viewport is short.
+- **Implementation:** Commit `81d643489ec8bdee22d7a096ab706cac4a3b1d7a` on `feat/p11-13-frontend-shell`.
+- **Verification:** CI runs for this exact commit had not yet appeared when this record was written. Do not treat this change as CI-verified until both relevant workflows complete successfully.
+- **Latest previously verified head:** PR head `85fe01c82b3913601767b4b9e137b6fa59a8af5e` passed Frontend CI run #44 (ID `48130056642`) and Python CI run #110 (ID `48130056662`); both completed successfully. These runs predate commit `81d6434`.
+- **Status:** P11-13 remains In Progress; PR #6 remains open/draft. Real-browser visual review, broader accessibility review, technical review and owner acceptance remain pending.
