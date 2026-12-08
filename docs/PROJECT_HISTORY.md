@@ -34,6 +34,13 @@ Chronological project record. This is a concise decision-and-outcome history, no
 - **Verification status:** Initial source files committed to the feature branch. GitHub Actions type-check and production build passed on PR head `c08b363cbc45428150898c4614fa32f82f058634` (Frontend run #2, run ID `48118203469`). Dependency lockfile generation, automated UI tests, technical review and owner acceptance remain pending. No completion claim is made.
 - **Related:** [TASK_BOARD.md](TASK_BOARD.md), [MASTER_BLUEPRINT_V1.1.md](MASTER_BLUEPRINT_V1.1.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
 
+### HIST-20261208-005 — Frontend accessibility refinements and CI verification
+- **Type/status:** P11-13 implementation refinement / Implemented; frontend CI verified for the source commit.
+- **Outcome:** Added visible keyboard-focus styling for interactive controls and a reduced-motion preference override in the frontend stylesheet.
+- **Verification:** GitHub Actions Frontend run #8 passed on commit `5fc9b36a2003610435dde396a70a148f9e23cdb8` ([run #8](https://github.com/UBMPC/nexus/actions/runs/48121460075)). The latest PR head is a later documentation/approval-record commit; its own CI was still running at the time of this entry.
+- **Scope:** No backend, VPS, domain, live market data, authentication, database or deployment changes.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
 ## 2026-12-07
 
 ### HIST-20261207-001 — Durable repository memory ordered
