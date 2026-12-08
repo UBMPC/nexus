@@ -142,7 +142,7 @@ function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: 
 function OverviewPage({ onNavigate }: { onNavigate: (section: Section) => void }) {
   return <>
     <PageHeading eyebrow="COMMAND OVERVIEW" title="Good to see you." description="Your Nexus workspace is being assembled. Operational data will appear here once its verified services are connected." />
-    <div className="status-banner"><div className="banner-symbol">◈</div><div><strong>Foundation build in progress</strong><p>The terminal interface is online. Backend services and live data feeds are not connected yet.</p></div><span className="status-tag">NOT CONNECTED</span></div>
+    <div className="status-banner"><div className="banner-symbol">◈</div><div><strong>Foundation build in progress</strong><p>The terminal interface shell is in place. Backend services and live data feeds are not connected yet.</p></div><span className="status-tag">NOT CONNECTED</span></div>
     <div className="section-title-row"><div><div className="eyebrow">INITIAL OPERATING SCOPE</div><h2>Bitcoin intelligence</h2></div><span className="scope-tag">PHASE 1 PRIORITY</span></div>
     <div className="btc-panel">
       <div className="btc-panel-head"><div className="asset-identity"><div className="btc-icon">₿</div><div><strong>Bitcoin</strong><span>BTC · PRIMARY INSTRUMENT</span></div></div><span className="wip-tag"><i />AWAITING DATA SERVICES</span></div>
