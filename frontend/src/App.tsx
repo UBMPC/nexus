@@ -23,7 +23,7 @@ const sections: { name: Section; icon: string; description: string }[] = [
   { name: "Settings", icon: "⚙", description: "Preferences and system configuration" },
 ];
 
-function App() {
+function BellGlyph() {\n  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>;\n}\n\nfunction App() {
   const [active, setActive] = useState<Section>("Overview");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -65,7 +65,7 @@ function App() {
             <div className="environment-pill"><span className="status-dot muted" />INITIALISING</div>
             <button className={`icon-button ${notificationsOpen ? "selected" : ""}`} onClick={() => { setNotificationsOpen(!notificationsOpen); setMobileNavOpen(false); }}
               aria-label="Open notifications" aria-pressed={notificationsOpen}>
-              ♧<span className="notification-indicator" />
+              <BellGlyph /><span className="notification-indicator" />
             </button>
             <div className="profile-chip"><div className="avatar">U</div><span>Owner</span></div>
           </div>
@@ -106,7 +106,7 @@ function SectionPage({ section }: { section: Section }) {
 
 function NotificationsPage() {
   return <><PageHeading eyebrow="SYSTEM CENTRE" title="Notifications" description="System events, operational warnings and important Nexus updates will appear here." />
-    <div className="empty-notifications"><div className="empty-bell">♧</div><h2>No notifications yet</h2><p>Notifications will appear here when Nexus services are connected. This page is reserved for system alerts, backup reminders, recovery-test notices and other operational events.</p><span className="empty-state-label">INBOX CLEAR · SERVICES NOT CONNECTED</span></div>
+    <div className="empty-notifications"><div className="empty-bell"><BellGlyph /></div><h2>No notifications yet</h2><p>Notifications will appear here when Nexus services are connected. This page is reserved for system alerts, backup reminders, recovery-test notices and other operational events.</p><span className="empty-state-label">INBOX CLEAR · SERVICES NOT CONNECTED</span></div>
   </>;
 }
 
