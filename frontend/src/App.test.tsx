@@ -49,6 +49,28 @@ describe("Nexus Terminal shell", () => {
     expect(last).toHaveFocus();
   });
 
+  it("closes the mobile drawer when resized to desktop and restores the menu focus when resized back", () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 760 });
+    const { unmount } = render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    expect(screen.getByRole("dialog", { name: "Mobile navigation" })).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 761 });
+    fireEvent(window, new Event("resize"));
+    expect(screen.queryByRole("dialog", { name: "Mobile navigation" })).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("");
+
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 760 });
+    fireEvent(window, new Event("resize"));
+    expect(screen.getByRole("button", { name: "Open navigation" })).toHaveFocus();
+
+    unmount();
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+  });
+
   it("locks background scrolling while mobile navigation is open and restores it on close", () => {
     render(<App />);
     document.body.style.overflow = "auto";
