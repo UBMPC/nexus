@@ -22,6 +22,7 @@ Nexus is UBMPC's cloud-first market-intelligence platform. The product interface
 3. **[Canonical project records](docs/PROJECT_RECORDS.md)** — rules for preserving project memory and decisions.
 4. **[Task Board](docs/TASK_BOARD.md)** — actual task status and acceptance evidence.
 5. **[Project History](docs/PROJECT_HISTORY.md)** — chronological discussions, corrections and outcomes.
+6. **[Frontend Accessibility and Responsive Review](docs/FRONTEND_ACCESSIBILITY_AUDIT.md)** — P11-13 source-level findings, contrast calculations and outstanding browser/device acceptance checklist.
 6. **[Decision Register](docs/DECISION_REGISTER.md)** — settled decisions and their authority.
 7. **[Open Questions](docs/OPEN_QUESTIONS.md)** — pending decisions, blockers and dependencies.
 8. **[Approval Register](docs/APPROVAL_REGISTER.md)** — reviews, owner approvals and exact authorization scope.
