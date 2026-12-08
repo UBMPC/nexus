@@ -300,3 +300,13 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Verification:** Frontend CI #67 (ID `48164206367`) and Python CI #133 (ID `48164206354`) passed for PR head `6520ec7b4bdd4a090907d873967f5afa2a2d7f90`. Frontend logs confirm `npm ci`, eleven passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
 - **Verification boundary:** The contrast calculation applies to the base background; this was a targeted two-label correction, not a complete palette audit or rendered browser/device review. Other text/background combinations still need systematic contrast verification.
 - **Status:** P11-13 remains In Progress. No owner acceptance, merge or deployment authorization is implied.
+
+
+### HIST-20261209-028 — Cover mobile drawer header transitions
+- **Date:** 2026-12-09.
+- **Type/status:** Frontend regression-test expansion; automated verification passed.
+- **Finding:** The existing mobile drawer tests covered backdrop and Escape dismissal, but did not directly assert the persistent menu button's close path or the interaction where the persistent header Notifications control is used while the drawer is open.
+- **Change:** Added two regression tests. The first verifies that the menu close control closes the dialog and restores the body's pre-existing inline overflow value. The second verifies that opening Notifications from the header closes the drawer, releases the scroll lock, and displays the Notifications page.
+- **Implementation:** Test commit `843fac1b7367f3d4ea5b22f7cba0e7bd306d1fe5`.
+- **Verification:** [Frontend CI #69](https://github.com/UBMPC/nexus/actions/runs/48165902564) and [Python CI #135](https://github.com/UBMPC/nexus/actions/runs/48165902622) passed for exact commit `843fac1b7367f3d4ea5b22f7cba0e7bd306d1fe5`. Frontend logs confirm thirteen passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** These are automated jsdom interaction tests, not real-browser visual or mobile-device testing. P11-13 remains In Progress; technical review and explicit owner acceptance remain pending.
