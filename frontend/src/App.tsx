@@ -105,7 +105,7 @@ function App() {
             <div className="environment-pill"><span className="status-dot muted" />INITIALISING</div>
             <button className={`icon-button ${notificationsOpen ? "selected" : ""}`} onClick={() => { setNotificationsOpen(!notificationsOpen); setMobileNavOpen(false); }}
               aria-label={notificationsOpen ? "Close notifications" : "Open notifications"} aria-pressed={notificationsOpen}>
-              <BellGlyph /><span className="notification-indicator" />
+              <BellGlyph />
             </button>
             <div className="profile-chip"><div className="avatar">U</div><span>Owner</span></div>
           </div>
