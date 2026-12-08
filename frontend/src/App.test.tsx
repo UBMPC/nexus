@@ -30,7 +30,7 @@ describe("Nexus Terminal shell", () => {
     expect(document.title).toBe("Notifications · Nexus Terminal");
 
     fireEvent.click(screen.getByRole("button", { name: "Close notifications" }));
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: "Markets" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /Markets/ }));
     expect(document.title).toBe("Markets · Nexus Terminal");
   });
 
@@ -81,7 +81,7 @@ describe("Nexus Terminal shell", () => {
     expect(last).toHaveFocus();
 
     close.blur();
-    screen.getByRole("button", { name: "Open navigation" }).focus();
+    within(screen.getByRole("banner")).getByRole("button", { name: "Close navigation" }).focus();
     fireEvent.keyDown(window, { key: "Tab" });
     expect(close).toHaveFocus();
   });
