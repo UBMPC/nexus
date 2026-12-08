@@ -32,13 +32,14 @@ function App() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const firstNavigationItemRef = useRef<HTMLButtonElement>(null);
+  const mobileNavigationRef = useRef<HTMLElement>(null);
+  const drawerCloseButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
     const previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    firstNavigationItemRef.current?.focus();
+    drawerCloseButtonRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileNavOpen(false);
@@ -46,13 +47,18 @@ function App() {
         return;
       }
       if (event.key === "Tab") {
-        const navigationItems = document.querySelectorAll<HTMLButtonElement>("#main-navigation .nav-item");
-        const firstItem = navigationItems[0];
-        const lastItem = navigationItems[navigationItems.length - 1];
-        if (event.shiftKey && document.activeElement === firstItem) {
+        const dialog = mobileNavigationRef.current;
+        const focusableItems = dialog?.querySelectorAll<HTMLButtonElement>('button:not([disabled])');
+        const firstItem = focusableItems?.[0];
+        const lastItem = focusableItems?.[focusableItems.length - 1];
+        const activeElement = document.activeElement;
+        if (!dialog?.contains(activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? lastItem : firstItem)?.focus();
+        } else if (event.shiftKey && activeElement === firstItem) {
           event.preventDefault();
           lastItem?.focus();
-        } else if (!event.shiftKey && document.activeElement === lastItem) {
+        } else if (!event.shiftKey && activeElement === lastItem) {
           event.preventDefault();
           firstItem?.focus();
         }
@@ -64,6 +70,10 @@ function App() {
       document.body.style.overflow = previousBodyOverflow;
     };
   }, [mobileNavOpen]);
+
+  useEffect(() => {
+    document.title = notificationsOpen ? "Notifications · Nexus Terminal" : `${active} · Nexus Terminal`;
+  }, [active, notificationsOpen]);
 
   useEffect(() => {
     const handleViewportResize = () => {
@@ -89,15 +99,16 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""}`} role={mobileNavOpen ? "dialog" : undefined} aria-modal={mobileNavOpen ? "true" : undefined} aria-label={mobileNavOpen ? "Mobile navigation" : undefined}>
+      <aside id="mobile-navigation-dialog" ref={mobileNavigationRef} className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""}`} role={mobileNavOpen ? "dialog" : undefined} aria-modal={mobileNavOpen ? "true" : undefined} aria-label={mobileNavOpen ? "Mobile navigation" : undefined}>
         <div className="brand">
           <div className="brand-mark">N</div>
           <div><div className="brand-name">NEXUS</div><div className="brand-sub">UBMPC TERMINAL</div></div>
+          <button ref={drawerCloseButtonRef} type="button" className="drawer-close" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} aria-label="Close navigation">×</button>
         </div>
         <div className="workspace-label">WORKSPACE</div>
         <nav id="main-navigation" className="main-nav" aria-label="Main navigation">
           {sections.map((item, index) => (
-            <button key={item.name} ref={index === 0 ? firstNavigationItemRef : undefined} className={`nav-item ${active === item.name && !notificationsOpen ? "active" : ""}`}
+            <button key={item.name} className={`nav-item ${active === item.name && !notificationsOpen ? "active" : ""}`}
               onClick={() => navigate(item.name)} aria-current={active === item.name && !notificationsOpen ? "page" : undefined}>
               <span className="nav-icon">{item.icon}</span><span>{item.name}</span>
             </button>
