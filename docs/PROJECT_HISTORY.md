@@ -50,6 +50,12 @@ Chronological project record. This is a concise decision-and-outcome history, no
 - **Governance/status:** P11-13 remains In Progress. This does not constitute technical review, owner acceptance, PR merge, backend authorization or deployment authorization. PR #6 remains draft.
 - **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
 
+### HIST-20261208-007 — Accessible mobile navigation state
+- **Type/status:** P11-13 accessibility refinement / Implemented and CI verified.
+- **Outcome:** Added an explicit `aria-controls` relationship and `aria-expanded` state to the mobile navigation toggle, and gave the controlled navigation element a stable ID. Added an automated test for the collapsed/expanded state exposed to assistive technology.
+- **Verification:** Five frontend tests passed, followed by TypeScript check and production build in [Frontend CI run #23](https://github.com/UBMPC/nexus/actions/runs/48123902074). [Python CI run #87](https://github.com/UBMPC/nexus/actions/runs/48123902091) also passed on commit `17867b89a23f5ce1a1e55880aff65a8569de2a10`.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
 ## 2026-12-07
 
 ### HIST-20261207-001 — Durable repository memory ordered
