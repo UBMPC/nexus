@@ -310,3 +310,13 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Implementation:** Test commit `843fac1b7367f3d4ea5b22f7cba0e7bd306d1fe5`.
 - **Verification:** [Frontend CI #69](https://github.com/UBMPC/nexus/actions/runs/48165902564) and [Python CI #135](https://github.com/UBMPC/nexus/actions/runs/48165902622) passed for exact commit `843fac1b7367f3d4ea5b22f7cba0e7bd306d1fe5`. Frontend logs confirm thirteen passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
 - **Verification boundary:** These are automated jsdom interaction tests, not real-browser visual or mobile-device testing. P11-13 remains In Progress; technical review and explicit owner acceptance remain pending.
+
+
+### HIST-20261209-029 — Correct page landmark semantics
+- **Date:** 2026-12-09.
+- **Type/status:** Frontend accessibility refinement; automated verification passed.
+- **Finding:** Source review found that the top bar, page content and footer were all nested inside a single `main` landmark. This obscured the expected separate banner, main-content and content-information landmarks for assistive technology.
+- **Change:** Converted the outer layout wrapper to a neutral `div`, retained the top bar as the page `header` (banner landmark), made the page content the sole `main` landmark, and retained the footer as the content-information landmark. Added a regression test asserting all three landmarks and the main-content target.
+- **Implementation:** App change `dee8fe062c32c9618c7211049d6fb7c98d3a375e`; test/head commit `f74eab468b138f6708248b54ce28ef3cfdbbb838`.
+- **Verification:** [Frontend CI #71](https://github.com/UBMPC/nexus/actions/runs/48166296941) and [Python CI #137](https://github.com/UBMPC/nexus/actions/runs/48166297085) passed for exact source/test head `f74eab468b138f6708248b54ce28ef3cfdbbb838`. Frontend logs confirm fourteen passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** Landmark assertions are automated DOM/accessibility-role tests. Screen-reader behavior still needs real browser and assistive-technology review. P11-13 remains In Progress; no owner acceptance, merge or deployment authorization is implied.
