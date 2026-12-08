@@ -103,7 +103,7 @@ function App() {
         <div className="brand">
           <div className="brand-mark">N</div>
           <div><div className="brand-name">NEXUS</div><div className="brand-sub">UBMPC TERMINAL</div></div>
-          <button ref={drawerCloseButtonRef} type="button" className="drawer-close" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} aria-label="Close navigation">×</button>
+          <button ref={drawerCloseButtonRef} type="button" className="drawer-close" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} aria-label="Close navigation drawer">×</button>
         </div>
         <div className="workspace-label">WORKSPACE</div>
         <nav id="main-navigation" className="main-nav" aria-label="Main navigation">
