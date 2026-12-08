@@ -4,6 +4,13 @@ Chronological project record. This is a concise decision-and-outcome history, no
 
 ## 2026-12-08
 
+### HIST-20261208-011 — Keyboard skip navigation added
+- **Type/status:** P11-13 accessibility refinement / Implemented; CI verification pending at record time.
+- **Change:** Added a keyboard-visible “Skip to main content” link and a programmatically focusable main-content target, allowing keyboard users to bypass repeated navigation.
+- **Test:** Added a regression test for the link destination and focusable target; frontend suite increases from seven to eight tests.
+- **Governance:** This is within the active frontend-shell accessibility scope. It does not authorize backend, trading, VPS, DNS, deployment or PR merge work. P11-13 remains In Progress pending full review and owner acceptance.
+- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
 ### HIST-20261208-010 — Accessible notification toggle state
 - **Type/status:** P11-13 accessibility refinement / Implemented and CI verified.
 - **Change:** The persistent notification bell now changes its accessible name between Open notifications and Close notifications while reflecting its pressed state. Activating it while the inbox is open returns to the Overview page.
