@@ -289,3 +289,14 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Verification:** Frontend CI #65 (ID `48163735512`) and Python CI #131 (ID `48163735311`) passed for PR head `c7151beb1c28df6d920f5fb507fc0c885d24b808`. Frontend logs confirm `npm ci`, eleven passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
 - **Verification boundary:** Automated assertions cover the revised status cues. This is not a real-browser/device visual review or independent accessibility review.
 - **Status:** P11-13 remains In Progress. No owner acceptance, merge or deployment authorization is implied.
+
+
+### HIST-20261209-027 — Improve contrast of low-priority interface labels
+- **Date:** 2026-12-09.
+- **Type/status:** Visual accessibility refinement; automated build/test verification passed.
+- **Finding:** Source-level contrast calculation found that the footer and sidebar version microcopy used foreground colors with approximately 3.27:1 contrast against the base terminal background. This is below the WCAG 2.1 AA 4.5:1 target for normal-sized text.
+- **Change:** Raised both text colors from muted blue-gray values to `#71808e`, producing approximately 4.81:1 contrast against the base `#090d12` background. Other interface colors were not globally changed.
+- **Implementation:** CSS commit `6520ec7b4bdd4a090907d873967f5afa2a2d7f90`.
+- **Verification:** Frontend CI #67 (ID `48164206367`) and Python CI #133 (ID `48164206354`) passed for PR head `6520ec7b4bdd4a090907d873967f5afa2a2d7f90`. Frontend logs confirm `npm ci`, eleven passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** The contrast calculation applies to the base background; this was a targeted two-label correction, not a complete palette audit or rendered browser/device review. Other text/background combinations still need systematic contrast verification.
+- **Status:** P11-13 remains In Progress. No owner acceptance, merge or deployment authorization is implied.
