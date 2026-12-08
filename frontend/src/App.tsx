@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Section =
   | "Overview"
@@ -31,11 +31,17 @@ function App() {
   const [active, setActive] = useState<Section>("Overview");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const firstNavigationItemRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
+    firstNavigationItemRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileNavOpen(false);
+      if (event.key === "Escape") {
+        setMobileNavOpen(false);
+        mobileMenuButtonRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -44,6 +50,7 @@ function App() {
   const navigate = (section: Section) => {
     setActive(section);
     setNotificationsOpen(false);
+    if (mobileNavOpen) mobileMenuButtonRef.current?.focus();
     setMobileNavOpen(false);
   };
 
@@ -56,8 +63,8 @@ function App() {
         </div>
         <div className="workspace-label">WORKSPACE</div>
         <nav id="main-navigation" className="main-nav" aria-label="Main navigation">
-          {sections.map((item) => (
-            <button key={item.name} className={`nav-item ${active === item.name && !notificationsOpen ? "active" : ""}`}
+          {sections.map((item, index) => (
+            <button key={item.name} ref={index === 0 ? firstNavigationItemRef : undefined} className={`nav-item ${active === item.name && !notificationsOpen ? "active" : ""}`}
               onClick={() => navigate(item.name)} aria-current={active === item.name && !notificationsOpen ? "page" : undefined}>
               <span className="nav-icon">{item.icon}</span><span>{item.name}</span>
               {item.name === "Overview" && <span className="nav-dot" />}
@@ -69,12 +76,12 @@ function App() {
           <div className="version">NEXUS · PHASE 1.1</div>
         </div>
       </aside>
-      {mobileNavOpen && <button className="nav-backdrop" aria-label="Dismiss navigation menu" onClick={() => setMobileNavOpen(false)} />}
+      {mobileNavOpen && <button className="nav-backdrop" aria-label="Dismiss navigation menu" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} />}
 
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <main className="main-area">
         <header className="topbar">
-          <button className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-controls="main-navigation" aria-expanded={mobileNavOpen}>{mobileNavOpen ? "×" : "☰"}</button>
+          <button ref={mobileMenuButtonRef} className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-controls="main-navigation" aria-expanded={mobileNavOpen}>{mobileNavOpen ? "×" : "☰"}</button>
           <div className="breadcrumb"><span>TERMINAL</span><span className="crumb-sep">/</span><strong>{notificationsOpen ? "Notifications" : active}</strong></div>
           <div className="topbar-actions">
             <div className="environment-pill"><span className="status-dot muted" />INITIALISING</div>
