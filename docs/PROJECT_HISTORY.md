@@ -231,3 +231,12 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Verification:** Exact source/test commit `c736744cd9224fac811968a46cf50e31fc9365e2` passed Frontend CI run #50 (ID `48159234836`) and Python CI run #116 (ID `48159234804`). Frontend logs confirm ten passing tests, TypeScript checking and Vite production build; Python CI completed successfully.
 - **Verification boundary:** Automated jsdom coverage confirms inline overflow is set and restored. Real iOS Safari/Android Chrome scroll behavior still needs device testing; CSS/body overflow behavior can differ across mobile browser implementations.
 - **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No merge/deployment authorization is implied.
+
+
+### HIST-20261208-021 — Remove misleading unread notification dot
+- **Date:** 2026-12-08.
+- **Type/status:** UI consistency correction; automated verification passed.
+- **Finding:** The header notification bell displayed a persistent dot while the Notifications page stated that there were no notifications and no notification services were connected. This could falsely imply an unread alert.
+- **Change:** Removed the static dot from the bell, removed its unused CSS rule, and added a regression assertion that the empty inbox does not show the indicator. Implementation commits: `0d85da39be808ae927cf0d0e432eea1af62123a9`, `84216c8e3dd04fdf4cfb2a0176525361a15d8442`, `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`.
+- **Verification:** Latest source commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a` passed Frontend CI run #52 (ID `48159555679`) and Python CI run #118 (ID `48159555673`). Frontend logs confirm ten passing tests, TypeScript checking and production build; Python CI completed successfully.
+- **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No merge or deployment authorization is implied.
