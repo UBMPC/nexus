@@ -87,6 +87,7 @@ describe("Nexus Terminal shell", () => {
     expect(screen.getByRole("heading", { name: "Notifications" })).toBeInTheDocument();
     expect(screen.getByText(/backup reminders/i)).toBeInTheDocument();
     const closeButton = screen.getByRole("button", { name: "Close notifications" });
+    expect(closeButton.querySelector(".notification-indicator")).not.toBeInTheDocument();
     expect(closeButton).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(closeButton);
     expect(screen.getByRole("heading", { name: "Good to see you." })).toBeInTheDocument();
