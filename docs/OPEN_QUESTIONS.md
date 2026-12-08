@@ -4,7 +4,7 @@ This register tracks unresolved choices and dependencies. A question remains ope
 
 | ID | Question / dependency | Current status | Gate / next action |
 |---|---|---|---|
-| Q-001 | Has OVHcloud completed processing and delivered the VPS-3? | Pending in last recorded status | Verify delivery in OVH control panel/email before changing P11-03 from pending |
+| Q-001 | Verify the purchased Contabo VPS datacenter/region details, current service state and provider-specific storage/backup options | Partially resolved; server purchased and credentials received | Confirm exact datacenter, current server state, latency suitability and same-provider object-storage options/cost before provisioning decisions. No connection or server configuration has occurred. See HIST-20261208-002. |
 | Q-002 | What is the approved encryption-key custodian and exact offline recovery-copy location/form? | Owner confirmation required | Resolve before backup implementation under P11-09 |
 | Q-003 | Are GitHub secret scanning and push protection available and enabled for this public repository? | Not yet verified in recorded evidence | Verify before P11-14 acceptance; record equivalent scan if unavailable |
 | Q-004 | Is object-lock available in the selected same-provider storage, and at what cost? | Pending verification | Verify availability/cost; no extra paid service without approval |
@@ -12,8 +12,10 @@ This register tracks unresolved choices and dependencies. A question remains ope
 | Q-006 | What are Better Stack free-plan feature limits for selected monitoring? | Pending verification | Verify current free-tier limits; do not upgrade or add another provider |
 | Q-007 | Which transactional email relay and design should be selected? | Pending review/decision | Free tier preferred; no paid plan without explicit owner approval |
 | Q-008 | Which Chrony/NTP sources and leap policy will be configured? | Pending setup | Verify at server setup; Chrony remains sole clock discipliner |
-| Q-009 | What exact modular project structure is approved for P11-06? | Not started | Prepare bounded structure, review under applicable governance and avoid unnecessary empty/future modules |
-| Q-010 | When will approved staging be available for restore/portability rehearsal? | Gated | No extra host or paid resource without separate owner approval; do not claim RPO/RTO rehearsal complete without evidence |
+| Q-009 | May the proposed P11-06 modular project structure be implemented? | Blocked pending review gates | Owner approved the proposed structure only. ChatGPT review, Claude review of the actual changed files, Gemini review and unanimous agreement remain required; applicable implementation authorization remains separate. Do not implement yet. |
+| Q-010 | When will an approved staging environment be available for restore/portability rehearsal? | Gated | No extra host or paid resource without separate owner approval; do not claim RPO/RTO rehearsal complete without evidence |
+| Q-011 | When should `nexus.ubmpc.com` be created/configured? | Deferred; not created | Notify the owner when a prepared application deployment genuinely requires DNS. Keep it separate from the existing `ubmpc.com` website; do not create records prematurely. |
+| Q-012 | When is owner VPS connection required? | Deferred; no connection yet | Notify the owner when a concrete server task requires access, with exact steps. No SSH/VNC session or server configuration has occurred; do not request credentials in chat. |
 
 ## Closure format
 
