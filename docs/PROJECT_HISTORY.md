@@ -5,9 +5,9 @@ Chronological project record. This is a concise decision-and-outcome history, no
 ## 2026-12-08
 
 ### HIST-20261208-011 — Keyboard skip navigation added
-- **Type/status:** P11-13 accessibility refinement / Implemented; CI verification pending at record time.
+- **Type/status:** P11-13 accessibility refinement / Implemented and CI verified.
 - **Change:** Added a keyboard-visible “Skip to main content” link and a programmatically focusable main-content target, allowing keyboard users to bypass repeated navigation.
-- **Test:** Added a regression test for the link destination and focusable target; frontend suite increases from seven to eight tests.
+- **Test and verification:** Added a regression test for the link destination and focusable target; frontend suite increases from seven to eight tests. Frontend CI run #34 ([ID `48126821922`](https://github.com/UBMPC/nexus/actions/runs/48126821922)) passed on source commit `6c10021d905a2d82a676315e88ab83093bdd50c4`, including all eight tests, TypeScript checking and production build. Python CI run #100 ([ID `48126822014`](https://github.com/UBMPC/nexus/actions/runs/48126822014)) also passed on the same source commit.
 - **Governance:** This is within the active frontend-shell accessibility scope. It does not authorize backend, trading, VPS, DNS, deployment or PR merge work. P11-13 remains In Progress pending full review and owner acceptance.
 - **Related:** [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
 
