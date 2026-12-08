@@ -111,3 +111,10 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - **Implementation:** App commit `872a49a019a408bc1dc8b9503ecb6077bff55179`; regression test commit `c736744cd9224fac811968a46cf50e31fc9365e2`.
 - **Verification:** Exact source/test commit `c736744cd9224fac811968a46cf50e31fc9365e2` passed [Frontend CI](https://github.com/UBMPC/nexus/actions/runs/48159234836) and [Python CI](https://github.com/UBMPC/nexus/actions/runs/48159234804). Frontend logs confirm ten passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
 - **Status:** P11-13 remains In Progress. Automated scroll-lock and restoration test passes; real-browser mobile Safari/Chrome scroll behavior still requires device review.
+
+
+### P11-13 empty-inbox notification indicator correction — 2026-12-08
+- **Finding/change:** The header bell displayed a static unread indicator even though the Notifications page explicitly reported an empty inbox and no connected notification services. Removed the dot and its unused CSS so the interface does not imply an unread alert that does not exist. Added a regression assertion to the Notifications page test.
+- **Implementation:** App commit `0d85da39be808ae927cf0d0e432eea1af62123a9`, test commit `84216c8e3dd04fdf4cfb2a0176525361a15d8442`, CSS cleanup commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`.
+- **Verification:** Exact latest source commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a` passed [Frontend CI](https://github.com/UBMPC/nexus/actions/runs/48159555679) and [Python CI](https://github.com/UBMPC/nexus/actions/runs/48159555673). Frontend logs confirm ten passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. Empty inbox no longer visually claims an unread item. Real-browser/device visual review remains outstanding.
