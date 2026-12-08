@@ -1,3 +1,11 @@
+### HIST-20261208-012 — Mobile navigation drawer no longer overlaps persistent header
+- **Type/status:** P11-13 responsive refinement / Implemented; CI verification pending at record time.
+- **Finding:** Responsive CSS review found the mobile drawer extended behind the persistent top header. This could cover the menu toggle while the drawer was open, leaving Escape/backdrop as the remaining dismissal routes.
+- **Change:** The mobile drawer now starts below the 62px header, matching the backdrop boundary and keeping the header control visible.
+- **Commit:** `9085e6f538bc89bdd812421ba7469dde9c9303b6`.
+- **Governance:** Within current frontend-shell scope only. No backend, trading, VPS, DNS, deployment or merge authorization.
+- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
 # Nexus Project History
 
 Chronological project record. This is a concise decision-and-outcome history, not a verbatim chat transcript. New entries are appended; corrections and superseding decisions never erase earlier entries.
