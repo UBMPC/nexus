@@ -21,9 +21,9 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 - Project: UBMPC Nexus Terminal; repository: `UBMPC/nexus`; intentionally public for independent collaborator review.
 - Phase: 1.1 foundation.
 - Active frontend work: branch `feat/p11-13-frontend-shell`, draft PR [#6](https://github.com/UBMPC/nexus/pull/6).
-- PR #6 head at last reconciliation: `7b1ad4512e4d091243faef9af1bd0c787c863052`.
+- PR #6 head before the latest documentation-only reconciliation: `ec369bfa7510a6f43370935b5e99b29188bce93f`; always verify the live head before acting.
 - Frontend: React + TypeScript + Vite; nine main sections; persistent header bell opens a separate Notifications page; non-operational areas are WIP placeholders.
-- A prior frontend GitHub Actions run (#2, run ID `48118203469`) passed type-check and production build on an earlier PR head. The latest code/docs commits triggered another run; verify its final conclusion before claiming the latest revision passes.
+- Frontend GitHub Actions type-check/production build passed on source commit `5fc9b36a2003610435dde396a70a148f9e23cdb8` (run #8, ID `48121460075`) and again on `3c45ff76410564e393976f444a7e6d3fbc9ee45b` (run #9, ID `48121542962`). Python CI run #75 (ID `48121542879`) also passed on `3c45ff76410564e393976f444a7e6d3fbc9ee45b`. Subsequent commits through the handoff update are documentation-only; verify the live PR/CI state before making a new claim.
 - Exact dependency versions are pinned in `frontend/package.json`; committed npm lockfile is still outstanding.
 - No automated frontend UI test suite is recorded as complete.
 - P11-13 is In Progress, not Verified or Owner Accepted.
