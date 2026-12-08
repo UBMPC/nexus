@@ -4,6 +4,16 @@ Chronological project record. This is a concise decision-and-outcome history, no
 
 ## 2026-12-08
 
+### HIST-20261208-008 — Mobile navigation dismissal and keyboard handling
+- **Type/status:** P11-13 implementation refinement / CI verification pending at documentation time.
+- **Issue found:** The mobile sidebar could remain off-canvas but keyboard-focusable while closed, and the initial interaction offered no explicit backdrop or Escape-key dismissal.
+- **Change:** On mobile, the closed sidebar is hidden from visual interaction; opening it displays a backdrop. The backdrop closes the menu, Escape closes it, and the header control announces Open navigation / Close navigation with its expanded state. The backdrop has a distinct accessible dismissal label.
+- **Tests added:** Two additional UI tests cover backdrop dismissal and Escape-key dismissal, bringing the suite from five to seven tests. The existing mobile-state test was updated for the dynamic accessible label.
+- **Source commits:** `178a47ab079fd9f1817f8672393f8420df211451` (App behavior), `cb869f052c73042cb416b1762425553cfab3eb9f` (responsive styling), `57ad792671203190b99512bbc0e8c4017eee8dab` (tests), `357e81afc32f08e541d4cf2e973a00a589fc37c5` (distinct backdrop label), `ba9411ecdbbb202a3a6b45737ef9362801f49289` (test label alignment).
+- **Verification:** Latest Frontend CI run #29 (run ID `48124957832`) was in progress when this record was prepared. A superseded Python CI run was cancelled after newer commits; verify the latest branch runs before reporting final status.
+- **Scope:** No backend, live data, trading, VPS, DNS or deployment work.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
 ### HIST-20261208-002 — Correct infrastructure provider and VPS status
 - **Type/status:** Factual correction / Owner-confirmed current state.
 - **Correction:** The retrospective entry HIST-RETRO-004 and earlier owner-requirement text described an OVHcloud VPS-3 Singapore order as purchased/selected. That order was cancelled by OVHcloud. The owner subsequently purchased a Contabo VPS; this Contabo server is the actual purchased VPS and supersedes the cancelled OVH order as the current infrastructure fact.
