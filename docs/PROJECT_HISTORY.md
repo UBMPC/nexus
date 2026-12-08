@@ -240,3 +240,12 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Change:** Removed the static dot from the bell, removed its unused CSS rule, and added a regression assertion that the empty inbox does not show the indicator. Implementation commits: `0d85da39be808ae927cf0d0e432eea1af62123a9`, `84216c8e3dd04fdf4cfb2a0176525361a15d8442`, `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`.
 - **Verification:** Latest source commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a` passed Frontend CI run #52 (ID `48159555679`) and Python CI run #118 (ID `48159555673`). Frontend logs confirm ten passing tests, TypeScript checking and production build; Python CI completed successfully.
 - **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No merge or deployment authorization is implied.
+
+
+### HIST-20261209-022 — Reconcile the canonical P11-13 status and handoff
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation consistency correction.
+- **Finding:** The P11-13 row in the Task Board still described an older eight-test state and cited an obsolete source commit, while later append-only history entries recorded ten passing tests and the mobile focus/scroll/notification refinements. The AI Handoff also contained contradictory current test counts (ten in one bullet, eight and seven in older bullets).
+- **Change:** Replaced the canonical P11-13 Task Board row with the current scope, ten-test coverage, latest verified code/test commit and exact CI evidence. Reconciled the AI Handoff's current-state section to one current snapshot and removed stale test-count/status statements from that section. Updated the root README current-status date and clarified that the latest verified source commit is distinct from later documentation-only branch commits.
+- **Evidence:** Latest verified code/test commit remains `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`; Frontend CI #52 and Python CI #118 passed. Documentation-only changes are recorded on the same feature branch and do not alter the verified source code.
+- **Status:** P11-13 remains In Progress. This documentation correction does not constitute visual/device acceptance, technical approval, owner acceptance, merge authorization or deployment approval.
