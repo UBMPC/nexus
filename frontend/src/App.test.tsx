@@ -45,6 +45,11 @@ describe("Nexus Terminal shell", () => {
 
     expect(screen.getByRole("heading", { name: "Notifications" })).toBeInTheDocument();
     expect(screen.getByText(/backup reminders/i)).toBeInTheDocument();
+    const closeButton = screen.getByRole("button", { name: "Close notifications" });
+    expect(closeButton).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(closeButton);
+    expect(screen.getByRole("heading", { name: "Good to see you." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open notifications" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("labels unfinished sections as non-operational work in progress", () => {
