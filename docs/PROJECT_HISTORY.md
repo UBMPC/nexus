@@ -158,3 +158,13 @@ These entries summarize confirmed project records and retrievable context. They 
 ## Append-only maintenance rule
 
 Append new dated entries below the newest date. Do not rewrite retrospective entries to make them appear contemporaneous. If an entry is wrong or incomplete, append a correction and link the original.
+
+
+### HIST-20261208-013 — Latest frontend verification and short-screen drawer refinement
+- **Date:** 2026-12-08.
+- **Type/status:** Implementation and verification evidence; latest CSS refinement implemented, verification pending.
+- **Review finding:** Source review found that the fixed-height mobile navigation drawer could exceed the available viewport height on short screens, potentially hiding lower navigation items.
+- **Change:** On mobile, the drawer now allows vertical scrolling and contains its scroll behavior while preserving the existing 62px top inset below the persistent header. Implementation commit: `6262bc846bddba9dd66d5e9d8cb2ac610ec64a24`.
+- **Latest verified baseline:** PR head `c37a5ad367c24fbb7594838ed0eb8f9914f66a3a` passed Frontend CI run #38 (ID `48129026496`: locked npm install, eight UI tests, TypeScript check and production build) and Python CI run #104 (ID `48129026674`: lock verification, locked install, Ruff lint/format, strict type check, smoke tests and vulnerability audit).
+- **Verification boundary:** Runs #38 and #104 predate the drawer-scroll CSS commit. Do not describe the new CSS commit as CI-verified until fresh runs pass.
+- **Governance/status:** PR #6 remains open and draft; P11-13 remains In Progress. No owner acceptance, merge, VPS access, DNS setup or deployment is implied.
