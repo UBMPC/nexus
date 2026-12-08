@@ -130,6 +130,7 @@ describe("Nexus Terminal shell", () => {
   it("does not fabricate BTC market prices, analysis or signals", () => {
     render(<App />);
 
+    expect(screen.getByText(/terminal interface shell is in place/i)).toBeInTheDocument();
     expect(screen.getByText("Waiting for verified market feed")).toBeInTheDocument();
     expect(screen.getByText("No analysis has been generated")).toBeInTheDocument();
     expect(screen.getByText("No signals are being generated")).toBeInTheDocument();
