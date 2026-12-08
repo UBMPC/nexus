@@ -41,6 +41,19 @@ function App() {
       if (event.key === "Escape") {
         setMobileNavOpen(false);
         mobileMenuButtonRef.current?.focus();
+        return;
+      }
+      if (event.key === "Tab") {
+        const navigationItems = document.querySelectorAll<HTMLButtonElement>("#main-navigation .nav-item");
+        const firstItem = navigationItems[0];
+        const lastItem = navigationItems[navigationItems.length - 1];
+        if (event.shiftKey && document.activeElement === firstItem) {
+          event.preventDefault();
+          lastItem?.focus();
+        } else if (!event.shiftKey && document.activeElement === lastItem) {
+          event.preventDefault();
+          firstItem?.focus();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -56,7 +69,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""}`}>
+      <aside className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""}`} role={mobileNavOpen ? "dialog" : undefined} aria-modal={mobileNavOpen ? "true" : undefined} aria-label={mobileNavOpen ? "Mobile navigation" : undefined}>
         <div className="brand">
           <div className="brand-mark">N</div>
           <div><div className="brand-name">NEXUS</div><div className="brand-sub">UBMPC TERMINAL</div></div>
