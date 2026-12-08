@@ -97,3 +97,10 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - **Implementation:** App commit `7e5ffc2c5de5b46a83e03d4ff76f0cd1c01fe41a`; regression assertions added in `977b963bfd1a39b992726405fb9616edc063eb58`.
 - **Verification:** Exact source commit `977b963bfd1a39b992726405fb9616edc063eb58` passed [Frontend CI run #48](https://github.com/UBMPC/nexus/actions/runs/48153586877) and [Python CI run #114](https://github.com/UBMPC/nexus/actions/runs/48153586858). Frontend logs confirm locked npm install, eight passing UI tests, TypeScript check and Vite production build. Python CI completed successfully.
 - **Status:** P11-13 remains In Progress. Automated focus regression assertions pass; real-browser/device review and full accessibility review remain outstanding.
+
+
+### P11-13 mobile navigation focus containment — 2026-12-08
+- **Finding/change:** Further keyboard review found that focus was restored on drawer open/close but could still tab out of the open mobile navigation into page controls behind the backdrop. The open drawer now exposes modal-dialog semantics and traps forward/backward Tab navigation between the first and last navigation items. Escape and backdrop dismissal continue to close it and restore focus to the menu control.
+- **Implementation:** App change `cc791dba5076c9f42290e56d35af7f8e13feca47`; regression test commit `39eac6991bcf39562a39906d2149dc1944a60775`.
+- **Verification:** Exact test/source commit `39eac6991bcf39562a39906d2149dc1944a60775` passed [Frontend CI run](https://github.com/UBMPC/nexus/actions/runs/48158870746) and [Python CI run](https://github.com/UBMPC/nexus/actions/runs/48158870731). Frontend logs confirm nine passing UI tests, TypeScript checking and Vite production build. Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. Automated keyboard-focus containment checks pass; real-browser keyboard/screen-reader/device review remains outstanding.
