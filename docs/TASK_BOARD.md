@@ -9,14 +9,14 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 | P11-03 | Select/provision initial VPS | Not Started | Verified provider/region/spec/cost/latency gate; no purchase without approval |
 | P11-04 | Secure server access | Not Started | SSH policy, key access, least privilege, tested recovery |
 | P11-05 | Server operating baseline | Not Started | Firewall, updates, time sync, storage, monitoring and health checks; repeatable/idempotent host baseline with provider-specific definitions isolated from application core |
-| P11-06 | Modular project structure | Not Started | Approved structure; no unnecessary empty/future modules |
+| P11-06 | Modular project structure | Not Started | Proposed structure remains subject to required unanimous technical review and implementation authorization; no unnecessary empty/future modules |
 | P11-07 | Configuration management | Not Started | Validated config, safe defaults, secret separation |
 | P11-08 | Multi-asset instrument management | Not Started | Structured IDs; BTC operational boundary; other instruments clearly non-operational |
 | P11-09 | PostgreSQL and migrations | Not Started | Roles, schema, Alembic migrations, documented major-version compatibility, defined minimum usable base-backup/WAL recovery chain, portable restore and staging recovery test; owner confirmation of encryption-key custodian and offline recovery-copy location before backup implementation |
 | P11-10 | Logging and error handling | Not Started | Structured logs, redaction, correlation and tested failure paths |
 | P11-11 | Application controller | Not Started | Lifecycle, configuration, dependency and health orchestration |
 | P11-12 | Initial API endpoints | Not Started | Versioned, validated, authenticated endpoints and API tests |
-| P11-13 | Complete frontend shell | Not Started | Nine navigable sections, responsive shell, WIP boundaries, bell-to-notifications page |
+| P11-13 | Complete frontend shell | In Progress | Initial React/TypeScript/Vite shell committed on `feat/p11-13-frontend-shell`; nine-section navigation, responsive layout, WIP boundaries and bell-to-notifications page scaffolded; build/lockfile and acceptance verification still pending |
 | P11-14 | Environment separation | Not Started | Dev/staging/prod isolation and promotion controls; production runtime secrets and data remain outside public GitHub; GitHub production deployment credentials, production environment secrets and any production deployment workflow are prohibited unless separately approved by the owner |
 | P11-15 | Deployment/startup procedures | Not Started | Idempotent reproducible deploy, systemd startup/recovery, provider-specific deployment definitions isolated, documented migration/rollback runbook and rehearsal evidence from an owner-approved staging environment; any additional host or paid resource requires separate approval, otherwise rehearsal remains gated |
 | P11-16 | Automated tests | Not Started | Backend/frontend test suites and CI or equivalent repeatable runner |
@@ -44,6 +44,13 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Run #32 passed on implementation commit `04be421dce41443c00bfa2964f7f5cd9d4867fc6` (run ID `47462949655`): Python 3.13.18; `uv lock --check` (58 packages resolved); wheel-only locked sync (56 packages installed); Ruff lint/format; strict mypy; pytest (1 passed); pip-audit (no known vulnerabilities).
 - [Run #35](https://github.com/UBMPC/nexus/actions/runs/47463581286) passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
 - On 2026-12-05, the owner replied “ok” to the explicit request to accept P11-02 and approve merging PR #2. PR #2 was squash-merged to `main` at [commit `f90ffb3954c4c78bc78beedda43a34de832ac679`](https://github.com/UBMPC/nexus/commit/f90ffb3954c4c78bc78beedda43a34de832ac679). This task is Owner Accepted.
+
+## P11-13 initial implementation record
+- 2026-12-08: Started the independent frontend-shell task on branch `feat/p11-13-frontend-shell`.
+- Added the React/TypeScript/Vite application entry point, nine-section navigation, responsive dark terminal layout, separate notification inbox view and explicit WIP pages.
+- The BTC overview intentionally displays unavailable states rather than simulated market values or operational claims.
+- This is an initial code scaffold only. Dependency lock generation, cloud build, tests, review and owner acceptance remain outstanding.
+- No backend, VPS, deployment, credentials, market-data integration or live-trading capability was changed.
 
 ## Portability acceptance evidence
 - Core application/domain modules have no provider SDK or provider-specific CLI dependencies.
