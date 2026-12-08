@@ -193,3 +193,11 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Change:** Added `overflow-y:auto` and `overscroll-behavior:contain` to the base sidebar rule. The existing mobile behavior remains compatible. Implementation commit: `81d643489ec8bdee22d7a096ab706cac4a3b1d7a`.
 - **Verification boundary:** Frontend CI run #44 (ID `48130056642`) and Python CI run #110 (ID `48130056662`) passed on prior head `85fe01c82b3913601767b4b9e137b6fa59a8af5e`; they do not verify this new commit. Fresh workflow results are required.
 - **Status:** PR #6 remains open/draft and P11-13 remains In Progress. This change does not constitute visual/browser acceptance, technical approval, owner acceptance, merge authorization, VPS access, DNS setup or deployment.
+
+
+### HIST-20261208-017 — Desktop sidebar refinement CI verification
+- **Date:** 2026-12-08.
+- **Type/status:** Automated verification result.
+- **Outcome:** Implementation commit `81d643489ec8bdee22d7a096ab706cac4a3b1d7a` passed Frontend CI run #45 (ID `48153086323`) and Python CI run #111 (ID `48153086391`). Frontend logs confirm all eight UI tests passed; TypeScript checking and Vite production build completed successfully. Python CI job completed successfully.
+- **Verification boundary:** CI verifies the source build and automated checks, not visual behavior in real browsers or devices. The frontend run emitted a Node.js 20 action-runtime deprecation warning for pinned checkout/setup-node actions; the job still passed. Review action runtime compatibility in a later maintenance pass rather than changing pinned actions without review.
+- **Status:** P11-13 remains In Progress; PR #6 remains open/draft. Full visual/responsive/accessibility review, technical review and explicit owner acceptance remain pending.
