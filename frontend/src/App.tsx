@@ -100,7 +100,6 @@ function App() {
             <button key={item.name} ref={index === 0 ? firstNavigationItemRef : undefined} className={`nav-item ${active === item.name && !notificationsOpen ? "active" : ""}`}
               onClick={() => navigate(item.name)} aria-current={active === item.name && !notificationsOpen ? "page" : undefined}>
               <span className="nav-icon">{item.icon}</span><span>{item.name}</span>
-              {item.name === "Overview" && <span className="nav-dot" />}
             </button>
           ))}
         </nav>
@@ -117,7 +116,7 @@ function App() {
           <button ref={mobileMenuButtonRef} className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-controls="main-navigation" aria-expanded={mobileNavOpen}>{mobileNavOpen ? "×" : "☰"}</button>
           <div className="breadcrumb"><span>TERMINAL</span><span className="crumb-sep">/</span><strong>{notificationsOpen ? "Notifications" : active}</strong></div>
           <div className="topbar-actions">
-            <div className="environment-pill"><span className="status-dot muted" />INITIALISING</div>
+            <div className="environment-pill"><span className="status-dot muted" />NOT DEPLOYED</div>
             <button className={`icon-button ${notificationsOpen ? "selected" : ""}`} onClick={() => { setNotificationsOpen(!notificationsOpen); setMobileNavOpen(false); }}
               aria-label={notificationsOpen ? "Close notifications" : "Open notifications"} aria-pressed={notificationsOpen}>
               <BellGlyph />
