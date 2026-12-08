@@ -111,7 +111,7 @@ function App() {
       {mobileNavOpen && <button className="nav-backdrop" aria-label="Dismiss navigation menu" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} />}
 
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <main className="main-area">
+      <div className="main-area">
         <header className="topbar">
           <button ref={mobileMenuButtonRef} className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-controls="main-navigation" aria-expanded={mobileNavOpen}>{mobileNavOpen ? "×" : "☰"}</button>
           <div className="breadcrumb"><span>TERMINAL</span><span className="crumb-sep">/</span><strong>{notificationsOpen ? "Notifications" : active}</strong></div>
@@ -125,11 +125,11 @@ function App() {
           </div>
         </header>
 
-        <div className="content" id="main-content" tabIndex={-1}>
+        <main className="content" id="main-content" tabIndex={-1}>
           {notificationsOpen ? <NotificationsPage /> : active === "Overview" ? <OverviewPage onNavigate={navigate} /> : <SectionPage section={active} />}
-        </div>
+        </main>
         <footer className="footer"><span>UBMPC NEXUS</span><span>PHASE 1.1 · FOUNDATION BUILD</span><span>ALL TIMES UTC</span></footer>
-      </main>
+      </div>
     </div>
   );
 }
