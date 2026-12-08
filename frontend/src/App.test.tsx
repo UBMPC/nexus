@@ -1,0 +1,44 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import App from "./App";
+
+describe("Nexus Terminal shell", () => {
+  it("renders the nine main sections without adding Notifications to navigation", () => {
+    render(<App />);
+    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+
+    expect(navigation.getAllByRole("button")).toHaveLength(9);
+    expect(navigation.getByRole("button", { name: /overview/i })).toBeInTheDocument();
+    expect(navigation.getByRole("button", { name: /settings/i })).toBeInTheDocument();
+    expect(navigation.queryByRole("button", { name: /notifications/i })).not.toBeInTheDocument();
+  });
+
+  it("opens the separate Notifications page from the persistent header bell", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open notifications" }));
+
+    expect(screen.getByRole("heading", { name: "Notifications" })).toBeInTheDocument();
+    expect(screen.getByText(/backup reminders/i)).toBeInTheDocument();
+  });
+
+  it("labels unfinished sections as non-operational work in progress", () => {
+    render(<App />);
+    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+
+    fireEvent.click(navigation.getByRole("button", { name: /signals/i }));
+
+    expect(screen.getByRole("heading", { name: "Signals" })).toBeInTheDocument();
+    expect(screen.getByText("WORK IN PROGRESS")).toBeInTheDocument();
+    expect(screen.getByText("NOT OPERATIONAL")).toBeInTheDocument();
+  });
+
+  it("does not fabricate BTC market prices, analysis or signals", () => {
+    render(<App />);
+
+    expect(screen.getByText("Waiting for verified market feed")).toBeInTheDocument();
+    expect(screen.getByText("No analysis has been generated")).toBeInTheDocument();
+    expect(screen.getByText("No signals are being generated")).toBeInTheDocument();
+    expect(screen.getByText(/no simulated prices, signals or performance figures/i)).toBeInTheDocument();
+  });
+});
