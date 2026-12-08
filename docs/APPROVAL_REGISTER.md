@@ -22,6 +22,7 @@ Records design reviews, owner authorizations and the exact scope of each approva
 | APR-005 | 2026-12-05 | Infrastructure portability | Owner-approved after design-level review | Provider-neutral core and isolated deployment definitions; no second provider, extra paid resource or production deployment authorization |
 | APR-006 | 2026-12-05 | Public repository visibility | Owner-selected | Repository deliberately made public so Claude could access it; maintain secret/infrastructure hygiene |
 | APR-007 | 2026-12-07 | Documentation-record system | Explicit owner master order | Unanimous review bypassed for this documentation-system change only. No unrelated implementation or approval gates waived. |
+| APR-008 | 2026-12-07 | Contabo VPS purchase | Owner completed purchase; credentials received | Records the actual purchased server only. Does not authorize extra hosts/services, application deployment, production credentials or bypass server-security and implementation gates. The earlier OVH order was cancelled. See HIST-20261208-002. |
 
 ## Evidence and limitations
 
