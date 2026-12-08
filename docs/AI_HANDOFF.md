@@ -1,6 +1,6 @@
 # Nexus AI and Collaborator Handoff
 
-**Last reconciled:** 2026-12-08  
+**Last reconciled:** 2026-12-09  
 **Purpose:** Let ChatGPT, Claude, Gemini or a human collaborator resume the project from GitHub without relying on conversational memory.
 
 ## 1. Read these first
@@ -23,9 +23,9 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 - Active frontend work: branch `feat/p11-13-frontend-shell`, draft PR [#6](https://github.com/UBMPC/nexus/pull/6). Verify live branch/PR state before acting.
 - P11-13 status: **In Progress**, not Verified or Owner Accepted. PR #6 is still being refined; no merge, VPS access, DNS setup or deployment is authorized by the work recorded here.
 - Frontend: React + TypeScript + Vite; nine main navigation sections; persistent header bell opens a separate Notifications page; unfinished sections are explicit WIP placeholders; BTC empty states do not fabricate market prices, analysis, signals or performance.
-- Latest verified source/test commit: `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`. It passed [Frontend CI #52](https://github.com/UBMPC/nexus/actions/runs/48159555679) and [Python CI #118](https://github.com/UBMPC/nexus/actions/runs/48159555673). Frontend logs confirm ten UI tests, TypeScript checking and Vite production build passed; Python CI completed successfully. Later commits on this branch update documentation only; they are not new frontend source verification commits.
-- The ten UI tests cover navigation structure; keyboard skip navigation; mobile menu ARIA/focus behavior; modal focus containment; background scroll lock/restoration; backdrop dismissal; Escape dismissal; separate Notifications open/close and empty-inbox indicator; WIP/non-operational labels; and BTC no-fabrication states.
-- Mobile drawer begins below the persistent 62px header, has contained internal scrolling, moves focus into the drawer, traps Tab/Shift+Tab, restores focus on dismissal, and locks background document scrolling while open. Shared sidebar scrolls internally on short desktop/mobile viewports.
+- Latest verified source/test commit: `6b04fcd97237da698432d55154e6a8a26ef4b5d0`. It passed [Frontend CI #60](https://github.com/UBMPC/nexus/actions/runs/48160813939) and [Python CI #126](https://github.com/UBMPC/nexus/actions/runs/48160813775). Frontend logs confirm eleven UI tests, TypeScript checking and Vite production build passed; Python CI completed successfully. Later commits on this branch update documentation only; they are not new frontend source verification commits.
+- The eleven UI tests cover navigation structure; keyboard skip navigation; mobile menu ARIA/focus behavior; modal focus containment; mobile/desktop breakpoint changes and focus restoration; background scroll lock/restoration; backdrop dismissal; Escape dismissal; separate Notifications open/close and empty-inbox indicator; WIP/non-operational labels; and BTC no-fabrication states.
+- Mobile drawer begins below the persistent 62px header, has contained internal scrolling, moves focus into the drawer, traps Tab/Shift+Tab, restores focus on dismissal, closes on desktop breakpoint changes and restores menu focus when returning to mobile, and locks background document scrolling while open. Shared sidebar scrolls internally on short desktop/mobile viewports.
 - Remaining P11-13 acceptance: real-browser/device visual and responsive review; keyboard, screen-reader and touch review; independent technical review; explicit owner acceptance. Automated CI does not replace these checks.
 - Exact frontend dependencies are pinned in `frontend/package.json`; `frontend/package-lock.json` is committed and frontend CI uses `npm ci`.
 - No connected backend, live BTC feed, operational signals, trading, database or production deployment exists yet.
