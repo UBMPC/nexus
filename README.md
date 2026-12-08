@@ -9,7 +9,7 @@ Nexus is UBMPC's cloud-first market-intelligence platform. The product interface
 - **Phase:** 1.1 foundation.
 - **Current active work:** P11-13 frontend shell, in draft PR [#6](https://github.com/UBMPC/nexus/pull/6).
 - **Frontend:** React + TypeScript + Vite; nine-section navigation, separate Notifications page, explicit WIP placeholders, committed npm lockfile and seven automated UI tests; mobile navigation supports backdrop and Escape dismissal.
-- **Verification:** Latest seven-test source commit `ba9411ecdbbb202a3a6b45737ef9362801f49289` passed [Frontend CI run #29](https://github.com/UBMPC/nexus/actions/runs/48124957832) (`npm ci`, seven UI tests, TypeScript check and production build) and [Python CI run #95](https://github.com/UBMPC/nexus/actions/runs/48124957636). Subsequent commits update project documentation only.
+- **Verification:** Latest seven-test source commit `b75f4c2475368cbd74f0099eb6042fa19511b770` passed [Frontend CI run #32](https://github.com/UBMPC/nexus/actions/runs/48125486876) (`npm ci`, seven UI tests, TypeScript check and production build) and [Python CI run #98](https://github.com/UBMPC/nexus/actions/runs/48125486874). The notification bell also exposes its accessible toggle state.
 - **Not operational:** No connected backend, live BTC feed, signals, trading, database or production deployment.
 - **VPS:** Contabo VPS purchased and credentials received. No SSH session, server hardening, runtime setup or deployment has occurred.
 - **Domain:** `nexus.ubmpc.com` has not been created or configured. Wait until deployment preparation calls for it.
