@@ -22,6 +22,28 @@ describe("Nexus Terminal shell", () => {
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
   });
 
+  it("updates the browser document title when navigating between pages", () => {
+    render(<App />);
+    expect(document.title).toBe("Overview · Nexus Terminal");
+
+    fireEvent.click(screen.getByRole("button", { name: "Open notifications" }));
+    expect(document.title).toBe("Notifications · Nexus Terminal");
+
+    fireEvent.click(screen.getByRole("button", { name: "Close notifications" }));
+    fireEvent.click(screen.getByRole("button", { name: /markets/i }));
+    expect(document.title).toBe("Markets · Nexus Terminal");
+  });
+
+  it("provides an in-dialog close control for mobile navigation", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    const dialog = screen.getByRole("dialog", { name: "Mobile navigation" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close navigation" }));
+
+    expect(screen.queryByRole("dialog", { name: "Mobile navigation" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open navigation" })).toHaveFocus();
+  });
+
   it("provides a keyboard skip link to the main content", () => {
     render(<App />);
     const skipLink = screen.getByRole("link", { name: "Skip to main content" });
@@ -37,7 +59,7 @@ describe("Nexus Terminal shell", () => {
     expect(menu).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(menu);
     expect(menu).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: /overview/i })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Close navigation" })).toHaveFocus();
   });
 
   it("keeps keyboard focus inside the open mobile navigation", () => {
@@ -45,17 +67,23 @@ describe("Nexus Terminal shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     const dialog = screen.getByRole("dialog", { name: "Mobile navigation" });
     const navigation = within(dialog);
+    const close = navigation.getByRole("button", { name: "Close navigation" });
     const first = navigation.getByRole("button", { name: /overview/i });
     const last = navigation.getByRole("button", { name: /settings/i });
 
     expect(dialog).toHaveAttribute("aria-modal", "true");
     last.focus();
     fireEvent.keyDown(window, { key: "Tab" });
-    expect(first).toHaveFocus();
+    expect(close).toHaveFocus();
 
-    first.focus();
+    close.focus();
     fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
     expect(last).toHaveFocus();
+
+    screen.getByRole("button", { name: "Close navigation" }).blur();
+    screen.getByRole("button", { name: "Open navigation" }).focus();
+    fireEvent.keyDown(window, { key: "Tab" });
+    expect(close).toHaveFocus();
   });
 
   it("closes the mobile drawer when resized to desktop and restores the menu focus when resized back", () => {
