@@ -14,6 +14,16 @@ describe("Nexus Terminal shell", () => {
     expect(navigation.getByRole("button", { name: /overview/i }).querySelector(".nav-dot")).not.toBeInTheDocument();
   });
 
+  it("keeps decorative navigation glyphs out of accessible button names", () => {
+    render(<App />);
+    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+
+    expect(navigation.getByRole("button", { name: "Overview" })).toBeInTheDocument();
+    expect(navigation.getByRole("button", { name: "Markets" })).toBeInTheDocument();
+    expect(navigation.getByRole("button", { name: "Risk Centre" })).toBeInTheDocument();
+    expect(navigation.getByRole("button", { name: "Settings" })).toBeInTheDocument();
+  });
+
   it("exposes distinct banner, main and content-information landmarks", () => {
     render(<App />);
 
