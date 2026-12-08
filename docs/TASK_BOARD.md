@@ -90,3 +90,10 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - **Implementation:** Commit `81d643489ec8bdee22d7a096ab706cac4a3b1d7a` on `feat/p11-13-frontend-shell`.
 - **Verification:** This exact commit passed [Frontend CI #45](https://github.com/UBMPC/nexus/actions/runs/48153086323) and [Python CI #111](https://github.com/UBMPC/nexus/actions/runs/48153086391). Frontend CI confirmed all eight UI tests passed, TypeScript checking passed, and the Vite production build completed. Python CI completed successfully. Both workflows tested source commit `81d643489ec8bdee22d7a096ab706cac4a3b1d7a`.
 - **Status:** P11-13 remains In Progress; PR #6 remains open/draft. Real-browser visual review, broader accessibility review, technical review and owner acceptance remain pending.
+
+
+### P11-13 mobile navigation focus management — 2026-12-08
+- **Finding/change:** Keyboard and assistive-technology review found that opening the mobile navigation did not move keyboard focus into the drawer, and dismissing it did not consistently return focus to the menu control. The first navigation item now receives focus when the drawer opens; Escape and backdrop dismissal return focus to the menu button. Selecting a section from the drawer also returns focus to the menu control.
+- **Implementation:** App commit `7e5ffc2c5de5b46a83e03d4ff76f0cd1c01fe41a`; regression assertions added in `977b963bfd1a39b992726405fb9616edc063eb58`.
+- **Verification:** Exact source commit `977b963bfd1a39b992726405fb9616edc063eb58` passed [Frontend CI run #48](https://github.com/UBMPC/nexus/actions/runs/48153586877) and [Python CI run #114](https://github.com/UBMPC/nexus/actions/runs/48153586858). Frontend logs confirm locked npm install, eight passing UI tests, TypeScript check and Vite production build. Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. Automated focus regression assertions pass; real-browser/device review and full accessibility review remain outstanding.
