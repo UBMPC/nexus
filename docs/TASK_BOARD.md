@@ -77,3 +77,9 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Added a visible-on-focus “Skip to main content” link so keyboard users can bypass repeated navigation; the main content target is programmatically focusable.
 - Added a regression test for the link destination and focusable target. Frontend CI run #34 (ID `48126821922`) passed on source commit `6c10021d905a2d82a676315e88ab83093bdd50c4`, including all eight UI tests, TypeScript checking and production build. Python CI run #100 (ID `48126822014`) also passed on that source commit.
 - P11-13 remains In Progress. Visual/responsive review, broader accessibility review, independent technical review and explicit owner acceptance remain outstanding.
+
+
+### P11-13 mobile header/sidebar layering refinement — 2026-12-08
+- Responsive review found that the open mobile sidebar occupied the same top area as the persistent header, potentially covering the menu control used to close it.
+- Adjusted the mobile sidebar to begin below the 62px header; the backdrop already begins at the same boundary. This keeps the persistent header/menu control accessible while the navigation drawer is open.
+- Change is committed; CI verification for this latest CSS commit is pending. P11-13 remains In Progress.
