@@ -4,6 +4,12 @@ Chronological project record. This is a concise decision-and-outcome history, no
 
 ## 2026-12-08
 
+### HIST-20261208-009 — Mobile navigation refinement passed CI
+- **Type/status:** P11-13 implementation refinement / CI verified on source commit.
+- **Verification:** Frontend CI run #29 ([run ID `48124957832`](https://github.com/UBMPC/nexus/actions/runs/48124957832)) passed on `ba9411ecdbbb202a3a6b45737ef9362801f49289`, including locked dependency installation (`npm ci`), all seven UI tests, TypeScript checking and production build. Python CI run #95 ([run ID `48124957636`](https://github.com/UBMPC/nexus/actions/runs/48124957636)) also passed on the same commit.
+- **Status:** P11-13 remains In Progress. CI success does not constitute technical review, owner acceptance, merge authorization or deployment authorization.
+- **Related:** [HIST-20261208-008](PROJECT_HISTORY.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
 ### HIST-20261208-008 — Mobile navigation dismissal and keyboard handling
 - **Type/status:** P11-13 implementation refinement / CI verification pending at documentation time.
 - **Issue found:** The mobile sidebar could remain off-canvas but keyboard-focusable while closed, and the initial interaction offered no explicit backdrop or Escape-key dismissal.
