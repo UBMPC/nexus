@@ -201,3 +201,13 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Outcome:** Implementation commit `81d643489ec8bdee22d7a096ab706cac4a3b1d7a` passed Frontend CI run #45 (ID `48153086323`) and Python CI run #111 (ID `48153086391`). Frontend logs confirm all eight UI tests passed; TypeScript checking and Vite production build completed successfully. Python CI job completed successfully.
 - **Verification boundary:** CI verifies the source build and automated checks, not visual behavior in real browsers or devices. The frontend run emitted a Node.js 20 action-runtime deprecation warning for pinned checkout/setup-node actions; the job still passed. Review action runtime compatibility in a later maintenance pass rather than changing pinned actions without review.
 - **Status:** P11-13 remains In Progress; PR #6 remains open/draft. Full visual/responsive/accessibility review, technical review and explicit owner acceptance remain pending.
+
+
+### HIST-20261208-018 — Mobile navigation keyboard focus handling
+- **Date:** 2026-12-08.
+- **Type/status:** Accessibility refinement; automated verification passed.
+- **Finding:** The mobile drawer exposed expanded/collapsed state and dismissal controls, but keyboard focus was not moved into the navigation when it opened and was not restored to the menu control after Escape/backdrop dismissal.
+- **Change:** Focus now moves to the first navigation item on open. Escape and backdrop dismissal restore focus to the mobile menu button; choosing a section from the drawer also restores focus there. Implementation commit: `7e5ffc2c5de5b46a83e03d4ff76f0cd1c01fe41a`. Regression assertions are in commit `977b963bfd1a39b992726405fb9616edc063eb58`.
+- **Verification:** Exact source commit `977b963bfd1a39b992726405fb9616edc063eb58` passed Frontend CI run #48 (ID `48153586877`) and Python CI run #114 (ID `48153586858`). Frontend logs confirm all eight UI tests passed, including focus assertions, and TypeScript/production build passed. Python CI completed successfully.
+- **Verification boundary:** Automated tests do not replace real-browser keyboard, screen-reader, touch or device-size review. Frontend CI emitted a Node.js 20 action-runtime deprecation warning for pinned checkout/setup-node actions; the job passed. Keep this as a maintenance item for a separately reviewed action upgrade.
+- **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No owner acceptance, merge, deployment, VPS access or DNS setup is implied.
