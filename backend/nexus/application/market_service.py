@@ -16,6 +16,8 @@ class MarketRepositoryPort(Protocol):
         self, snapshot: MarketSnapshot, signal: TradingSignal, risk: RiskDecision
     ) -> None: ...
 
+    def save_quote(self, snapshot: MarketSnapshot) -> None: ...
+
 
 class SnapshotAdapter(Protocol):
     async def fetch_snapshot(self, limit: int = 300) -> MarketSnapshot: ...
@@ -36,6 +38,8 @@ class MarketService:
         self.repository = repository
         self.persistence_healthy = False
         self.persistence_error: str | None = None
+        self._quote_persistence_healthy = False
+        self._candle_persistence_healthy = False
         self._last_persisted_key: tuple[str, datetime] | None = None
         self._last_analysis_key: tuple[str, datetime] | None = None
         self.sources = SourceManager(stale_after_seconds=stale_after_seconds)
@@ -54,6 +58,7 @@ class MarketService:
                 if self.sources.accept_primary(primary_snapshot):
                     self.last_poll_error = None
                     self._recalculate()
+                    await self._persist_quote(primary_snapshot)
                     await self._persist_if_new(primary_snapshot)
                     return primary_snapshot
             except Exception as exc:  # noqa: BLE001
@@ -63,6 +68,7 @@ class MarketService:
                 fallback_snapshot = await self.fallback.fetch_snapshot(self.candle_limit)
                 self.sources.accept_fallback(fallback_snapshot)
                 self._recalculate()
+                await self._persist_quote(fallback_snapshot)
                 await self._persist_if_new(fallback_snapshot)
                 return fallback_snapshot
             except Exception as exc:  # noqa: BLE001
@@ -89,15 +95,39 @@ class MarketService:
             return
         key = (snapshot.source, snapshot.candles[-1].timestamp)
         if key == self._last_persisted_key:
+            self.persistence_healthy = (
+                self._quote_persistence_healthy and self._candle_persistence_healthy
+            )
             return
         try:
             await asyncio.to_thread(
                 self.repository.save_snapshot, snapshot, self.latest_signal, self.latest_risk
             )
             self._last_persisted_key = key
-            self.persistence_healthy = True
-            self.persistence_error = None
+            self._candle_persistence_healthy = True
+            self.persistence_healthy = (
+                self._quote_persistence_healthy and self._candle_persistence_healthy
+            )
+            self.persistence_error = None if self.persistence_healthy else self.persistence_error
         except Exception as exc:  # noqa: BLE001
+            self._candle_persistence_healthy = False
+            self.persistence_healthy = False
+            self.persistence_error = f"{type(exc).__name__}: {exc}"[:300]
+
+
+    async def _persist_quote(self, snapshot: MarketSnapshot) -> None:
+        if self.repository is None:
+            return
+        try:
+            await asyncio.to_thread(self.repository.save_quote, snapshot)
+            self._quote_persistence_healthy = True
+            self.persistence_healthy = (
+                self._quote_persistence_healthy and self._candle_persistence_healthy
+            )
+            if self.persistence_healthy:
+                self.persistence_error = None
+        except Exception as exc:  # noqa: BLE001
+            self._quote_persistence_healthy = False
             self.persistence_healthy = False
             self.persistence_error = f"{type(exc).__name__}: {exc}"[:300]
 
