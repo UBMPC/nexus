@@ -90,7 +90,7 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 ## 7. Immediate next work
 
 1. Resolve Q-005: confirm whether the owner's Hyperliquid BTC-USDC instrument is spot or perpetual, and match Binance BTCUSDC fallback to the same market type. Do not activate a provisional market mapping.
-2. Continue PR #7 toward the complete BTC system: WebSocket-first ingestion/reconnect and REST recovery; market structure/support-resistance/range/regime analysis; funding/mark/oracle/open-interest context where the confirmed instrument supports it; news/catalyst ingestion; paper-trading workflow; durable signal and risk audit.
+2. Continue PR #7 toward the complete BTC system: WebSocket-first ingestion/reconnect and REST recovery; historical validation and calibration of regime/support-resistance/range filters; funding/mark/oracle/open-interest context where the confirmed instrument supports it; news/catalyst ingestion; paper-trading workflow; durable signal and risk audit.
 3. Keep CI green on every material commit. Current verified baseline: Python CI run [48427409824](https://github.com/UBMPC/nexus/actions/runs/48427409824) and Frontend CI run [48427409857](https://github.com/UBMPC/nexus/actions/runs/48427409857).
 4. Deploy the backend/API and PostgreSQL to the existing VPS staging host, configure the API reverse proxy and secure environment, then verify real Hyperliquid data, Binance-only failover, Hyperliquid recovery, persistence, signal lifecycle, manual risk veto and browser UI end-to-end under a sustained soak.
 5. Keep PR #7 draft until the complete staging BTC workflow is operational and tested. Keep PR #6 separate and unmerged. Manual accessibility/device acceptance remains required before P11-13 owner acceptance; no live exchange order execution.
@@ -119,8 +119,8 @@ Every material project discussion and outcome must be captured in GitHub in read
 Update [PROJECT_HISTORY.md](PROJECT_HISTORY.md) plus the relevant Decision, Requirement, Approval, Open Question and Task Board records. This repository—not model memory—is the durable project memory. Never put secrets or private infrastructure identifiers in it.
 
 
-## 10. Owner's current acceleration priority — frontend preview
-The owner wants to move quickly to connecting the Contabo VPS and seeing the Nexus interface in a browser. Prepare a minimal **frontend-only staging preview** as the next infrastructure milestone:
+## 10. Historical owner acceleration priority — frontend preview (completed/superseded)
+This was the original frontend-preview priority. It was completed and superseded by the public staging deployment and automatic deploy workflow in Sections 14–15 and HIST-20261210-007. The remaining work is the BTC backend/API and PostgreSQL deployment.
 - Do not implement backend modules, live feeds, authentication, database or trading as part of this preview.
 - First define the smallest secure staging deployment, server hardening baseline, rollback and exposure controls. Treat the public GitHub repository and branch contents as public.
 - Do not put VPS credentials in chat or GitHub. Obtain secrets through a safe owner-controlled method when SSH access is genuinely required.
@@ -128,11 +128,11 @@ The owner wants to move quickly to connecting the Contabo VPS and seeing the Nex
 - Keep PR #6 draft until its required manual/independent review and explicit acceptance gates are resolved. A staging preview is not production acceptance or merge authorization.
 
 
-## 11. Frontend-only private VPS preview — prepared, not deployed
-See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner direction is to accelerate toward seeing the frontend on the Contabo VPS. The intended first preview binds the static site to VPS loopback and uses SSH local port forwarding, so it is not publicly exposed and does not require `nexus.ubmpc.com` DNS. The owner must initiate the first SSH connection using their locally held credentials; never request a password in chat. No VPS changes have yet been made. No backend, production deployment or PR merge is authorized by this preview plan.
+## 11. Historical private VPS preview plan — superseded
+The original loopback/SSH-tunnel preview was superseded by the owner-approved public frontend-only staging site. Retain the historical plan for context only; do not follow it as the current deployment procedure. Current state and verification are in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
 
 
-## 12. VPS access milestone — 2026-12-09
+## 12. Historical VPS access milestone — 2026-12-09
 - Owner installed Tabby on an M2 Mac and configured the saved Nexus VPS SSH profile using credentials entered locally (never shared in chat).
 - Initial SSH host-key prompt identified the key type as `ecdsa-sha2-nistp256`. The owner used the Contabo-provided VNC access to log into Ubuntu and ran `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub -E sha256`. The resulting fingerprint was compared with Tabby's ECDSA fingerprint; the owner then selected **Accept and Remember**.
 - Tabby now shows a green connected status. This records initial SSH access and host-key verification; it does not mean the server has been hardened or accepted for production.
@@ -141,7 +141,7 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 - No package installation, upgrade, firewall modification, SSH configuration change, DNS change, frontend deployment or production deployment has yet been performed.
 
 
-## 13. VPS baseline inspection — 2026-12-09
+## 13. Historical initial VPS baseline inspection — 2026-12-09
 - Read-only inspection was run through the established Tabby SSH session.
 - OS: Ubuntu 24.04.5 LTS, x86-64, kernel 6.8.0-155-generic.
 - Capacity: 11 GiB RAM, no swap configured, root filesystem 96 GiB total with 94 GiB available; boot and EFI partitions present. Load was 0.00 at inspection.
@@ -187,7 +187,7 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 - Never silently blend candles, trades, order books, prices or indicators across the two venues. Clearly label active source/failover state and validate Hyperliquid recovery before failback.
 - When adapters are built, verify exact native market identifiers and contract/quote/collateral conventions rather than assuming symbol equivalence.
 - The owner issued MOBE for this exact source-hierarchy order, waiving unanimous ChatGPT/Claude/Gemini review within this scope. This does not expand Phase 1 scope or authorize live order execution or production deployment.
-- This is an approved architecture requirement, not evidence that a feed adapter, live data, signal engine or failover implementation exists. Keep these capabilities marked non-operational until built and tested.
+- REST adapter and failover code now exist and pass CI, but the market-type mapping remains provisional and no live exchange response or operational failover has been verified. Keep the live feed marked non-operational until the owner confirms spot/perpetual and staging tests pass.
 
 
 ## 17. Owner MOBE master order — complete BTC intelligence system build (2026-12-10)
@@ -203,7 +203,7 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 ## 18. BTC system implementation snapshot — 2026-12-10
 
 - Active branch: `feat/btc-intelligence-core`; draft PR #7 targets `feat/p11-13-frontend-shell`. Keep PR #6 separate and unmerged.
-- Implemented and CI-verified: FastAPI backend foundation; strict environment configuration; Hyperliquid-first REST snapshot adapter; Binance BTCUSDC fallback adapter; one-source-at-a-time failover and three-success primary recovery; completed-candle, OHLC, freshness, ordering, gap and top-of-book validation; PostgreSQL models/migration/repository for candles, quotes, signals, manual risk settings and active-account selection; 1m indicators with derived 5m/15m context; multi-timeframe/order-book signal rules; signal expiry/invalidation/source-change lifecycle; fail-closed manual-capital risk gate; authenticated v1 API; signed HttpOnly browser sessions; live/ready health routes; frontend login, live chart, signal and risk configuration workspaces.
+- Implemented and CI-verified: FastAPI backend foundation; strict environment configuration; Hyperliquid-first REST snapshot adapter; Binance BTCUSDC fallback adapter; one-source-at-a-time failover and three-success primary recovery; completed-candle, OHLC, freshness, ordering, gap and top-of-book validation; PostgreSQL models/migration/repository for candles, quotes, signals, manual risk settings and active-account selection; 1m indicators with derived 5m/15m context; trend regime classification, support/resistance, range-position and volatility analysis; multi-timeframe/order-book signal rules with range-extreme veto; signal expiry/invalidation/source-change lifecycle; fail-closed manual-capital risk gate; authenticated v1 API; signed HttpOnly browser sessions; live/ready health routes; frontend login, live chart, signal and risk configuration workspaces.
 - Current implementation still uses a **provisional Hyperliquid perpetual `BTC` + Binance USD-M futures `BTCUSDC` adapter**. This was an assistant assumption, not yet confirmed by the owner. Do not enable or deploy this feed until the owner confirms whether the traded Hyperliquid instrument is the BTC perpetual or BTC/USDC spot. If spot, switch to Hyperliquid spot metadata/pair mapping and Binance spot BTCUSDC.
 - CI evidence: [Python CI run](https://github.com/UBMPC/nexus/actions/runs/48427409824) passed PostgreSQL migrations/schema verification, strict lint/format/type checks, dependency audit and 22 tests including PostgreSQL repository integration. [Frontend CI run](https://github.com/UBMPC/nexus/actions/runs/48427409857) passed UI tests, TypeScript/production build, Chromium responsive/keyboard checks and production login-screen verification.
 - Data ingestion is currently REST polling, not the final WebSocket-first design. PostgreSQL migrations have been verified in CI, but no VPS database, real exchange response, live feed or end-to-end staging deployment has been verified.
