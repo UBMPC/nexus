@@ -21,14 +21,32 @@ class BinanceFallbackAdapter:
         candles_query = urlencode({"symbol": self.symbol, "interval": "1m", "limit": limit})
         ticker_query = urlencode({"symbol": self.symbol})
         rows, ticker = await asyncio.gather(
-            asyncio.to_thread(request_json, f"{self.endpoint}/fapi/v1/klines?{candles_query}", timeout=self.timeout),
-            asyncio.to_thread(request_json, f"{self.endpoint}/fapi/v1/ticker/price?{ticker_query}", timeout=self.timeout),
+            asyncio.to_thread(
+                request_json,
+                f"{self.endpoint}/fapi/v1/klines?{candles_query}",
+                timeout=self.timeout,
+            ),
+            asyncio.to_thread(
+                request_json,
+                f"{self.endpoint}/fapi/v1/ticker/price?{ticker_query}",
+                timeout=self.timeout,
+            ),
         )
         if not isinstance(rows, list) or not isinstance(ticker, dict):
             raise TypeError("Unexpected Binance BTCUSDC response")
-        candles = tuple(Candle(datetime.fromtimestamp(int(row[0])/1000, UTC),
-            float(row[1]), float(row[2]), float(row[3]), float(row[4]), float(row[5])) for row in rows)
-        snapshot = MarketSnapshot("binance", INSTRUMENT, datetime.now(UTC),
-                                  float(ticker["price"]), candles)
+        candles = tuple(
+            Candle(
+                datetime.fromtimestamp(int(row[0]) / 1000, UTC),
+                float(row[1]),
+                float(row[2]),
+                float(row[3]),
+                float(row[4]),
+                float(row[5]),
+            )
+            for row in rows
+        )
+        snapshot = MarketSnapshot(
+            "binance", INSTRUMENT, datetime.now(UTC), float(ticker["price"]), candles
+        )
         snapshot.validate()
         return snapshot
