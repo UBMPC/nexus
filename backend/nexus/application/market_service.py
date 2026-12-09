@@ -11,13 +11,18 @@ from nexus.domain.signals import TradingSignal, generate_signal
 from nexus.infrastructure.market_data.source_manager import SourceManager
 
 
+class MarketRepositoryPort(Protocol):
+    def save_snapshot(self, snapshot: MarketSnapshot, signal: TradingSignal, risk: RiskDecision) -> None: ...
+
+
 class SnapshotAdapter(Protocol):
     async def fetch_snapshot(self, limit: int = 300) -> MarketSnapshot: ...
 
 
 class MarketService:
     def __init__(self, primary: SnapshotAdapter, fallback: SnapshotAdapter, *,
-                 candle_limit: int = 300, stale_after_seconds: float = 20.0) -> None:
+                 candle_limit: int = 300, stale_after_seconds: float = 20.0,
+                 repository: MarketRepositoryPort | None = None) -> None:
         self.primary, self.fallback = primary, fallback
         self.candle_limit = candle_limit
         self.sources = SourceManager(stale_after_seconds=stale_after_seconds)
