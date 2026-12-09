@@ -99,7 +99,8 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-
+    op.drop_table("system_settings")
+    op.drop_table("risk_configs")
     op.drop_index("ix_market_quotes_instrument_source_time", table_name="market_quotes")
     op.drop_table("market_quotes")
     op.drop_index("ix_signals_instrument_generated", table_name="signals")
