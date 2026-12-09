@@ -369,3 +369,11 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Correction under verification:** Revised the CSS focus rule in commits `f01f1744da1ae797bb1e8e96ccf32194af6221dc` and `4f59856d715054e5cdc2897493e38581a0aa53bc`; expanded the browser diagnostic in `21e8ba59ba9bd77c6e26bffd80fd14937db8607c`. The latest PR-head Frontend CI #95 passed all seventeen Vitest tests, TypeScript checking and production build; its Chromium stage is still running. Python CI #161 is running.
 - **Earlier browser evidence:** The first Chromium run confirmed the configured viewport checks, mobile modal isolation/focus cycle, scroll locking and short-height drawer/footer checks before failing at the focus-outline assertion. Later runs reproduced the zero-width outline despite initial CSS changes; do not mark the focus defect resolved until the latest diagnostic/browser run confirms it.
 - **Governance:** P11-13 remains In Progress; PR #6 remains draft/unmerged. Real-device assistive-technology review, browser zoom, rendered contrast review, independent technical review and owner acceptance remain outstanding.
+
+
+### HIST-20261209-035 — Correct browser-verification status after focus-outline failure
+- **Date:** 2026-12-09.
+- **Type/status:** Verification correction / In Progress.
+- **Correction:** HIST-034 and the first documentation update described Frontend CI #95 as still running. It subsequently completed with failure at the Chromium keyboard-focus assertion. The seventeen Vitest tests, TypeScript check and Vite production build had passed; the browser assertion found `focusVisible: true` while computed `outlineWidth` remained `0px`.
+- **Evidence:** [Frontend CI #95](https://github.com/UBMPC/nexus/actions/runs/48220434120). The Chromium diagnostic confirmed the focus CSS rule was present in the loaded stylesheet and matched, but computed outline width remained zero. CSS specificity/important declarations were strengthened; a further diagnostic now records all matched rules and inline style. [Frontend CI #98](https://github.com/UBMPC/nexus/actions/runs/48220757915) is the current verification run.
+- **Status:** Do not mark the focus indicator resolved until Chromium produces a non-zero visible indicator and the complete browser job passes. P11-13 remains In Progress; PR #6 remains draft/unmerged.
