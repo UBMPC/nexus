@@ -85,7 +85,7 @@ class MarketService:
     async def _process_snapshot(self, snapshot: MarketSnapshot) -> None:
         try:
             self._recalculate()
-        except (ValueError, ArithmeticError) as exc:
+        except Exception as exc:  # noqa: BLE001
             self.last_analysis_error = f"{type(exc).__name__}: {exc}"[:300]
             return
         self.last_analysis_error = None
