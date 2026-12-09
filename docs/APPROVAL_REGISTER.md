@@ -23,6 +23,7 @@ Records design reviews, owner authorizations and the exact scope of each approva
 | APR-006 | 2026-12-05 | Public repository visibility | Owner-selected | Repository deliberately made public so Claude could access it; maintain secret/infrastructure hygiene |
 | APR-007 | 2026-12-07 | Documentation-record system | Explicit owner master order | Unanimous review bypassed for this documentation-system change only. No unrelated implementation or approval gates waived. |
 | APR-008 | 2026-12-07 | Contabo VPS purchase | Owner completed purchase; credentials received | Records the actual purchased server only. Does not authorize extra hosts/services, application deployment, production credentials or bypass server-security and implementation gates. The earlier OVH order was cancelled. See HIST-20261208-002. |
+| APR-009 | 2026-12-10 | Automatic frontend-only staging deployment | Owner approved in chat | Authorizes a GitHub Actions workflow to publish the active P11-13 frontend branch to the existing public staging URL after all frontend CI/browser checks pass and after one-time dedicated non-root SSH setup. Explicitly excludes PR merge/acceptance, backend, production credentials, production deployment and live trading. Setup and first deployment remain pending. See HIST-20261210-002 and `docs/VPS_STAGING_DEPLOYMENT.md`. |
 
 ## Evidence and limitations
 
