@@ -146,9 +146,9 @@ def signal_history(
 
 class RiskConfigPayload(BaseModel):
     account_id: str = Field(min_length=1, max_length=64)
-    configured_capital: float = Field(gt=0)
-    risk_fraction: float = Field(gt=0, lt=1)
-    max_notional_fraction: float = Field(gt=0, le=1)
+    configured_capital: float = Field(gt=0, allow_inf_nan=False)
+    risk_fraction: float = Field(gt=0, lt=1, allow_inf_nan=False)
+    max_notional_fraction: float = Field(gt=0, le=1, allow_inf_nan=False)
 
 
 @router.get("/risk/config", dependencies=[Depends(require_token)])
