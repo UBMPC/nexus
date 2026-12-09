@@ -4,7 +4,7 @@ import hashlib
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import desc, func, select
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from nexus.domain.market_data import MarketSnapshot
@@ -27,22 +27,27 @@ class MarketRepository:
         self, snapshot: MarketSnapshot, signal: TradingSignal, risk: RiskDecision
     ) -> None:
         with self.sessions() as session:
-            latest_time = session.scalar(
-                select(func.max(CandleRecord.candle_time)).where(
+            candle_times = [candle.timestamp for candle in snapshot.candles]
+            existing_times = session.scalars(
+                select(CandleRecord.candle_time).where(
                     CandleRecord.instrument == snapshot.instrument,
                     CandleRecord.source == snapshot.source,
+                    CandleRecord.interval == "1m",
+                    CandleRecord.candle_time.in_(candle_times),
                 )
-            )
-            if latest_time is not None and latest_time.tzinfo is None:
-                latest_time = latest_time.replace(tzinfo=UTC)
+            ).all()
+            existing = {
+                value.replace(tzinfo=UTC) if value.tzinfo is None else value
+                for value in existing_times
+            }
             for candle in snapshot.candles:
-                if latest_time is not None and candle.timestamp <= latest_time:
+                if candle.timestamp in existing:
                     continue
                 identity = (
                     f"{snapshot.instrument}|{snapshot.source}|1m|{candle.timestamp.isoformat()}"
                 )
                 candle_id = hashlib.sha256(identity.encode()).hexdigest()
-                session.merge(
+                session.add(
                     CandleRecord(
                         id=candle_id,
                         instrument=snapshot.instrument,
