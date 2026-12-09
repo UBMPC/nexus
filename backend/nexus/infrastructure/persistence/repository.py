@@ -57,7 +57,7 @@ class MarketRepository:
                         received_at=snapshot.received_at,
                     )
                 )
-            candle_time = snapshot.candles[-1].timestamp
+            candle_time = signal.based_on_candle_at
             signal_identity = f"{snapshot.instrument}|{snapshot.source}|{candle_time.isoformat()}"
             signal_id = hashlib.sha256(signal_identity.encode()).hexdigest()
             session.merge(
@@ -78,6 +78,7 @@ class MarketRepository:
                     expires_at=signal.expires_at,
                     invalidation=signal.invalidation,
                     actionability=signal.actionability,
+                    status=signal.status,
                     risk_approved=risk.approved,
                     risk_reason=risk.reason,
                     position_size=risk.position_size,
@@ -162,6 +163,22 @@ class MarketRepository:
             )
             session.commit()
 
+
+    def save_signal_state(self, signal: TradingSignal, risk: RiskDecision) -> None:
+        identity = (
+            f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
+        )
+        signal_id = hashlib.sha256(identity.encode()).hexdigest()
+        with self.sessions() as session:
+            row = session.get(SignalRecord, signal_id)
+            if row is not None:
+                row.status = signal.status
+                row.actionability = signal.actionability
+                row.risk_approved = risk.approved
+                row.risk_reason = risk.reason
+                row.position_size = risk.position_size
+                session.commit()
+
     def recent_candles(
         self, instrument: str, source: str, limit: int = 500
     ) -> list[dict[str, Any]]:
@@ -211,6 +228,8 @@ class MarketRepository:
                 "quality_score": row.quality_score,
                 "expires_at": row.expires_at.isoformat(),
                 "actionability": row.actionability,
+                "status": row.status,
+                "based_on_candle_at": row.based_on_candle_at.isoformat(),
                 "risk_approved": row.risk_approved,
                 "risk_reason": row.risk_reason,
                 "position_size": row.position_size,
