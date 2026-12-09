@@ -8,10 +8,9 @@
 
 - Framework: React 18 + TypeScript + Vite.
 - Test stack: Vitest, jsdom and React Testing Library.
-- Latest source/test commit: `21e8ba59ba9bd77c6e26bffd80fd14937db8607c`.
-- [Frontend CI #95](https://github.com/UBMPC/nexus/actions/runs/48220434120): locked `npm ci`, seventeen UI tests, TypeScript check and Vite production build passed, but the overall run failed at the Chromium focus-outline assertion (computed width 0px).
-- CSS changes and a deeper cascade diagnostic are committed; [Frontend CI #98](https://github.com/UBMPC/nexus/actions/runs/48220757915) is checking the latest diagnostic.
-- [Python CI #164](https://github.com/UBMPC/nexus/actions/runs/48220757880) is running.
+- Latest source/test commit: `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`.
+- [Frontend CI #100](https://github.com/UBMPC/nexus/actions/runs/48221038663) passed: locked `npm ci`, seventeen UI tests, TypeScript check, Vite production build and the Chromium responsive/keyboard script.
+- [Python CI #166](https://github.com/UBMPC/nexus/actions/runs/48221038619) passed.
 - Earlier source/test baseline `cd3413fb76730554a44c203e5afd30f8215cceb8` passed Frontend CI #87 and Python CI #153.
 - The tests are DOM-level regression checks. They do not replace real-browser layout, screen-reader, touch or device testing.
 
