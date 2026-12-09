@@ -62,7 +62,10 @@ class MarketService:
                 self.sources.record_primary_error(exc)
                 self.last_poll_error = self.sources.last_error
 
-            if primary_snapshot is not None and self.sources.active_source == "hyperliquid":
+            if (
+                primary_snapshot is not None
+                and self.sources.active_source == "hyperliquid"
+            ):
                 self.last_poll_error = None
                 await self._process_snapshot(primary_snapshot)
                 return primary_snapshot
@@ -129,7 +132,6 @@ class MarketService:
             self._candle_persistence_healthy = False
             self.persistence_healthy = False
             self.persistence_error = f"{type(exc).__name__}: {exc}"[:300]
-
 
     async def _persist_quote(self, snapshot: MarketSnapshot) -> None:
         if self.repository is None:
