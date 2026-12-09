@@ -170,7 +170,7 @@ try {
     };
     const checks = [
       [".version", ".sidebar"],
-      [".placeholder-foot", ".placeholder-card"],
+      [".settings-grid > div strong", ".settings-grid > div"],
       [".nav-item.active", ".nav-item.active"],
     ];
     return checks.map(([textSelector, surfaceSelector]) => {
