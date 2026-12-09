@@ -2,15 +2,16 @@
 
 **Review snapshot:** 2026-12-09  
 **Scope:** P11-13 frontend shell only (`frontend/`).  
-**Status:** Source-level and jsdom review expanded; Chromium/Playwright automation has been added. The latest browser run is pending confirmation of a keyboard focus-outline correction; manual browser/device acceptance remains pending.
+**Status:** Source-level, jsdom and baseline Chromium responsive/keyboard automation completed. Expanded zoom-equivalent reflow and computed-contrast checks have been added; their latest CI run is pending. Manual browser/device and assistive-technology acceptance remains pending.
 
 ## 1. Verification baseline
 
 - Framework: React 18 + TypeScript + Vite.
 - Test stack: Vitest, jsdom and React Testing Library.
-- Latest source/test commit: `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`.
-- [Frontend CI #100](https://github.com/UBMPC/nexus/actions/runs/48221038663) passed: locked `npm ci`, seventeen UI tests, TypeScript check, Vite production build and the Chromium responsive/keyboard script.
+- Latest baseline fully verified browser-test commit: `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`.
+- [Frontend CI #100](https://github.com/UBMPC/nexus/actions/runs/48221038663) passed: locked `npm ci`, seventeen UI tests, TypeScript check, Vite production build and Chromium responsive/keyboard script.
 - [Python CI #166](https://github.com/UBMPC/nexus/actions/runs/48221038619) passed.
+- Expanded reflow/contrast script is on the current PR branch; [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and Python CI #174 were pending at this documentation update. Earlier Frontend CI #106 failed because the test queried `.placeholder-foot` on the Overview page; the run log confirmed the focus outline itself passed. The test now navigates to Settings before sampling placeholder text. Do not claim expanded checks pass until #108 completes successfully.
 - Earlier source/test baseline `cd3413fb76730554a44c203e5afd30f8215cceb8` passed Frontend CI #87 and Python CI #153.
 - The tests are DOM-level regression checks. They do not replace real-browser layout, screen-reader, touch or device testing.
 
@@ -46,11 +47,11 @@
 | 391–760px | Off-canvas mobile drawer below the 62px header; two-column quick cards; BTC metrics stack vertically |
 | 320–390px | Single-column quick cards; BTC panel header stacks; WIP tag wraps beneath asset identity |
 
-These are CSS breakpoint/source observations, not verified rendered screenshots at every width. Real-browser checks for horizontal overflow, sticky-header overlap, short-height scrolling, touch target comfort and iOS/Android behavior remain outstanding.
+These are CSS breakpoint/source observations, not manual rendered screenshots at every width. Baseline Chromium automation did verify horizontal overflow and bounds at nine widths (320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px), plus short-height sidebar/footer reachability. Expanded automation adds 640px and 320px CSS reflow widths, equivalent to 200% and 400% layout widths from a 1280px reference viewport; this is not browser-zoom UI automation. Manual sticky-header/visual review, touch target comfort and iOS/Android behavior remain outstanding.
 
 ## 5. Targeted text-contrast calculations
 
-WCAG AA normal-text reference target: 4.5:1. The ratios below are source-color calculations for the stated solid color pairings. Gradients, opacity, hover/focus/selected states and actual rendered pixel colors require separate browser inspection.
+WCAG AA normal-text reference target: 4.5:1. The ratios below are source-color calculations for the stated solid color pairings. Gradients, opacity, hover/focus/selected/disabled/status states and actual rendered pixel colors require separate inspection. The expanded Chromium script samples computed contrast for the sidebar version, WIP placeholder footer, active navigation and Notifications empty-state label; this is a targeted regression sample, not a comprehensive rendered-state WCAG audit. Its CI result is pending.
 
 | Foreground | Background | Approx. ratio | Result for normal text |
 |---|---|---:|---|
@@ -77,18 +78,29 @@ The existing frontend pull-request workflow now runs `frontend/scripts/responsiv
 - Mobile and desktop sidebar-footer reachability on a short-height viewport.
 - Keyboard focus-visible outline styling.
 
-The first Chromium runs passed the viewport, modal, scroll and sidebar reachability assertions, then exposed a zero-width focus outline even though the focused button matched `:focus-visible`. CSS corrections and an expanded diagnostic are committed, but the current browser run must confirm the correction. Do not mark this check complete until that run passes.
+The initial Chromium run exposed a zero-width focus outline even though the focused button matched `:focus-visible`. The root cause was the quick-action card's blanket 180ms transition delaying the outline. Focus-visible controls now disable transitions, and Frontend CI #100 confirmed an immediate 2px outline with zero transition duration. A later expanded-test run failed because the harness queried `.placeholder-foot` while Overview was displayed; the log confirmed the focus outline passed. The script was corrected to navigate to Settings before sampling placeholder text. [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) is pending; expanded reflow and contrast assertions must not be marked passed until it succeeds.
 
 ## 7. Outstanding review and acceptance
 
-- [ ] Real-browser visual review at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS pixels.
-- [ ] Short-height viewport review, including drawer/footer reachability and sticky-header behavior.
-- [ ] Browser zoom and text-resize review, including 200% and 400% zoom/reflow where applicable.
+### Automated checks completed
+- [x] Baseline Chromium responsive layout/no-horizontal-overflow checks at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px.
+- [x] Mobile modal isolation, keyboard focus cycling, scroll locking/restoration and drawer/header separation.
+- [x] Short-height desktop/mobile sidebar and footer reachability.
+- [x] Immediate 2px keyboard focus-visible outline; zero transition duration.
+- [x] Seventeen Vitest/React Testing Library UI regression tests, TypeScript check and Vite production build (Frontend CI #100).
+- [ ] Expanded 640px/320px reflow-width checks and targeted computed contrast samples (Frontend CI #108 pending).
+
+### Real-world/manual testing still required
+- [ ] Manual browser zoom UI at 200% and 400%, plus text resizing and reflow review.
+- [ ] Manual visual review at desktop, tablet and mobile widths, including sticky-header overlap and short-height behavior.
 - [ ] Screen-reader review with at least one desktop and one mobile assistive-technology/browser combination.
-- [ ] Touch-target and gesture review on a real mobile device.
-- [ ] Rendered contrast audit for gradients, translucent surfaces, hover, selected, focus-visible, disabled and status states.
+- [ ] Touch-target size, spacing and gesture review on a real mobile device.
+- [ ] Comprehensive rendered contrast audit for gradients, translucent surfaces, hover, selected, focus-visible, disabled and status states.
+- [ ] Cross-browser/device checks, including iOS Safari and Android browser behavior where available.
 - [ ] Independent technical review.
 - [ ] Explicit owner acceptance.
+
+Automated Chromium reflow-width tests do not operate the browser's zoom UI. Computed-color samples do not prove every rendered state meets WCAG. No manual screen-reader or physical-device testing is claimed by this audit.
 
 ## 8. Governance boundary
 
