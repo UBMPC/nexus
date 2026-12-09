@@ -1,7 +1,10 @@
 # Nexus AI and Collaborator Handoff
 
-**Last reconciled:** 2026-12-09  
+**Last reconciled:** 2026-12-10  
 **Purpose:** Let ChatGPT, Claude, Gemini or a human collaborator resume the project from GitHub without relying on conversational memory.
+
+> **Current-state correction (2026-12-10):** The later dated sections below supersede earlier snapshot statements that said the VPS, DNS or frontend deployment had not happened. The public frontend-only staging site is live at `https://nexus.ubmpc.com`; the owner confirmed the dashboard renders. GitHub Actions automatic staging deployment is now prepared but remains disabled pending the one-time setup in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md). PR #6 remains draft/unmerged and P11-13 remains In Progress.
+
 
 ## 1. Read these first
 
@@ -162,3 +165,15 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 - The deployment does not merge PR #6, authorize backend implementation, satisfy manual accessibility acceptance, or constitute P11-13 owner acceptance.
 - Redeploy workflow: on the VPS, update the intended approved checkout, then run `cd /opt/nexus && git pull --ff-only && cd frontend && npm ci && npm run build`. Verify the homepage and assets afterward. Do not pull or deploy an unreviewed branch. Detailed record: [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
 - The previous private SSH-tunnel preview plan is retained but marked superseded in [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md).
+
+
+## 15. CI-gated automatic frontend staging deployment — 2026-12-10
+
+- Owner approved automatic publication to the existing public frontend-only staging site, to avoid repeated manual Tabby deployment.
+- Workflow: `.github/workflows/frontend.yml`, on `feat/p11-13-frontend-shell`.
+- A push that changes `frontend/**` runs the existing frontend CI suite. Deployment is a later step in the same successful job, after locked install, UI tests, TypeScript check, production build and Playwright/Chromium browser checks.
+- Deployment remains disabled unless repository variable `NEXUS_STAGING_DEPLOY_ENABLED` is exactly `true`.
+- One-time setup requires an unprivileged `nexus-deploy` VPS account with no sudo, a dedicated SSH key, out-of-band verification/pinning of the VPS ECDSA host key, GitHub repository secret `NEXUS_STAGING_SSH_PRIVATE_KEY`, and variables `NEXUS_STAGING_HOST`, `NEXUS_STAGING_USER`, `NEXUS_STAGING_KNOWN_HOSTS` and `NEXUS_STAGING_DEPLOY_ENABLED`. Exact commands and verification are in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
+- Pull-request events, `main` pushes and documentation-only changes do not deploy. A concurrency group cancels older runs on the same ref. Deployment writes only the static frontend directory; no backend, database, production environment or trading component is touched.
+- **Not yet complete:** The VPS account/key has not yet been created, GitHub settings have not yet been populated, deployment has not been enabled, and no first automated deployment has been verified. Until then, staging remains on its already deployed version; manual recovery steps remain documented.
+- This does not merge PR #6, constitute P11-13 acceptance, authorize P11-06/backend implementation or approve production deployment.
