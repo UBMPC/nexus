@@ -65,4 +65,10 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
     assert quote_count == 1
     assert len(repository.recent_candles("BTC-USDC-PERP", "hyperliquid", 40)) == 40
     assert len(repository.recent_signals("BTC-USDC-PERP", 10)) == 1
+
+    risk_config = RiskConfig("main", 10_000.0, 0.01, 0.2)
+    repository.save_risk_config(risk_config)
+    assert repository.get_risk_config("main") == risk_config
+    repository.save_setting("active_account_id", "main")
+    assert repository.get_setting("active_account_id", "fallback") == "main"
     engine.dispose()
