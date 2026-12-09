@@ -167,43 +167,6 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - **Verified state:** one-time VPS account/key setup, host fingerprint verification and GitHub repository secret/variables are complete. Repository variable `NEXUS_STAGING_DEPLOY_ENABLED=true`. Frontend run #160 passed the build and deploy-staging jobs, including successful static publication and HTTPS verification. Manual rollback/recovery rehearsal remains outstanding.
 
 
-## MOBE-authorized initial BTC intelligence system — active build (2026-12-10)
-
-**Overall status: In Progress — not operational.** The owner’s MOBE master order authorizes end-to-end BTC intelligence implementation without routine milestone pauses or the unanimous three-AI review gate within this scope. PR #7 is a draft implementation PR from `feat/btc-intelligence-core` to `feat/p11-13-frontend-shell`; PR #6 remains separate and unmerged.
-
-### Implemented in the draft branch; CI and integration verification pending
-- FastAPI backend package, validated environment configuration, authenticated versioned API routes, signed HttpOnly browser sessions and logout/session endpoints.
-- Hyperliquid-primary REST snapshot adapter and Binance BTCUSDC fallback adapter; only one venue is active at a time. Fallback is queried only when primary data fails or while validating primary recovery. Three consecutive valid Hyperliquid observations are required before failback.
-- Completed 1m candle ingestion with OHLC/ordering/future-time/freshness/gap checks and top-of-book validation; 5m/15m context is derived from completed 1m candles.
-- PostgreSQL SQLAlchemy models, initial Alembic migration and repository for candles, order-book quotes and signal history.
-- EMA/RSI/ATR/volume plus derived 5m/15m trend and order-book confirmation; signal lifecycle tracks ACTIVE, SUSPENDED, EXPIRED, INVALIDATED and SUPERSEDED states, with independent risk veto. NO TRADE remains valid.
-- Independent risk calculation fails closed until an account, manually configured capital and risk limits are supplied.
-- Editable manual-capital risk configuration is persisted per account and exposed through the authenticated API; active account selection survives restart.
-- Frontend includes secure login, live market/signal/risk API integration, a source-labelled BTC candlestick chart, signal detail and Risk Centre form. Production build remains authenticated; a separate test-mode bundle is used only for browser acceptance checks.
-- CI evidence (2026-12-10): [Python CI](https://github.com/UBMPC/nexus/actions/runs/48427409824) passed strict Ruff lint/format, mypy, environment smoke tests, dependency audit, PostgreSQL migration/schema verification and all 22 tests including a PostgreSQL repository round trip. [Frontend CI](https://github.com/UBMPC/nexus/actions/runs/48427409857) passed frontend tests, TypeScript/production build, Chromium responsive/keyboard checks and production authentication-screen verification.
-- These are automated CI results only; no live exchange response, VPS database, feed failover or end-to-end staging soak test has been verified.
-
-### Critical unresolved instrument identity
-- The current adapter code provisionally assumes Hyperliquid perpetual coin `BTC` and Binance USD-M futures `BTCUSDC`. The owner has not yet confirmed spot versus perpetual. This is not an approved assumption for live activation.
-- Ask/record whether the actual Hyperliquid instrument is the BTC perpetual or BTC/USDC spot. Configure Binance BTCUSDC fallback with the same market type. Do not deploy/activate the feed until resolved. See Q-005 and HIST-20261210-005.
-
-### Remaining before “working BTC system” acceptance
-- WebSocket-first live ingestion, reconnect/backoff, gap repair and REST snapshot recovery.
-- Multi-timeframe historical data validation, market structure/support-resistance, range detection and regime classification.
-- Funding, mark/oracle price, open interest and other reliable derivatives context.
-- Relevant news/catalyst ingestion with source/timestamp/provenance.
-- Paper-trading simulation and performance ledger; no live exchange order execution.
-- Durable operational audit trail and signal history acceptance under a sustained staging feed.
-- Paper-trading simulation and performance ledger; no live exchange order execution.
-- Secure frontend/API end-to-end verification against the VPS backend and PostgreSQL instance.
-- WebSocket-first ingestion, reconnect/backoff, gap repair and REST snapshot recovery.
-- Multi-timeframe historical validation, market structure/support-resistance, range detection and regime classification.
-- Funding, mark/oracle price, open interest and derivatives context where the confirmed instrument supports it.
-- Relevant news/catalyst ingestion with source/timestamp/provenance.- PostgreSQL migration and application deployment on staging; end-to-end feed, failover, persistence, signal and UI soak tests; monitoring and recovery evidence.
-
-Do not mark the system operational based on API scaffolding or unit tests alone. Staging must demonstrate correct instrument identity, fresh source-labelled data, persistent history, reliable signals/risk veto, failover/failback, authenticated frontend integration and sustained health.
-
-
 ## MOBE BTC intelligence implementation — 2026-12-10
 
 **Authorization:** DEC-022 / APR-011. The owner explicitly ordered end-to-end initial BTC system implementation and instructed not to stop at routine milestones. This exact workstream bypasses unanimous three-AI review; live order execution, production trading, unrelated assets/scope, extra providers/paid services and material data/risk safeguards remain excluded.
@@ -214,7 +177,7 @@ Do not mark the system operational based on API scaffolding or unit tests alone.
 - Hyperliquid-primary REST adapter and Binance BTCUSDC fallback adapter; source-exclusive feed manager with three-success Hyperliquid recovery, venue identity checks and stale-receipt rejection.
 - Completed-candle, OHLC, ordering, gap, freshness and top-of-book validation.
 - PostgreSQL persistence and Alembic migration for candles, quotes, signals, risk configs and active-account settings; historical candle backfill and idempotent writes.
-- 1m EMA/RSI/ATR/volume, derived 5m/15m context, trend regime classification, nearest support/resistance, range position and volatility; signal filters avoid trend-following entries at recent range extremes.
+- 1m EMA/RSI/ATR/volume, derived 5m/15m context, trend regime classification, nearest support/resistance, range position and volatility; signal filters avoid trend-following entries at recent range extremes. Thresholds remain heuristic and require historical validation/calibration.
 - Signal status lifecycle: ACTIVE, SUSPENDED, EXPIRED, INVALIDATED and SUPERSEDED; independent fail-closed manual-capital risk veto.
 - Authenticated FastAPI v1 routes, signed HttpOnly browser sessions, persisted per-account manual risk settings and active-account selection.
 - Frontend production login, source-labelled BTC chart, market status, signal/risk view and Risk Centre configuration; other sections remain WIP.
@@ -227,6 +190,7 @@ Do not mark the system operational based on API scaffolding or unit tests alone.
 **Still required before calling the BTC system operational:**
 - Owner confirmation of Hyperliquid spot versus perpetual and matching Binance BTCUSDC market type (Q-005). Current perpetual mappings are provisional; do not activate.
 - WebSocket-first streaming, reconnect/backoff, REST recovery and real-feed failover soak.
+- Historical validation/calibration of the current regime, support/resistance, range-position and signal-quality heuristics.
 - Derivatives context (funding, mark/oracle, open interest) where the confirmed instrument supports it.
 - News/catalyst ingestion and paper-trading workflow.
 - VPS PostgreSQL/backend deployment, API reverse proxy, service startup/recovery and secure environment configuration.
