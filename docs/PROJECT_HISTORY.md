@@ -430,3 +430,15 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Scope:** These runs validate the latest documentation-bearing PR head and show that the docs changes did not break either workflow. They are not new functional frontend/browser tests and do not supersede the expanded Chromium evidence in HIST-039.
 - **Current status:** PR #6 remains open and draft. P11-13 remains In Progress. Manual browser zoom/text reflow, visual cross-device review, desktop/mobile screen-reader testing, real-device touch review, comprehensive rendered contrast audit, independent technical review and explicit owner acceptance remain outstanding. No VPS connection, DNS setup, merge or deployment was authorized.
 - **Documentation:** README, Task Board and AI Handoff updated with the latest CI evidence; this history entry records the result chronologically.
+
+
+### HIST-20261209-041 — Explain transient GitHub Actions failure notifications
+- **Date:** 2026-12-09.
+- **Type/status:** CI investigation / Resolved on latest branch head.
+- **Owner concern:** GitHub sent repeated "run failed" emails while P11-13 frontend work was progressing.
+- **Finding:** Recent failures were all in the Frontend workflow's automated Chromium responsive/keyboard-check step, not Python CI and not a deployed/production service. The inspected Frontend CI #107 log shows the keyboard focus diagnostic itself passed (visible 2px outline, correct accent color, zero transition delay); the run then failed because a contrast-sampling test queried a quick-card description that was not present in the current page state. This was a test-harness/page-state selector issue, not evidence that the app's backend or live trading functions failed.
+- **Other failed attempts:** Frontend runs #104–#107 failed during rapid iteration on the new browser-check script. The test selector/page-state assumptions were corrected in subsequent commits. GitHub may email for each failed historical run even after a later commit fixes the test.
+- **Current verified result:** Expanded functional browser checks passed in Frontend CI #108 and Python CI #174 on source/test commit `c02eafa980296b1c39fc36adf69c93fcfc934643`. Latest documentation-head commit `4ba0f567311b81c5ad4b47476c68702d9553fff7` passed Frontend CI #121 and Python CI #187. The latest branch head is green; older failure emails refer to earlier commits.
+- **Links:** [Frontend CI #107 failure](https://github.com/UBMPC/nexus/actions/runs/48222476403), [Frontend CI #108 pass](https://github.com/UBMPC/nexus/actions/runs/48222524715), [Python CI #174 pass](https://github.com/UBMPC/nexus/actions/runs/48222524951), [Frontend CI #121 pass](https://github.com/UBMPC/nexus/actions/runs/48223929373), [Python CI #187 pass](https://github.com/UBMPC/nexus/actions/runs/48223929398).
+- **Status/limitations:** This resolves the specific recent CI failures; it does not mean manual accessibility/device acceptance is complete. PR #6 remains draft and unmerged.
+- **Documentation:** AI Handoff and Task Board now explain how to distinguish historical failed runs from the current branch-head status.
