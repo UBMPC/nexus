@@ -93,7 +93,9 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         if not mtf_ready:
             reasons.append("Insufficient completed 5m/15m history for multi-timeframe confirmation")
         else:
-            reasons.append("Trend, momentum, higher-timeframe and order-book conditions are not aligned")
+            reasons.append(
+                "Trend, momentum, higher-timeframe and order-book conditions are not aligned"
+            )
     if indicators.volume_ratio < 0.8:
         reasons.append("Volume is below 80% of the recent 20-candle average")
     if indicators.book_imbalance is not None:
@@ -104,7 +106,11 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         score += 15 if indicators.ema_5m_fast != indicators.ema_5m_slow else 0
         score += 15 if indicators.ema_15m_fast != indicators.ema_15m_slow else 0
         score += 15 if 0.8 <= indicators.volume_ratio <= 2.5 else 0
-        score += 10 if (55 <= indicators.rsi <= 68 if direction == "LONG" else 32 <= indicators.rsi <= 45) else 0
+        score += (
+            10
+            if (55 <= indicators.rsi <= 68 if direction == "LONG" else 32 <= indicators.rsi <= 45)
+            else 0
+        )
         score += 10 if indicators.book_imbalance is not None else 0
     return TradingSignal(
         snapshot.instrument,
