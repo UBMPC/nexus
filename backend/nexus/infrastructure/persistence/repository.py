@@ -108,7 +108,7 @@ class MarketRepository:
             session.commit()
 
     def recent_candles(
-        self, instrument: str, source: str, limit: int = 300
+        self, instrument: str, source: str, limit: int = 500
     ) -> list[dict[str, Any]]:
         if not 1 <= limit <= 500:
             raise ValueError("Candle limit must be between 1 and 500")
