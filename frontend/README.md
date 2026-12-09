@@ -24,21 +24,10 @@ npm run build
 - No simulated market prices, charts, news, signals, backtest results or paper-trading performance are included.
 - No API, authentication, persistence, trading or production deployment integration is implemented by this UI shell.
 
-
 ## VPS staging deployment
 
-The current frontend-only staging site is served at **https://nexus.ubmpc.com** by Nginx on the Contabo VPS. Nginx serves the Vite build output at `/opt/nexus/frontend/dist`; HTTPS is provided by Let's Encrypt.
+The frontend-only staging site is served at **https://nexus.ubmpc.com** by Nginx on the Contabo VPS. The automatic publication workflow is documented in [the VPS staging deployment record](../docs/VPS_STAGING_DEPLOYMENT.md).
 
-To publish a frontend change after it has been committed/pulled onto the VPS:
+After its one-time SSH account/key and GitHub settings are configured, pushes that change `frontend/**` on `feat/p11-13-frontend-shell` automatically publish to staging **only after** the existing frontend tests, type-check, production build and Playwright/Chromium browser checks pass. Pull-request events, `main` pushes and documentation-only changes do not deploy. Deployment can be disabled by setting the repository variable `NEXUS_STAGING_DEPLOY_ENABLED` to anything other than `true`.
 
-```sh
-cd /opt/nexus
-git pull --ff-only
-cd frontend
-npm ci
-npm run build
-```
-
-The static files are served directly from `dist`, so a successful build updates the files Nginx serves. Verify the page and assets at the staging URL after each deployment. Do not deploy unreviewed branches or secrets.
-
-This staging deployment does not make backend, BTC data, signals, database, paper trading or live trading operational. It does not constitute PR approval, merge authorization, P11-13 acceptance or production deployment. See [the VPS staging deployment record](../docs/VPS_STAGING_DEPLOYMENT.md).
+This staging deployment does not make backend, BTC data, signals, database, paper trading or live trading operational. It does not constitute PR approval, merge authorization, P11-13 acceptance or production deployment.
