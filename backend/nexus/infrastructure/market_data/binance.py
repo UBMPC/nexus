@@ -17,7 +17,7 @@ class BinanceFallbackAdapter:
             raise ValueError("Only Binance BTCUSDC is permitted as fallback")
         self.symbol, self.timeout = symbol, timeout
 
-    async def fetch_snapshot(self, limit: int = 300) -> MarketSnapshot:
+    async def fetch_snapshot(self, limit: int = 500) -> MarketSnapshot:
         now = datetime.now(UTC)
         candles_query = urlencode({"symbol": self.symbol, "interval": "1m", "limit": limit})
         depth_query = urlencode({"symbol": self.symbol, "limit": 20})
