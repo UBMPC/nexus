@@ -15,6 +15,7 @@ from nexus.infrastructure.persistence.models import (
     MarketQuoteRecord,
     RiskConfigRecord,
     SignalRecord,
+    SystemSettingRecord,
 )
 
 
@@ -83,6 +84,23 @@ class MarketRepository:
             session.commit()
 
 
+
+
+    def get_setting(self, key: str, default: str) -> str:
+        with self.sessions() as session:
+            row = session.get(SystemSettingRecord, key)
+        return row.value if row is not None else default
+
+    def save_setting(self, key: str, value: str) -> None:
+        with self.sessions() as session:
+            session.merge(
+                SystemSettingRecord(
+                    key=key,
+                    value=value,
+                    updated_at=datetime.now(UTC),
+                )
+            )
+            session.commit()
 
     def save_risk_config(self, config: RiskConfig) -> None:
         if (
