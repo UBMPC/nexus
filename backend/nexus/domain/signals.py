@@ -65,7 +65,7 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         and indicators.ema_15m_fast > indicators.ema_15m_slow
         and indicators.rsi_15m is not None
         and 45 <= indicators.rsi_15m <= 70
-        and (indicators.book_imbalance is None or indicators.book_imbalance >= -0.15)
+        and (indicators.book_imbalance is not None and indicators.book_imbalance >= 0.05)
     )
     short_setup = (
         mtf_ready
@@ -83,7 +83,7 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         and indicators.ema_15m_fast < indicators.ema_15m_slow
         and indicators.rsi_15m is not None
         and 30 <= indicators.rsi_15m <= 55
-        and (indicators.book_imbalance is None or indicators.book_imbalance <= 0.15)
+        and (indicators.book_imbalance is not None and indicators.book_imbalance <= -0.05)
     )
     reasons: list[str] = []
     if long_setup:
@@ -130,6 +130,8 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
             reasons.append(f"Market regime is {indicators.market_regime}; trend-following entry is withheld")
         elif indicators.market_regime == "INSUFFICIENT_DATA":
             reasons.append("Insufficient market history to classify the market regime")
+        elif indicators.book_imbalance is None:
+            reasons.append("Order-book depth is unavailable; signal generation is withheld")
         elif indicators.range_position > 0.85:
             reasons.append("Price is too close to the upper edge of its recent range for a fresh long")
         elif indicators.range_position < 0.15:
