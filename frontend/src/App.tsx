@@ -121,7 +121,7 @@ function App() {
       </aside>
       {mobileNavOpen && <button className="nav-backdrop" aria-hidden="true" tabIndex={-1} aria-label="Dismiss navigation menu" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} />}
 
-      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <a className="skip-link" href="#main-content" aria-hidden={mobileNavOpen ? "true" : undefined} tabIndex={mobileNavOpen ? -1 : undefined}>Skip to main content</a>
       <div className="main-area" aria-hidden={mobileNavOpen ? "true" : undefined}>
         <header className="topbar">
           <button ref={mobileMenuButtonRef} className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-controls="main-navigation" aria-expanded={mobileNavOpen}>{mobileNavOpen ? "×" : "☰"}</button>
