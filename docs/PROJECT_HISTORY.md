@@ -377,3 +377,14 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Correction:** HIST-034 and the first documentation update described Frontend CI #95 as still running. It subsequently completed with failure at the Chromium keyboard-focus assertion. The seventeen Vitest tests, TypeScript check and Vite production build had passed; the browser assertion found `focusVisible: true` while computed `outlineWidth` remained `0px`.
 - **Evidence:** [Frontend CI #95](https://github.com/UBMPC/nexus/actions/runs/48220434120). The Chromium diagnostic confirmed the focus CSS rule was present in the loaded stylesheet and matched, but computed outline width remained zero. CSS specificity/important declarations were strengthened; a further diagnostic now records all matched rules and inline style. [Frontend CI #98](https://github.com/UBMPC/nexus/actions/runs/48220757915) is the current verification run.
 - **Status:** Do not mark the focus indicator resolved until Chromium produces a non-zero visible indicator and the complete browser job passes. P11-13 remains In Progress; PR #6 remains draft/unmerged.
+
+
+### HIST-20261209-036 — Remove the focus-outline transition delay
+- **Date:** 2026-12-09.
+- **Type/status:** Chromium finding root cause and corrective implementation / CI verification pending.
+- **Root cause:** The real-browser diagnostic showed the matching `:focus-visible` rule was loaded and matched the focused quick-action button, but computed outline width remained zero immediately after keyboard focus. The quick-action card uses a blanket `transition: 0.18s`, which also transitioned the outline from its initial zero width; the browser assertion sampled before the 180ms transition completed.
+- **Correction:** The shared focus-visible rule now applies `transition: none !important` alongside a 2px solid outline, so keyboard focus indicators appear immediately rather than being delayed by component hover transitions.
+- **Regression check:** The Chromium script now also asserts the focused element has a 2px outline and a computed transition duration of `0s`.
+- **Implementation:** CSS commit `4ffe9bcc74a7b7f7a16bc3c0b56a3b8d1d522f20`; browser-test commit `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`.
+- **Verification:** Latest source commit's Frontend CI #100 passed the seventeen Vitest tests, TypeScript check and production build; Chromium installation/browser stage is still running. Python CI #166 is running. Do not call the focus correction verified until Chromium completes successfully.
+- **Status:** P11-13 remains In Progress; PR #6 remains draft/unmerged.
