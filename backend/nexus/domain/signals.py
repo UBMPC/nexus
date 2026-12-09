@@ -117,9 +117,7 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         stop = min(price + 1.5 * indicators.atr, indicators.resistance + 0.2 * indicators.atr)
         risk = stop - price
         target_1 = (
-            indicators.support
-            if risk <= price - indicators.support <= 2.0 * risk
-            else price - risk
+            indicators.support if risk <= price - indicators.support <= 2.0 * risk else price - risk
         )
         target_2 = price - 2.0 * risk
     else:
@@ -127,17 +125,25 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         if not mtf_ready:
             reasons.append("Insufficient completed 5m/15m history for multi-timeframe confirmation")
         elif indicators.market_regime in ("RANGING", "TRANSITIONAL"):
-            reasons.append(f"Market regime is {indicators.market_regime}; trend-following entry is withheld")
+            reasons.append(
+                f"Market regime is {indicators.market_regime}; trend-following entry is withheld"
+            )
         elif indicators.market_regime == "INSUFFICIENT_DATA":
             reasons.append("Insufficient market history to classify the market regime")
         elif indicators.book_imbalance is None:
             reasons.append("Order-book depth is unavailable; signal generation is withheld")
         elif indicators.range_position > 0.85:
-            reasons.append("Price is too close to the upper edge of its recent range for a fresh long")
+            reasons.append(
+                "Price is too close to the upper edge of its recent range for a fresh long"
+            )
         elif indicators.range_position < 0.15:
-            reasons.append("Price is too close to the lower edge of its recent range for a fresh short")
+            reasons.append(
+                "Price is too close to the lower edge of its recent range for a fresh short"
+            )
         else:
-            reasons.append("Trend, momentum, higher-timeframe and order-book conditions are not aligned")
+            reasons.append(
+                "Trend, momentum, higher-timeframe and order-book conditions are not aligned"
+            )
     if indicators.volume_ratio < 0.8:
         reasons.append("Volume is below 80% of the recent 20-candle average")
     if indicators.book_imbalance is not None:
