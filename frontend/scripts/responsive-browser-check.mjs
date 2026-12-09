@@ -159,7 +159,7 @@ try {
       return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
     };
     const toHex = (value) => {
-      const match = value.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+      const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
       return match ? match.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("") : null;
     };
     const ratio = (foreground, background) => {
