@@ -1,15 +1,21 @@
 from __future__ import annotations
 
 import hashlib
+from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from nexus.domain.market_data import MarketSnapshot
-from nexus.domain.risk import RiskDecision
+from nexus.domain.risk import RiskConfig, RiskDecision
 from nexus.domain.signals import TradingSignal
-from nexus.infrastructure.persistence.models import CandleRecord, MarketQuoteRecord, SignalRecord
+from nexus.infrastructure.persistence.models import (
+    CandleRecord,
+    MarketQuoteRecord,
+    RiskConfigRecord,
+    SignalRecord,
+)
 
 
 class MarketRepository:
@@ -76,6 +82,39 @@ class MarketRepository:
             )
             session.commit()
 
+
+
+    def save_risk_config(self, config: RiskConfig) -> None:
+        if (
+            not config.account_id
+            or config.configured_capital is None
+            or config.risk_fraction is None
+            or config.max_notional_fraction is None
+        ):
+            raise ValueError("Complete manual risk configuration is required")
+        with self.sessions() as session:
+            session.merge(
+                RiskConfigRecord(
+                    account_id=config.account_id,
+                    configured_capital=config.configured_capital,
+                    risk_fraction=config.risk_fraction,
+                    max_notional_fraction=config.max_notional_fraction,
+                    updated_at=datetime.now(UTC),
+                )
+            )
+            session.commit()
+
+    def get_risk_config(self, account_id: str) -> RiskConfig:
+        with self.sessions() as session:
+            row = session.get(RiskConfigRecord, account_id)
+        if row is None:
+            return RiskConfig()
+        return RiskConfig(
+            account_id=row.account_id,
+            configured_capital=row.configured_capital,
+            risk_fraction=row.risk_fraction,
+            max_notional_fraction=row.max_notional_fraction,
+        )
 
     def save_quote(self, snapshot: MarketSnapshot) -> None:
         if (
