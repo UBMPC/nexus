@@ -57,6 +57,8 @@ class MarketSnapshot:
 
     def validate(self, now: datetime | None = None) -> None:
         now = now or utc_now()
+        if self.source not in ("hyperliquid", "binance"):
+            raise ValueError("Unexpected market-data venue")
         if self.instrument != INSTRUMENT:
             raise ValueError("Unexpected instrument identity")
         if self.received_at.tzinfo is None or self.received_at > now:
