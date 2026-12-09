@@ -8,7 +8,10 @@ from nexus.domain.market_data import Candle
 
 def candles(count: int = 40) -> tuple[Candle, ...]:
     start = datetime(2026, 1, 1, tzinfo=UTC)
-    return tuple(Candle(start+timedelta(minutes=i), 100+i, 102+i, 99+i, 101+i, 10+i) for i in range(count))
+    return tuple(
+        Candle(start + timedelta(minutes=i), 100 + i, 102 + i, 99 + i, 101 + i, 10 + i)
+        for i in range(count)
+    )
 
 
 def test_ema_uses_recent_values() -> None:
