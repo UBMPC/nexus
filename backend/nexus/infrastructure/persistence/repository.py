@@ -16,45 +16,83 @@ class MarketRepository:
     def __init__(self, sessions: sessionmaker[Session]) -> None:
         self.sessions = sessions
 
-    def save_snapshot(self, snapshot: MarketSnapshot, signal: TradingSignal,
-                      risk: RiskDecision) -> None:
+    def save_snapshot(
+        self, snapshot: MarketSnapshot, signal: TradingSignal, risk: RiskDecision
+    ) -> None:
         with self.sessions() as session:
             for candle in snapshot.candles:
-                identity = f"{snapshot.instrument}|{snapshot.source}|1m|{candle.timestamp.isoformat()}"
+                identity = (
+                    f"{snapshot.instrument}|{snapshot.source}|1m|{candle.timestamp.isoformat()}"
+                )
                 candle_id = hashlib.sha256(identity.encode()).hexdigest()
-                session.merge(CandleRecord(
-                    id=candle_id, instrument=snapshot.instrument, source=snapshot.source,
-                    interval="1m", candle_time=candle.timestamp, open=candle.open,
-                    high=candle.high, low=candle.low, close=candle.close, volume=candle.volume,
-                    received_at=snapshot.received_at,
-                ))
+                session.merge(
+                    CandleRecord(
+                        id=candle_id,
+                        instrument=snapshot.instrument,
+                        source=snapshot.source,
+                        interval="1m",
+                        candle_time=candle.timestamp,
+                        open=candle.open,
+                        high=candle.high,
+                        low=candle.low,
+                        close=candle.close,
+                        volume=candle.volume,
+                        received_at=snapshot.received_at,
+                    )
+                )
             candle_time = snapshot.candles[-1].timestamp
-            signal_identity = f"{snapshot.instrument}|{snapshot.source}|{signal.direction}|{candle_time.isoformat()}"
+            signal_identity = (
+                f"{snapshot.instrument}|{snapshot.source}|{signal.direction}|{candle_time.isoformat()}"
+            )
             signal_id = hashlib.sha256(signal_identity.encode()).hexdigest()
-            session.merge(SignalRecord(
-                id=signal_id, instrument=signal.instrument, source=signal.source,
-                direction=signal.direction, generated_at=signal.generated_at,
-                based_on_candle_at=candle_time, observed_price=signal.observed_price,
-                entry=signal.entry, stop=signal.stop, target_1=signal.target_1,
-                target_2=signal.target_2, rationale=list(signal.rationale),
-                quality_score=signal.quality_score, expires_at=signal.expires_at,
-                invalidation=signal.invalidation, actionability=signal.actionability,
-                risk_approved=risk.approved, risk_reason=risk.reason,
-                position_size=risk.position_size,
-            ))
+            session.merge(
+                SignalRecord(
+                    id=signal_id,
+                    instrument=signal.instrument,
+                    source=signal.source,
+                    direction=signal.direction,
+                    generated_at=signal.generated_at,
+                    based_on_candle_at=candle_time,
+                    observed_price=signal.observed_price,
+                    entry=signal.entry,
+                    stop=signal.stop,
+                    target_1=signal.target_1,
+                    target_2=signal.target_2,
+                    rationale=list(signal.rationale),
+                    quality_score=signal.quality_score,
+                    expires_at=signal.expires_at,
+                    invalidation=signal.invalidation,
+                    actionability=signal.actionability,
+                    risk_approved=risk.approved,
+                    risk_reason=risk.reason,
+                    position_size=risk.position_size,
+                )
+            )
             session.commit()
 
-    def recent_candles(self, instrument: str, source: str, limit: int = 300) -> list[dict[str, Any]]:
+    def recent_candles(
+        self, instrument: str, source: str, limit: int = 300
+    ) -> list[dict[str, Any]]:
         if not 1 <= limit <= 500:
             raise ValueError("Candle limit must be between 1 and 500")
         with self.sessions() as session:
-            rows = session.scalars(select(CandleRecord).where(
-                CandleRecord.instrument == instrument, CandleRecord.source == source
-            ).order_by(desc(CandleRecord.candle_time)).limit(limit)).all()
-        return [{
-            "timestamp": row.candle_time.isoformat(), "open": row.open, "high": row.high,
-            "low": row.low, "close": row.close, "volume": row.volume,
-        } for row in reversed(rows)]
+            rows = session.scalars(
+                select(CandleRecord)
+                .where(CandleRecord.instrument == instrument, CandleRecord.source == source)
+                .order_by(desc(CandleRecord.candle_time))
+                .limit(limit)
+            ).all()
+        return [
+            {
+                "timestamp": row.candle_time.isoformat(),
+                "open": row.open,
+                "high": row.high,
+                "low": row.low,
+                "close": row.close,
+                "volume": row.volume,
+            }
+            for row in reversed(rows)
+        ]
 
     def recent_signals(self, instrument: str, limit: int = 50) -> list[dict[str, Any]]:
         if not 1 <= limit <= 200:
