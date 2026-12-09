@@ -30,8 +30,15 @@ def make_snapshot() -> MarketSnapshot:
         for index in range(40)
     )
     return MarketSnapshot(
-        "hyperliquid", "BTC-USDC-PERP", now, 140.0, candles,
-        139.9, 140.1, 12.0, 9.0,
+        "hyperliquid",
+        "BTC-USDC-PERP",
+        now,
+        140.0,
+        candles,
+        139.9,
+        140.1,
+        12.0,
+        9.0,
     )
 
 
