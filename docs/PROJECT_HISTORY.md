@@ -1,6 +1,99 @@
+### HIST-20261208-012 — Mobile navigation drawer no longer overlaps persistent header
+- **Type/status:** P11-13 responsive refinement / Implemented; CI verification pending at record time.
+- **Finding:** Responsive CSS review found the mobile drawer extended behind the persistent top header. This could cover the menu toggle while the drawer was open, leaving Escape/backdrop as the remaining dismissal routes.
+- **Change:** The mobile drawer now starts below the 62px header, matching the backdrop boundary and keeping the header control visible.
+- **Commit:** `9085e6f538bc89bdd812421ba7469dde9c9303b6`.
+- **Governance:** Within current frontend-shell scope only. No backend, trading, VPS, DNS, deployment or merge authorization.
+- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
 # Nexus Project History
 
 Chronological project record. This is a concise decision-and-outcome history, not a verbatim chat transcript. New entries are appended; corrections and superseding decisions never erase earlier entries.
+
+## 2026-12-08
+
+### HIST-20261208-011 — Keyboard skip navigation added
+- **Type/status:** P11-13 accessibility refinement / Implemented and CI verified.
+- **Change:** Added a keyboard-visible “Skip to main content” link and a programmatically focusable main-content target, allowing keyboard users to bypass repeated navigation.
+- **Test and verification:** Added a regression test for the link destination and focusable target; frontend suite increases from seven to eight tests. Frontend CI run #34 ([ID `48126821922`](https://github.com/UBMPC/nexus/actions/runs/48126821922)) passed on source commit `6c10021d905a2d82a676315e88ab83093bdd50c4`, including all eight tests, TypeScript checking and production build. Python CI run #100 ([ID `48126822014`](https://github.com/UBMPC/nexus/actions/runs/48126822014)) also passed on the same source commit.
+- **Governance:** This is within the active frontend-shell accessibility scope. It does not authorize backend, trading, VPS, DNS, deployment or PR merge work. P11-13 remains In Progress pending full review and owner acceptance.
+- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
+### HIST-20261208-010 — Accessible notification toggle state
+- **Type/status:** P11-13 accessibility refinement / Implemented and CI verified.
+- **Change:** The persistent notification bell now changes its accessible name between Open notifications and Close notifications while reflecting its pressed state. Activating it while the inbox is open returns to the Overview page.
+- **Test:** Extended the existing Notifications test to verify both toggle states and return navigation; the suite remains seven tests.
+- **Verification:** Frontend CI run #32 ([run ID `48125486876`](https://github.com/UBMPC/nexus/actions/runs/48125486876)) and Python CI run #98 ([run ID `48125486874`](https://github.com/UBMPC/nexus/actions/runs/48125486874)) passed on source commit `b75f4c2475368cbd74f0099eb6042fa19511b770`. Frontend checks include `npm ci`, seven UI tests, TypeScript check and production build.
+- **Status:** P11-13 remains In Progress; technical review and owner acceptance are still outstanding.
+- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
+### HIST-20261208-009 — Mobile navigation refinement passed CI
+- **Type/status:** P11-13 implementation refinement / CI verified on source commit.
+- **Verification:** Frontend CI run #29 ([run ID `48124957832`](https://github.com/UBMPC/nexus/actions/runs/48124957832)) passed on `ba9411ecdbbb202a3a6b45737ef9362801f49289`, including locked dependency installation (`npm ci`), all seven UI tests, TypeScript checking and production build. Python CI run #95 ([run ID `48124957636`](https://github.com/UBMPC/nexus/actions/runs/48124957636)) also passed on the same commit.
+- **Status:** P11-13 remains In Progress. CI success does not constitute technical review, owner acceptance, merge authorization or deployment authorization.
+- **Related:** [HIST-20261208-008](PROJECT_HISTORY.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
+### HIST-20261208-008 — Mobile navigation dismissal and keyboard handling
+- **Type/status:** P11-13 implementation refinement / CI verification pending at documentation time.
+- **Issue found:** The mobile sidebar could remain off-canvas but keyboard-focusable while closed, and the initial interaction offered no explicit backdrop or Escape-key dismissal.
+- **Change:** On mobile, the closed sidebar is hidden from visual interaction; opening it displays a backdrop. The backdrop closes the menu, Escape closes it, and the header control announces Open navigation / Close navigation with its expanded state. The backdrop has a distinct accessible dismissal label.
+- **Tests added:** Two additional UI tests cover backdrop dismissal and Escape-key dismissal, bringing the suite from five to seven tests. The existing mobile-state test was updated for the dynamic accessible label.
+- **Source commits:** `178a47ab079fd9f1817f8672393f8420df211451` (App behavior), `cb869f052c73042cb416b1762425553cfab3eb9f` (responsive styling), `57ad792671203190b99512bbc0e8c4017eee8dab` (tests), `357e81afc32f08e541d4cf2e973a00a589fc37c5` (distinct backdrop label), `ba9411ecdbbb202a3a6b45737ef9362801f49289` (test label alignment).
+- **Verification:** Latest Frontend CI run #29 (run ID `48124957832`) was in progress when this record was prepared. A superseded Python CI run was cancelled after newer commits; verify the latest branch runs before reporting final status.
+- **Scope:** No backend, live data, trading, VPS, DNS or deployment work.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+### HIST-20261208-002 — Correct infrastructure provider and VPS status
+- **Type/status:** Factual correction / Owner-confirmed current state.
+- **Correction:** The retrospective entry HIST-RETRO-004 and earlier owner-requirement text described an OVHcloud VPS-3 Singapore order as purchased/selected. That order was cancelled by OVHcloud. The owner subsequently purchased a Contabo VPS; this Contabo server is the actual purchased VPS and supersedes the cancelled OVH order as the current infrastructure fact.
+- **Current known specification:** 6 vCPU, 12 GB RAM, 100 GB NVMe, Ubuntu 24.04, 300 Mbit/s and two snapshots. Region is EU; exact datacenter is not yet recorded/verified. The owner received server credentials. Do not publish IP addresses, passwords or other access details.
+- **Operational status:** No SSH or VNC session has been established; no server hardening, baseline installation, application runtime, database, deployment or DNS configuration has occurred. The purchased server is not yet a configured development or production environment.
+- **Record handling:** Preserve HIST-RETRO-004 as historical context but treat its OVH purchase statement as superseded by this correction. P11-03 is In Progress for provider verification/provisioning readiness; P11-04 and P11-05 remain Not Started.
+- **Related:** [DEC-020](DECISION_REGISTER.md), [APR-008](APPROVAL_REGISTER.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+### HIST-20261208-003 — Owner reaffirmed separate VPS and DNS notification triggers
+- **Type/status:** Owner instruction / Current workflow requirement.
+- **Outcome:** Notify the owner when VPS connection is genuinely required for a defined server task, and separately when creating/configuring `nexus.ubmpc.com` becomes necessary for a prepared deployment. Do not ask for either prematurely or bundle them as one action. The subdomain is not currently created/configured; the VPS has not yet been connected.
+- **Related:** [AI_HANDOFF.md](AI_HANDOFF.md), [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
+
+### HIST-20261208-004 — Repository documentation expanded as durable AI handoff
+- **Type/status:** Documentation implementation / Committed on the P11-13 feature branch.
+- **Discussion:** Owner instructed that current decisions, pending decisions, discussions and project context must be recorded in GitHub so work does not depend on ChatGPT memory.
+- **Outcome:** Added a repository landing-page status summary, a documentation navigation guide and a detailed AI/collaborator handoff. Reconciled the VPS provider correction and updated the related project registers. This records project facts; it does not approve new infrastructure work or bypass implementation gates.
+- **Commits:** Root README `ec9ee0e8ea8f596d1705f77edf9090639f2a8ae9`; docs guide `c4372ed199b11cabdfeff0b37d226e2558ead4b6`; AI handoff `2b2e1de900bd00084c1556dec9a865ba74c11ec7`.
+- **Related:** [README.md](../README.md), [docs/README.md](README.md), [AI_HANDOFF.md](AI_HANDOFF.md), [PROJECT_RECORDS.md](PROJECT_RECORDS.md).
+
+## 2026-12-08
+
+### HIST-20261208-001 — P11-13 frontend shell implementation started
+- **Type/status:** In-scope Phase 1.1 implementation / In Progress.
+- **Discussion:** Owner reiterated that coding should begin immediately rather than continuing planning discussion. P11-13 is an independent task in the approved Phase 1.1 sequence and does not require implementing the pending P11-06 backend structure.
+- **Outcome:** Started the frontend shell on branch `feat/p11-13-frontend-shell`. Added a React/TypeScript/Vite app with all nine main navigation sections, responsive terminal layout, a persistent header notification control opening a separate Notifications page, and explicit WIP placeholders for non-operational sections. Overview uses unavailable-state labels rather than invented market data, signals or performance.
+- **Scope boundary:** No backend architecture implementation, API integration, live market feed, authentication, database, VPS access, deployment, production credentials or live trading. BTC is shown as the initial priority but is not represented as operational.
+- **Verification status:** Initial source files committed to the feature branch. GitHub Actions type-check and production build passed on PR head `c08b363cbc45428150898c4614fa32f82f058634` (Frontend run #2, run ID `48118203469`). Dependency lockfile generation, automated UI tests, technical review and owner acceptance remain pending. No completion claim is made.
+- **Related:** [TASK_BOARD.md](TASK_BOARD.md), [MASTER_BLUEPRINT_V1.1.md](MASTER_BLUEPRINT_V1.1.md), [PR #6](https://github.com/UBMPC/nexus/pull/6).
+
+### HIST-20261208-005 — Frontend accessibility refinements and CI verification
+- **Type/status:** P11-13 implementation refinement / Implemented; frontend CI verified for the source commit.
+- **Outcome:** Added visible keyboard-focus styling for interactive controls and a reduced-motion preference override in the frontend stylesheet.
+- **Verification:** GitHub Actions Frontend run #8 passed on commit `5fc9b36a2003610435dde396a70a148f9e23cdb8` ([run #8](https://github.com/UBMPC/nexus/actions/runs/48121460075)). The latest PR head is a later documentation/approval-record commit; its own CI was still running at the time of this entry.
+- **Scope:** No backend, VPS, domain, live market data, authentication, database or deployment changes.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+### HIST-20261208-006 — Reproducible frontend dependencies and first automated UI tests
+- **Type/status:** P11-13 implementation / Implemented and CI verified on commit `3ff6451677636efd95920019d1be3bca9f6c431a`.
+- **Dependency reproducibility:** Generated and committed `frontend/package-lock.json` (npm lockfile v3; 233 package entries) using a GitHub-hosted runner, without requiring the owner's Mac. Frontend CI now uses `npm ci` rather than floating dependency resolution via `npm install`.
+- **Automated tests:** Added Vitest, jsdom and React Testing Library. Tests cover the nine main navigation sections and confirm Notifications is not a tenth section; the persistent bell opens the separate Notifications page; unfinished sections are explicitly WIP/non-operational; BTC empty states do not fabricate prices, analysis or signals.
+- **Test refinement:** Initial run exposed missing Testing Library cleanup between tests. Added explicit cleanup after each test and reran successfully.
+- **Verification:** [Frontend CI run #20](https://github.com/UBMPC/nexus/actions/runs/48123267464) and [Python CI run #86](https://github.com/UBMPC/nexus/actions/runs/48123267390) both passed on the same commit `3ff6451677636efd95920019d1be3bca9f6c431a`.
+- **Governance/status:** P11-13 remains In Progress. This does not constitute technical review, owner acceptance, PR merge, backend authorization or deployment authorization. PR #6 remains draft.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+### HIST-20261208-007 — Accessible mobile navigation state
+- **Type/status:** P11-13 accessibility refinement / Implemented and CI verified.
+- **Outcome:** Added an explicit `aria-controls` relationship and `aria-expanded` state to the mobile navigation toggle, and gave the controlled navigation element a stable ID. Added an automated test for the collapsed/expanded state exposed to assistive technology.
+- **Verification:** Five frontend tests passed, followed by TypeScript check and production build in [Frontend CI run #23](https://github.com/UBMPC/nexus/actions/runs/48123902074). [Python CI run #87](https://github.com/UBMPC/nexus/actions/runs/48123902091) also passed on commit `17867b89a23f5ce1a1e55880aff65a8569de2a10`.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
 
 ## 2026-12-07
 
@@ -65,3 +158,390 @@ These entries summarize confirmed project records and retrievable context. They 
 ## Append-only maintenance rule
 
 Append new dated entries below the newest date. Do not rewrite retrospective entries to make them appear contemporaneous. If an entry is wrong or incomplete, append a correction and link the original.
+
+
+### HIST-20261208-013 — Latest frontend verification and short-screen drawer refinement
+- **Date:** 2026-12-08.
+- **Type/status:** Implementation and verification evidence; latest CSS refinement implemented, verification pending.
+- **Review finding:** Source review found that the fixed-height mobile navigation drawer could exceed the available viewport height on short screens, potentially hiding lower navigation items.
+- **Change:** On mobile, the drawer now allows vertical scrolling and contains its scroll behavior while preserving the existing 62px top inset below the persistent header. Implementation commit: `6262bc846bddba9dd66d5e9d8cb2ac610ec64a24`.
+- **Latest verified baseline:** PR head `c37a5ad367c24fbb7594838ed0eb8f9914f66a3a` passed Frontend CI run #38 (ID `48129026496`: locked npm install, eight UI tests, TypeScript check and production build) and Python CI run #104 (ID `48129026674`: lock verification, locked install, Ruff lint/format, strict type check, smoke tests and vulnerability audit).
+- **Verification boundary:** Runs #38 and #104 predate the drawer-scroll CSS commit. Do not describe the new CSS commit as CI-verified until fresh runs pass.
+- **Governance/status:** PR #6 remains open and draft; P11-13 remains In Progress. No owner acceptance, merge, VPS access, DNS setup or deployment is implied.
+
+
+### HIST-20261208-014 — Short-screen drawer refinement verified
+- **Date:** 2026-12-08.
+- **Type/status:** Verification result.
+- **Outcome:** The mobile drawer-scroll CSS implementation commit `6262bc846bddba9dd66d5e9d8cb2ac610ec64a24` passed Frontend CI run #39 (ID `48129463828`) and Python CI run #105 (ID `48129463888`). Frontend completed `npm ci`, all eight UI tests, TypeScript check and production build. Python completed lock verification, locked dependency installation, Ruff lint/format, strict type checking, environment smoke tests and dependency vulnerability audit.
+- **Verification boundary:** These workflows test the source commit containing the CSS change. They do not replace manual visual testing across real browsers/devices or complete accessibility review.
+- **Related:** HIST-20261208-013; PR #6 remains open/draft and P11-13 remains In Progress.
+
+
+### HIST-20261208-015 — Navigation drawer scrolling across short viewports
+- **Date:** 2026-12-08.
+- **Type/status:** Responsive implementation and automated verification.
+- **Finding/change:** The drawer's internal vertical scrolling was broadened from mobile-only to the shared sidebar so short desktop and mobile viewports can both reach every navigation item and the sidebar footer. The sidebar uses contained vertical scrolling when its content exceeds available height. Implementation commit: `333af294d3fd4437acf94fcab823e364ca038694`.
+- **Verification:** PR #6 Frontend CI run #42 (ID `48129725249`) and Python CI run #108 (ID `48129725281`) completed successfully. The PR event checked out branch head `333af294d3fd4437acf94fcab823e364ca038694`; frontend steps included locked npm install, eight UI tests, TypeScript check and production build; Python steps included lock verification, locked install, lint/format, strict type check, smoke tests and dependency audit.
+- **Limits/status:** This is automated build/test evidence, not real-browser visual confirmation. P11-13 remains In Progress; PR #6 remains draft pending full visual/responsive/accessibility review, technical review and owner acceptance.
+
+
+### HIST-20261208-016 — Desktop short-viewport sidebar scrolling
+- **Date:** 2026-12-08.
+- **Type/status:** Responsive implementation; automated verification pending at time of record.
+- **Finding:** Review of the shared sidebar CSS found that vertical scrolling was enabled only inside the mobile media query. On short desktop viewports, the fixed sidebar could exceed available height and hide lower navigation items or its footer.
+- **Change:** Added `overflow-y:auto` and `overscroll-behavior:contain` to the base sidebar rule. The existing mobile behavior remains compatible. Implementation commit: `81d643489ec8bdee22d7a096ab706cac4a3b1d7a`.
+- **Verification boundary:** Frontend CI run #44 (ID `48130056642`) and Python CI run #110 (ID `48130056662`) passed on prior head `85fe01c82b3913601767b4b9e137b6fa59a8af5e`; they do not verify this new commit. Fresh workflow results are required.
+- **Status:** PR #6 remains open/draft and P11-13 remains In Progress. This change does not constitute visual/browser acceptance, technical approval, owner acceptance, merge authorization, VPS access, DNS setup or deployment.
+
+
+### HIST-20261208-017 — Desktop sidebar refinement CI verification
+- **Date:** 2026-12-08.
+- **Type/status:** Automated verification result.
+- **Outcome:** Implementation commit `81d643489ec8bdee22d7a096ab706cac4a3b1d7a` passed Frontend CI run #45 (ID `48153086323`) and Python CI run #111 (ID `48153086391`). Frontend logs confirm all eight UI tests passed; TypeScript checking and Vite production build completed successfully. Python CI job completed successfully.
+- **Verification boundary:** CI verifies the source build and automated checks, not visual behavior in real browsers or devices. The frontend run emitted a Node.js 20 action-runtime deprecation warning for pinned checkout/setup-node actions; the job still passed. Review action runtime compatibility in a later maintenance pass rather than changing pinned actions without review.
+- **Status:** P11-13 remains In Progress; PR #6 remains open/draft. Full visual/responsive/accessibility review, technical review and explicit owner acceptance remain pending.
+
+
+### HIST-20261208-018 — Mobile navigation keyboard focus handling
+- **Date:** 2026-12-08.
+- **Type/status:** Accessibility refinement; automated verification passed.
+- **Finding:** The mobile drawer exposed expanded/collapsed state and dismissal controls, but keyboard focus was not moved into the navigation when it opened and was not restored to the menu control after Escape/backdrop dismissal.
+- **Change:** Focus now moves to the first navigation item on open. Escape and backdrop dismissal restore focus to the mobile menu button; choosing a section from the drawer also restores focus there. Implementation commit: `7e5ffc2c5de5b46a83e03d4ff76f0cd1c01fe41a`. Regression assertions are in commit `977b963bfd1a39b992726405fb9616edc063eb58`.
+- **Verification:** Exact source commit `977b963bfd1a39b992726405fb9616edc063eb58` passed Frontend CI run #48 (ID `48153586877`) and Python CI run #114 (ID `48153586858`). Frontend logs confirm all eight UI tests passed, including focus assertions, and TypeScript/production build passed. Python CI completed successfully.
+- **Verification boundary:** Automated tests do not replace real-browser keyboard, screen-reader, touch or device-size review. Frontend CI emitted a Node.js 20 action-runtime deprecation warning for pinned checkout/setup-node actions; the job passed. Keep this as a maintenance item for a separately reviewed action upgrade.
+- **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No owner acceptance, merge, deployment, VPS access or DNS setup is implied.
+
+
+### HIST-20261208-019 — Mobile navigation focus containment
+- **Date:** 2026-12-08.
+- **Type/status:** Accessibility refinement; automated verification passed.
+- **Finding:** After the prior focus-restoration improvement, keyboard Tab navigation could still move out of the open mobile navigation and into page controls behind the backdrop. This undermined the drawer's modal interaction model.
+- **Change:** While open, the sidebar now has an accessible dialog name and `aria-modal="true"`. A keyboard handler wraps forward Tab from the final navigation item to the first, and Shift+Tab from the first to the final item. Escape and backdrop dismissal still restore focus to the menu button. Implementation commit: `cc791dba5076c9f42290e56d35af7f8e13feca47`; regression test commit: `39eac6991bcf39562a39906d2149dc1944a60775`.
+- **Verification:** Exact source/test commit `39eac6991bcf39562a39906d2149dc1944a60775` passed Frontend CI run #49 (ID `48158870746`) and Python CI run #115 (ID `48158870731`). Frontend logs confirm nine passing tests, TypeScript check and production build; Python CI completed successfully.
+- **Verification boundary:** Automated tests do not replace real-browser and assistive-technology testing. The focus trap is implemented for keyboard Tab/Shift+Tab; pointer/touch behavior and screen-reader announcement quality still require visual/device acceptance.
+- **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No merge or deployment authorization is implied.
+
+
+### HIST-20261208-020 — Lock background scrolling behind mobile navigation
+- **Date:** 2026-12-08.
+- **Type/status:** Responsive/accessibility refinement; automated verification passed.
+- **Finding:** The mobile navigation drawer overlaid the page, but the underlying document could continue scrolling while the drawer was open.
+- **Change:** Opening the drawer now preserves the body's previous inline overflow setting and applies `overflow: hidden`; closing/unmounting restores the previous value. Implementation commit: `872a49a019a408bc1dc8b9503ecb6077bff55179`; regression test commit: `c736744cd9224fac811968a46cf50e31fc9365e2`.
+- **Verification:** Exact source/test commit `c736744cd9224fac811968a46cf50e31fc9365e2` passed Frontend CI run #50 (ID `48159234836`) and Python CI run #116 (ID `48159234804`). Frontend logs confirm ten passing tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** Automated jsdom coverage confirms inline overflow is set and restored. Real iOS Safari/Android Chrome scroll behavior still needs device testing; CSS/body overflow behavior can differ across mobile browser implementations.
+- **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No merge/deployment authorization is implied.
+
+
+### HIST-20261208-021 — Remove misleading unread notification dot
+- **Date:** 2026-12-08.
+- **Type/status:** UI consistency correction; automated verification passed.
+- **Finding:** The header notification bell displayed a persistent dot while the Notifications page stated that there were no notifications and no notification services were connected. This could falsely imply an unread alert.
+- **Change:** Removed the static dot from the bell, removed its unused CSS rule, and added a regression assertion that the empty inbox does not show the indicator. Implementation commits: `0d85da39be808ae927cf0d0e432eea1af62123a9`, `84216c8e3dd04fdf4cfb2a0176525361a15d8442`, `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`.
+- **Verification:** Latest source commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a` passed Frontend CI run #52 (ID `48159555679`) and Python CI run #118 (ID `48159555673`). Frontend logs confirm ten passing tests, TypeScript checking and production build; Python CI completed successfully.
+- **Status:** PR #6 remains open/draft; P11-13 remains In Progress. No merge or deployment authorization is implied.
+
+
+### HIST-20261209-022 — Reconcile the canonical P11-13 status and handoff
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation consistency correction.
+- **Finding:** The P11-13 row in the Task Board still described an older eight-test state and cited an obsolete source commit, while later append-only history entries recorded ten passing tests and the mobile focus/scroll/notification refinements. The AI Handoff also contained contradictory current test counts (ten in one bullet, eight and seven in older bullets).
+- **Change:** Replaced the canonical P11-13 Task Board row with the current scope, ten-test coverage, latest verified code/test commit and exact CI evidence. Reconciled the AI Handoff's current-state section to one current snapshot and removed stale test-count/status statements from that section. Updated the root README current-status date and clarified that the latest verified source commit is distinct from later documentation-only branch commits.
+- **Evidence:** Latest verified code/test commit remains `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`; Frontend CI #52 and Python CI #118 passed. Documentation-only changes are recorded on the same feature branch and do not alter the verified source code.
+- **Status:** P11-13 remains In Progress. This documentation correction does not constitute visual/device acceptance, technical approval, owner acceptance, merge authorization or deployment approval.
+
+
+### HIST-20261209-023 — Close mobile navigation on desktop breakpoint changes
+- **Date:** 2026-12-09.
+- **Type/status:** Responsive behavior correction; automated verification passed.
+- **Finding:** If the mobile navigation drawer was open and the viewport widened beyond the 760px mobile breakpoint, the sidebar became the permanent desktop sidebar through CSS but React still treated it as a modal dialog. This could leave modal ARIA semantics and the body scroll lock active on desktop. Resizing back to mobile could also leave keyboard focus inside the now-hidden sidebar.
+- **Change:** Added a viewport resize handler. Crossing above 760px closes the mobile drawer and allows the existing effect cleanup to restore body scrolling. Returning to mobile moves focus to the visible menu button if focus was inside the now-hidden sidebar. Added a regression test covering open-on-mobile, resize to desktop, scroll restoration, resize back to mobile and focus restoration.
+- **Implementation:** App commit `6eda0a085d519ce4feef388ec0f6cf9fe529c093`; test commit `6b04fcd97237da698432d55154e6a8a26ef4b5d0`.
+- **Verification:** Exact source/test commit `6b04fcd97237da698432d55154e6a8a26ef4b5d0` passed Frontend CI run #60 (ID `48160813939`) and Python CI run #126 (ID `48160813775`). Frontend logs confirm eleven passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
+- **Verification boundary:** Automated resize-event behavior is covered. Real browser orientation changes, device resizing, focus rendering and assistive-technology behavior still require browser/device review.
+- **Status:** P11-13 remains In Progress. No merge, owner acceptance or deployment authorization is implied.
+
+
+### HIST-20261209-024 — Clarify superseded initial frontend snapshot and remaining PR gate
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation clarity refinement.
+- **Finding:** The Task Board's dated initial P11-13 implementation notes accurately recorded the early scaffold state but did not explicitly say that the section was historical and superseded. The AI Handoff's immediate-next-work list also still described lockfile generation as a PR gate even though the lockfile is committed and verified.
+- **Change:** Labeled the initial implementation record as a historical snapshot superseded by the current Task Board row and later dated entries. Updated the AI Handoff's PR #6 gate to reflect the actual remaining work: real-browser/device review, required technical review and explicit owner acceptance.
+- **Status:** P11-13 remains In Progress. No implementation or approval gate was changed.
+
+
+### HIST-20261209-025 — Clarify that the frontend shell is not deployed
+- **Date:** 2026-12-09.
+- **Type/status:** Product-status wording correction; automated verification passed.
+- **Finding:** The Overview banner said “The terminal interface is online” even though the frontend has not been deployed and the VPS has not been connected. Although the sentence distinguished the disconnected backend, “online” could imply that the Nexus application was already hosted and reachable.
+- **Change:** Reworded the banner to say “The terminal interface shell is in place.” Updated the existing BTC empty-state regression test to assert the accurate wording and guard against implying deployment.
+- **Implementation:** App commit `d0d52e9342db888b8184d62c0a09657a647d3730`; regression assertion commit `73f3ce7b97a1bdc301b3de76f8f3f7b12c508aad`.
+- **Verification:** Exact source/test commit `73f3ce7b97a1bdc301b3de76f8f3f7b12c508aad` passed Frontend CI run #61 (ID `48161409910`) and Python CI run #127 (ID `48161409791`). Frontend logs confirm eleven passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. No deployment or owner acceptance is implied.
+
+
+### HIST-20261209-026 — Remove ambiguous deployment and navigation status indicators
+- **Date:** 2026-12-09.
+- **Type/status:** UI truthfulness refinement; automated verification passed.
+- **Finding:** The header showed a green status dot beside “INITIALISING” while Nexus was not deployed and its backend was disconnected. The Overview navigation item also carried a permanent dot without a corresponding alert or explanatory status, which could be mistaken for unread activity.
+- **Change:** Replaced the header label with “NOT DEPLOYED”, retained a neutral muted status dot, removed the unused green-dot styling and removed the unexplained static Overview dot. Added regression assertions for the deployment label and absence of the Overview dot.
+- **Implementation:** App commit `c7f8512dee1dd0bce2e32d63ad0d4f0d3e955b0a`; CSS commit `8f12c2e08ff63af125be42afbf1984331ee9065f`; test/source head `c7151beb1c28df6d920f5fb507fc0c885d24b808`.
+- **Verification:** Frontend CI #65 (ID `48163735512`) and Python CI #131 (ID `48163735311`) passed for PR head `c7151beb1c28df6d920f5fb507fc0c885d24b808`. Frontend logs confirm `npm ci`, eleven passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** Automated assertions cover the revised status cues. This is not a real-browser/device visual review or independent accessibility review.
+- **Status:** P11-13 remains In Progress. No owner acceptance, merge or deployment authorization is implied.
+
+
+### HIST-20261209-027 — Improve contrast of low-priority interface labels
+- **Date:** 2026-12-09.
+- **Type/status:** Visual accessibility refinement; automated build/test verification passed.
+- **Finding:** Source-level contrast calculation found that the footer and sidebar version microcopy used foreground colors with approximately 3.27:1 contrast against the base terminal background. This is below the WCAG 2.1 AA 4.5:1 target for normal-sized text.
+- **Change:** Raised both text colors from muted blue-gray values to `#71808e`, producing approximately 4.81:1 contrast against the base `#090d12` background. Other interface colors were not globally changed.
+- **Implementation:** CSS commit `6520ec7b4bdd4a090907d873967f5afa2a2d7f90`.
+- **Verification:** Frontend CI #67 (ID `48164206367`) and Python CI #133 (ID `48164206354`) passed for PR head `6520ec7b4bdd4a090907d873967f5afa2a2d7f90`. Frontend logs confirm `npm ci`, eleven passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** The contrast calculation applies to the base background; this was a targeted two-label correction, not a complete palette audit or rendered browser/device review. Other text/background combinations still need systematic contrast verification.
+- **Status:** P11-13 remains In Progress. No owner acceptance, merge or deployment authorization is implied.
+
+
+### HIST-20261209-028 — Cover mobile drawer header transitions
+- **Date:** 2026-12-09.
+- **Type/status:** Frontend regression-test expansion; automated verification passed.
+- **Finding:** The existing mobile drawer tests covered backdrop and Escape dismissal, but did not directly assert the persistent menu button's close path or the interaction where the persistent header Notifications control is used while the drawer is open.
+- **Change:** Added two regression tests. The first verifies that the menu close control closes the dialog and restores the body's pre-existing inline overflow value. The second verifies that opening Notifications from the header closes the drawer, releases the scroll lock, and displays the Notifications page.
+- **Implementation:** Test commit `843fac1b7367f3d4ea5b22f7cba0e7bd306d1fe5`.
+- **Verification:** [Frontend CI #69](https://github.com/UBMPC/nexus/actions/runs/48165902564) and [Python CI #135](https://github.com/UBMPC/nexus/actions/runs/48165902622) passed for exact commit `843fac1b7367f3d4ea5b22f7cba0e7bd306d1fe5`. Frontend logs confirm thirteen passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** These are automated jsdom interaction tests, not real-browser visual or mobile-device testing. P11-13 remains In Progress; technical review and explicit owner acceptance remain pending.
+
+
+### HIST-20261209-029 — Correct page landmark semantics
+- **Date:** 2026-12-09.
+- **Type/status:** Frontend accessibility refinement; automated verification passed.
+- **Finding:** Source review found that the top bar, page content and footer were all nested inside a single `main` landmark. This obscured the expected separate banner, main-content and content-information landmarks for assistive technology.
+- **Change:** Converted the outer layout wrapper to a neutral `div`, retained the top bar as the page `header` (banner landmark), made the page content the sole `main` landmark, and retained the footer as the content-information landmark. Added a regression test asserting all three landmarks and the main-content target.
+- **Implementation:** App change `dee8fe062c32c9618c7211049d6fb7c98d3a375e`; test/head commit `f74eab468b138f6708248b54ce28ef3cfdbbb838`.
+- **Verification:** [Frontend CI #71](https://github.com/UBMPC/nexus/actions/runs/48166296941) and [Python CI #137](https://github.com/UBMPC/nexus/actions/runs/48166297085) passed for exact source/test head `f74eab468b138f6708248b54ce28ef3cfdbbb838`. Frontend logs confirm fourteen passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** Landmark assertions are automated DOM/accessibility-role tests. Screen-reader behavior still needs real browser and assistive-technology review. P11-13 remains In Progress; no owner acceptance, merge or deployment authorization is implied.
+
+### HIST-20261209-030 — Complete mobile modal focus scope, page titles and small-text contrast
+- **Date:** 2026-12-09.
+- **Type/status:** Frontend accessibility and visual-contrast refinement; automated verification passed.
+- **Findings:** The mobile navigation was labelled as a modal, but the focus trap covered only the nine section buttons and had no close control inside the dialog. Keyboard focus could therefore escape through the persistent header control. The browser tab title also remained static when navigating between sections. A further contrast check found two small-text combinations below the 4.5:1 WCAG AA normal-text target.
+- **Changes:** Added a dedicated close button inside the mobile navigation dialog; expanded focus containment to all drawer buttons and redirects focus back into the dialog if focus enters from an outside control; updated the browser document title for the active section or Notifications page; added regression coverage for these interactions; raised BTC helper text and placeholder metadata colors to `#7b8998`.
+- **Implementation:** App commits `a16801926999bce46742374dbe0d6c2e5359352a`, `7e674b0ab3b63a5e09ee15f0514bd9f904a3b61f` and `3ff33f8e41bb285f16240502be9eda9769a7d94c`; CSS commits `42dd70b5220fca9325354e5301284e86b91bcfae` and `fec69779bca2a2c19d7f10f3705903a598375c32`; regression-test head `89767b77eb31a7fea7cc28aea570ced807cff2b2`.
+- **Verification:** Sixteen UI tests passed, including focus containment with the header menu button focused outside the dialog. Frontend CI #77 (ID `48167955277`) passed for test commit `89767b77eb31a7fea7cc28aea570ced807cff2b2`. Latest CSS commit `fec69779bca2a2c19d7f10f3705903a598375c32` passed [Frontend CI #78](https://github.com/UBMPC/nexus/actions/runs/48168047811) and [Python CI #144](https://github.com/UBMPC/nexus/actions/runs/48168047883). Frontend logs confirm all sixteen tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Contrast evidence:** Targeted calculations: footer/version `#71808e` on base `#090d12` approximately 4.81:1; BTC helper `#7b8998` on panel `#111a23` approximately 4.91:1; placeholder metadata `#7b8998` on panel `#101720` above 5:1. These are targeted source-color calculations, not a complete rendered-state contrast audit.
+- **Verification boundary:** Vitest/jsdom checks do not establish actual browser focus behavior, screen-reader announcements, touch ergonomics or rendered responsive layout. P11-13 remains In Progress; technical review and owner acceptance remain pending.
+
+### HIST-20261209-031 — Remove decorative glyphs from accessible control names
+- **Date:** 2026-12-09.
+- **Type/status:** Frontend accessibility refinement; automated verification passed.
+- **Finding:** Navigation buttons included decorative Unicode icon glyphs in their accessible names. This made names less predictable for screen-reader users and forced tests to match labels that included visual symbols.
+- **Change:** Marked decorative navigation, quick-action, BTC, banner and placeholder glyphs as hidden from assistive technology. Navigation controls now expose their text labels without decorative symbols. Added a regression test for exact accessible names.
+- **Implementation:** App commit `6216b07181954a001f5d26eb81bbff09e72f34d5`; test/head commit `6d082f5ea8a999fcfebe3efe96e641093251f2cb`.
+- **Verification:** [Frontend CI #80](https://github.com/UBMPC/nexus/actions/runs/48168532513) and [Python CI #146](https://github.com/UBMPC/nexus/actions/runs/48168532393) passed for exact commit `6d082f5ea8a999fcfebe3efe96e641093251f2cb`. Frontend logs confirm seventeen passing UI tests, TypeScript checking and Vite production build; Python CI completed successfully.
+- **Verification boundary:** Accessible-name assertions are automated DOM tests; screen-reader pronunciation/announcement still requires real browser and assistive-technology review. P11-13 remains In Progress.
+
+### HIST-20261209-032 — Publish consolidated frontend accessibility and responsive review
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation consolidation / source-level review snapshot published.
+- **Change:** Added `docs/FRONTEND_ACCESSIBILITY_AUDIT.md` to consolidate semantic landmarks, accessible names, mobile modal behavior, responsive source breakpoints, targeted text-contrast calculations, automated verification and the remaining real-browser/device acceptance checklist.
+- **Verification boundary:** The document explicitly distinguishes source-level and jsdom evidence from rendered browser/device testing. It does not claim full WCAG conformance or owner acceptance.
+- **Implementation:** Documentation commit `740083d0b5eedad59faaed42a770b52bc0899d20`; linked from the documentation index, README, Task Board and AI Handoff.
+- **Status:** P11-13 remains In Progress; real-browser/device and assistive-technology review, independent technical review and explicit owner acceptance remain pending.
+
+
+### HIST-20261209-033 — Isolate the mobile navigation modal from background assistive-technology content
+- **Date:** 2026-12-09.
+- **Type/status:** P11-13 accessibility refinement / Implemented and CI verified.
+- **Finding:** The mobile navigation declared modal-dialog semantics and trapped keyboard focus, but the application header/content and skip link remained exposed to assistive technology outside the dialog. The backdrop was also still a semantic, keyboard-focusable button despite serving only as a pointer dismissal surface.
+- **Change:** While the mobile drawer is open, the main application area and skip link are hidden from the accessibility tree; the skip link is removed from keyboard order. The backdrop is hidden from assistive technology and removed from keyboard order while retaining pointer dismissal. The in-dialog close control remains the accessible dismissal route; header controls become available again after the dialog closes.
+- **Test correction:** Updated the seventeen-test suite to assert background/skip-link isolation, backdrop exclusion and the expected sequence of closing the dialog before using header controls. Initial test runs #85 and #86 failed because older tests still queried header controls after those controls were intentionally hidden; this was a test-expectation mismatch, not a production type/build failure. The corrected suite passed.
+- **Implementation:** App commits `3d95549ce9bbea3872674a48163f9345e576f692` and `036d53781d34d584d95e1aa6aa41ee30f0ee1756`; test commits `4e9fc8878bae4dd101840bf3751d840515a4b3a1` and final test/head commit `cd3413fb76730554a44c203e5afd30f8215cceb8`.
+- **Verification:** [Frontend CI #87](https://github.com/UBMPC/nexus/actions/runs/48219073418) and [Python CI #153](https://github.com/UBMPC/nexus/actions/runs/48219073399) passed for exact PR head `cd3413fb76730554a44c203e5afd30f8215cceb8). Frontend CI completed locked dependency installation, all seventeen UI tests, TypeScript checking and the Vite production build; Python CI completed successfully.
+- **Verification boundary:** This is automated DOM-level evidence, not a real screen-reader/browser/device test. Rendered responsive behavior, touch, browser zoom, full contrast states, independent technical review and explicit owner acceptance remain outstanding. P11-13 remains In Progress; PR #6 remains draft.
+
+
+### HIST-20261209-034 — Add real Chromium responsive and keyboard checks; investigate focus indicator
+- **Date:** 2026-12-09.
+- **Type/status:** P11-13 browser-verification infrastructure / Implemented; latest browser confirmation pending.
+- **Change:** Added `frontend/scripts/responsive-browser-check.mjs` and integrated a pinned Playwright 1.56.1 + Chromium run into the existing frontend pull-request workflow. The script checks horizontal overflow at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px; mobile dialog/background/skip-link isolation; focus cycling; scroll lock/restoration; drawer/header separation; short-height mobile and desktop sidebar-footer reachability; and visible keyboard focus.
+- **Scope:** This is automated real Chromium coverage on GitHub Actions, not a substitute for manual browser/device, screen-reader, touch, browser zoom or rendered-contrast review.
+- **Finding:** Initial Chromium runs #1, #90, #91 and #92 reached the keyboard-focus assertion after the viewport, mobile modal, scroll and footer checks. The assertion showed that the focused element matched `:focus-visible` but Chromium computed a zero-width outline. This is a genuine focus-indicator defect, not merely a test expectation mismatch.
+- **Correction under verification:** Revised the CSS focus rule in commits `f01f1744da1ae797bb1e8e96ccf32194af6221dc` and `4f59856d715054e5cdc2897493e38581a0aa53bc`; expanded the browser diagnostic in `21e8ba59ba9bd77c6e26bffd80fd14937db8607c`. The latest PR-head Frontend CI #95 passed all seventeen Vitest tests, TypeScript checking and production build; its Chromium stage is still running. Python CI #161 is running.
+- **Earlier browser evidence:** The first Chromium run confirmed the configured viewport checks, mobile modal isolation/focus cycle, scroll locking and short-height drawer/footer checks before failing at the focus-outline assertion. Later runs reproduced the zero-width outline despite initial CSS changes; do not mark the focus defect resolved until the latest diagnostic/browser run confirms it.
+- **Governance:** P11-13 remains In Progress; PR #6 remains draft/unmerged. Real-device assistive-technology review, browser zoom, rendered contrast review, independent technical review and owner acceptance remain outstanding.
+
+
+### HIST-20261209-035 — Correct browser-verification status after focus-outline failure
+- **Date:** 2026-12-09.
+- **Type/status:** Verification correction / In Progress.
+- **Correction:** HIST-034 and the first documentation update described Frontend CI #95 as still running. It subsequently completed with failure at the Chromium keyboard-focus assertion. The seventeen Vitest tests, TypeScript check and Vite production build had passed; the browser assertion found `focusVisible: true` while computed `outlineWidth` remained `0px`.
+- **Evidence:** [Frontend CI #95](https://github.com/UBMPC/nexus/actions/runs/48220434120). The Chromium diagnostic confirmed the focus CSS rule was present in the loaded stylesheet and matched, but computed outline width remained zero. CSS specificity/important declarations were strengthened; a further diagnostic now records all matched rules and inline style. [Frontend CI #98](https://github.com/UBMPC/nexus/actions/runs/48220757915) is the current verification run.
+- **Status:** Do not mark the focus indicator resolved until Chromium produces a non-zero visible indicator and the complete browser job passes. P11-13 remains In Progress; PR #6 remains draft/unmerged.
+
+
+### HIST-20261209-036 — Remove the focus-outline transition delay
+- **Date:** 2026-12-09.
+- **Type/status:** Chromium finding root cause and corrective implementation / CI verification pending.
+- **Root cause:** The real-browser diagnostic showed the matching `:focus-visible` rule was loaded and matched the focused quick-action button, but computed outline width remained zero immediately after keyboard focus. The quick-action card uses a blanket `transition: 0.18s`, which also transitioned the outline from its initial zero width; the browser assertion sampled before the 180ms transition completed.
+- **Correction:** The shared focus-visible rule now applies `transition: none !important` alongside a 2px solid outline, so keyboard focus indicators appear immediately rather than being delayed by component hover transitions.
+- **Regression check:** The Chromium script now also asserts the focused element has a 2px outline and a computed transition duration of `0s`.
+- **Implementation:** CSS commit `4ffe9bcc74a7b7f7a16bc3c0b56a3b8d1d522f20`; browser-test commit `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`.
+- **Verification:** Latest source commit's Frontend CI #100 passed the seventeen Vitest tests, TypeScript check and production build; Chromium installation/browser stage is still running. Python CI #166 is running. Do not call the focus correction verified until Chromium completes successfully.
+- **Status:** P11-13 remains In Progress; PR #6 remains draft/unmerged.
+
+
+### HIST-20261209-037 — Chromium responsive and keyboard checks pass
+- **Date:** 2026-12-09.
+- **Type/status:** P11-13 real-browser automation / Passed.
+- **Verification:** [Frontend CI #100](https://github.com/UBMPC/nexus/actions/runs/48221038663) passed for source/test commit `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`; [Python CI #166](https://github.com/UBMPC/nexus/actions/runs/48221038619) also passed.
+- **Chromium results:** No horizontal overflow at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px; main-area bounds stayed within the viewport; mobile modal background/skip-link/backdrop isolation passed; keyboard focus cycled within the drawer; body scroll locked/restored; drawer remained below the 62px header; mobile and desktop sidebar footers remained reachable at short height; keyboard focus-visible rendered a 2px outline with zero transition duration.
+- **Root cause/fix:** The quick-action cards used `transition: 0.18s`, delaying the focus outline. Focus-visible controls now set `transition: none !important`; the browser test checks both the outline width and transition duration.
+- **Verification boundary:** These are automated Chromium checks on GitHub Actions, not manual screen-reader, real-device touch, browser zoom or full rendered-contrast acceptance. Those checks, independent technical review and explicit owner acceptance remain pending. P11-13 remains In Progress; PR #6 remains draft.
+
+
+### HIST-20261209-038 — Reconcile P11-13 evidence and separate automated checks from real-world acceptance
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation reconciliation, expanded test coverage and verification correction / In Progress.
+- **Owner request:** Keep the repository's README and supporting project records current with what has been completed, what has been tested, and what still requires real-world/manual testing.
+- **Completed baseline evidence:** Frontend CI #100 and Python CI #166 passed for the prior verified browser-test commit `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`. Chromium verified no horizontal overflow at nine CSS widths (320, 360, 390, 414, 760, 761, 1024, 1280 and 1440), mobile modal isolation, focus cycling, scroll lock/restoration, drawer/header separation, short-height sidebar/footer reachability and an immediate 2px keyboard focus outline.
+- **Expanded automated coverage:** Added 640px and 320px CSS reflow-width checks, representing 200% and 400% layout widths from a 1280px reference viewport, plus computed contrast samples for the sidebar version, WIP placeholder footer, active navigation and Notifications empty-state label. These checks do not operate browser zoom UI and do not constitute a comprehensive rendered-state WCAG audit.
+- **Verification correction:** Frontend CI #106 failed in the newly expanded test harness because it queried `.placeholder-foot` while the Overview page was displayed. The run log confirmed the keyboard focus outline itself passed (2px, zero transition duration). The script was corrected to navigate to Settings before sampling placeholder text. A subsequent cleanup removed a quick-card selector that was not present after navigation. [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and Python CI #174 were pending when this entry was written; do not mark expanded checks passed until the latest PR-head CI completes successfully.
+- **Manual testing still required:** Browser zoom UI at 200%/400%; text resizing/reflow; manual visual review at desktop/tablet/mobile and short heights; desktop and mobile screen-reader testing; real-device touch target/gesture testing; comprehensive rendered contrast across gradients, transparency and interactive/status states; cross-browser checks including iOS Safari and Android where available.
+- **Governance:** Independent technical review and explicit owner acceptance remain pending. P11-13 remains In Progress; PR #6 remains draft and unmerged. No VPS access, DNS setup or deployment is authorized by this work.
+- **Documentation updated:** Repository README, Task Board, AI Handoff and Frontend Accessibility and Responsive Review now distinguish baseline automated evidence, expanded checks awaiting CI, and manual real-world acceptance.
+
+
+### HIST-20261209-039 — Expanded reflow and targeted contrast automation passes
+- **Date:** 2026-12-09.
+- **Type/status:** Verification result / Passed.
+- **Evidence:** [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and [Python CI #174](https://github.com/UBMPC/nexus/actions/runs/48222524951) both passed on corrected browser-test commit `c02eafa980296b1c39fc36adf69c93fcfc934643`.
+- **Coverage added and passed:** Chromium viewport/reflow checks at 640px and 320px CSS widths, equivalent to 200% and 400% layout widths from a 1280px reference viewport; computed contrast samples for the sidebar version, WIP placeholder footer, active navigation and Notifications empty-state label. Existing responsive, modal, keyboard, focus-outline and scroll checks also remained green.
+- **Correction context:** The earlier Frontend CI #106 failure was a test-harness selector issue: the script queried the WIP placeholder footer while the Overview page was open. The script now navigates to Settings before sampling it. The failed run's diagnostic confirmed the keyboard focus outline was 2px with zero transition duration.
+- **Verification boundary:** These reflow widths do not operate the browser's zoom UI. Targeted computed-color samples are not a comprehensive rendered WCAG audit. Manual browser zoom/text resize, visual cross-device review, desktop/mobile screen-reader testing, physical-device touch testing and comprehensive rendered contrast review remain outstanding.
+- **Governance:** P11-13 remains In Progress; PR #6 remains draft and unmerged. Independent technical review and explicit owner acceptance remain pending. No VPS access, DNS setup or deployment is authorized.
+- **Documentation:** README, Task Board, AI Handoff and Frontend Accessibility and Responsive Review were reconciled to record the successful run and remaining manual acceptance work.
+
+
+### HIST-20261209-040 — Latest P11-13 documentation commit passes both CI workflows
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation-head validation / Passed.
+- **Commit tested:** `da888be31ab92357a5b1b9e4d36186e032a1dbca`.
+- **Evidence:** [Frontend CI #120](https://github.com/UBMPC/nexus/actions/runs/48222854405) and [Python CI #186](https://github.com/UBMPC/nexus/actions/runs/48222855179) both completed successfully.
+- **Scope:** These runs validate the latest documentation-bearing PR head and show that the docs changes did not break either workflow. They are not new functional frontend/browser tests and do not supersede the expanded Chromium evidence in HIST-039.
+- **Current status:** PR #6 remains open and draft. P11-13 remains In Progress. Manual browser zoom/text reflow, visual cross-device review, desktop/mobile screen-reader testing, real-device touch review, comprehensive rendered contrast audit, independent technical review and explicit owner acceptance remain outstanding. No VPS connection, DNS setup, merge or deployment was authorized.
+- **Documentation:** README, Task Board and AI Handoff updated with the latest CI evidence; this history entry records the result chronologically.
+
+
+### HIST-20261209-041 — Explain transient GitHub Actions failure notifications
+- **Date:** 2026-12-09.
+- **Type/status:** CI investigation / Resolved on latest branch head.
+- **Owner concern:** GitHub sent repeated "run failed" emails while P11-13 frontend work was progressing.
+- **Finding:** Recent failures were all in the Frontend workflow's automated Chromium responsive/keyboard-check step, not Python CI and not a deployed/production service. The inspected Frontend CI #107 log shows the keyboard focus diagnostic itself passed (visible 2px outline, correct accent color, zero transition delay); the run then failed because a contrast-sampling test queried a quick-card description that was not present in the current page state. This was a test-harness/page-state selector issue, not evidence that the app's backend or live trading functions failed.
+- **Other failed attempts:** Frontend runs #104–#107 failed during rapid iteration on the new browser-check script. The test selector/page-state assumptions were corrected in subsequent commits. GitHub may email for each failed historical run even after a later commit fixes the test.
+- **Current verified result:** Expanded functional browser checks passed in Frontend CI #108 and Python CI #174 on source/test commit `c02eafa980296b1c39fc36adf69c93fcfc934643`. Latest documentation-head commit `4ba0f567311b81c5ad4b47476c68702d9553fff7` passed Frontend CI #121 and Python CI #187. The latest branch head is green; older failure emails refer to earlier commits.
+- **Links:** [Frontend CI #107 failure](https://github.com/UBMPC/nexus/actions/runs/48222476403), [Frontend CI #108 pass](https://github.com/UBMPC/nexus/actions/runs/48222524715), [Python CI #174 pass](https://github.com/UBMPC/nexus/actions/runs/48222524951), [Frontend CI #121 pass](https://github.com/UBMPC/nexus/actions/runs/48223929373), [Python CI #187 pass](https://github.com/UBMPC/nexus/actions/runs/48223929398).
+- **Status/limitations:** This resolves the specific recent CI failures; it does not mean manual accessibility/device acceptance is complete. PR #6 remains draft and unmerged.
+- **Documentation:** AI Handoff and Task Board now explain how to distinguish historical failed runs from the current branch-head status.
+
+
+### HIST-20261209-042 — Latest PR head passes CI; manual acceptance guide prepared
+- **Date:** 2026-12-09.
+- **Type/status:** Automated verification / Passed; manual acceptance preparation / Documented.
+- **Tested commit:** `5fb6f53ec148abe26465d9fb2b04b8cab3df3c57`.
+- **Evidence:** Frontend CI #122 passed ([run](https://github.com/UBMPC/nexus/actions/runs/48327355457)); Python CI #188 passed ([run](https://github.com/UBMPC/nexus/actions/runs/48327355080)).
+- **Frontend coverage:** Seventeen UI tests, TypeScript check, Vite production build and Chromium responsive/keyboard/reflow/targeted computed-contrast checks completed successfully.
+- **Manual acceptance preparation:** Added [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md), a repeatable checklist and evidence template covering actual browser zoom/text resizing, visual/responsive review, keyboard-only operation, desktop/mobile screen readers, physical touch devices, rendered contrast and cross-browser checks.
+- **Limitations:** The guide has not been executed. No physical-device, screen-reader, browser zoom UI or comprehensive rendered-state contrast acceptance is claimed. Independent technical review and explicit owner acceptance remain outstanding.
+- **Governance:** PR #6 remains open/draft/unmerged. No VPS access, DNS, deployment or merge authorization is implied.
+
+
+### HIST-20261209-043 — Latest PR head passes complete frontend and Python CI
+- **Date:** 2026-12-09.
+- **Type/status:** Automated verification / Passed.
+- **Tested commit:** `4762be3f7db2cabc151df260ced185a3e7467f27` (current PR #6 head at verification).
+- **Evidence:** [Frontend CI #123](https://github.com/UBMPC/nexus/actions/runs/48327842500) and [Python CI #189](https://github.com/UBMPC/nexus/actions/runs/48327842360) both completed successfully.
+- **Frontend workflow:** Locked dependency install, all seventeen UI tests, TypeScript check, Vite production build, pinned Playwright installation, Chromium installation and the real-browser responsive/keyboard checks all passed.
+- **Python workflow:** Dependency-lock verification, locked dependency installation, Ruff lint, Ruff format, strict type checking, environment smoke tests and dependency vulnerability audit all passed.
+- **Acceptance boundary:** These are automated checks only. Browser zoom UI, manual visual review, screen readers, real-device touch, comprehensive rendered-state contrast and cross-browser acceptance remain outstanding. Independent technical review and explicit owner acceptance also remain outstanding.
+- **Current direction:** Owner has asked to accelerate toward connecting the Contabo VPS and seeing the Nexus interface. Prepare a narrowly scoped, frontend-only staging plan after the remaining review/acceptance gates; do not expose or deploy an unreviewed branch, configure DNS, or treat this direction as authorization for backend implementation, production deployment or merge.
+- **Governance:** PR #6 remains open/draft/unmerged. P11-06 remains separately gated. No VPS credentials, private infrastructure identifiers or secrets are recorded here.
+
+
+### HIST-20261209-044 — Owner prioritizes a visible Nexus preview; private VPS plan prepared
+- **Date:** 2026-12-09.
+- **Type/status:** Owner direction / Recorded; staging plan / Prepared, not executed.
+- **Owner direction:** Accelerate development so the project can move to connecting the Contabo VPS and the owner can see the Nexus interface in a browser.
+- **Plan selected for preparation:** A minimal static frontend preview served only on the VPS loopback interface and viewed through an SSH local port-forward. This avoids exposing an unfinished frontend publicly or creating DNS prematurely. The preview is isolated from backend, database, live feeds, authentication and trading.
+- **Plan document:** [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md).
+- **Current state:** No SSH session has been opened; no server command, hardening, package installation, file deployment, firewall change, DNS change or application deployment has occurred.
+- **Next dependency:** Owner establishes the initial SSH session through an SSH client using credentials held locally. Passwords must not be shared in chat or committed to GitHub. Once connected, perform baseline inspection and hardening before installing the static preview.
+- **Governance:** This owner direction authorizes preparation to connect, not production deployment, backend implementation, P11-06, PR merge or acceptance of P11-13. PR #6 remains draft/unmerged.
+
+
+### HIST-20261209-042 — Reconciled live PR #6 head and CI evidence
+- **Type/status:** Repository verification / Verified.
+- **Finding:** The handoff and README contained an older PR #6 head/CI snapshot. A live pull-request fetch showed the current head is `0ed91abb2481c4cfd57e07f722cb8b1eaa021ece`.
+- **Verification:** The current head passed [Frontend CI #125](https://github.com/UBMPC/nexus/actions/runs/48330159053) and [Python CI #191](https://github.com/UBMPC/nexus/actions/runs/48330159263). Both workflows completed successfully.
+- **Documentation:** README, Task Board and AI Handoff now point to the current head and run evidence.
+- **Boundary:** PR #6 remains open and draft. Automated CI does not replace manual browser/device acceptance, independent review or owner acceptance. No merge, production deployment, DNS or VPS changes occurred.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md), [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md).
+
+
+
+### HIST-20261209-045 — Initial Contabo SSH access established and host identity checked
+- **Date:** 2026-12-09.
+- **Type/status:** Infrastructure access milestone / Established.
+- **Client:** Tabby on the owner's M2 Mac; Tabby is the intended ongoing SSH client. Termius is not required.
+- **Verification path:** Tabby identified the presented host key as ECDSA (`ecdsa-sha2-nistp256`). The owner independently accessed the Ubuntu VPS through Contabo VNC and ran `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub -E sha256`. The resulting ECDSA fingerprint was compared with Tabby's displayed fingerprint; the owner then selected **Accept and Remember**. Tabby subsequently showed a green connected status.
+- **Outcome:** Initial SSH access is established and the ECDSA host key has been accepted after out-of-band comparison. VNC was used only for this verification; Tabby is the normal management client.
+- **Next step:** Run the prepared read-only baseline inspection (OS, identity, resources, storage, listening ports, firewall and installed runtime tools). Review results before making any changes.
+- **Not done:** No package installation or upgrade, server hardening, account/SSH policy change, firewall modification, DNS change, frontend deployment or production deployment has occurred.
+- **Governance:** This milestone enables inspection only. Any server changes will be planned from the observed baseline and documented before execution. Public project records must not contain passwords, private keys or sensitive infrastructure details.
+
+
+### HIST-20261209-046 — Read-only Contabo VPS baseline captured
+- **Date:** 2026-12-09.
+- **Type/status:** Infrastructure inspection / Observed; no configuration changed.
+- **OS:** Ubuntu 24.04.5 LTS, x86-64, kernel 6.8.0-155-generic.
+- **Resources:** 11 GiB RAM; no swap; root filesystem 96 GiB total with 94 GiB available; boot and EFI partitions present; load average 0.00 at inspection.
+- **Installed tools:** Python 3.12.3, Git 2.43.0; Docker absent.
+- **Listeners:** Captured output showed systemd-resolved DNS sockets on loopback and SSH TCP 22 listening on all IPv4 and IPv6 interfaces.
+- **Firewall:** UFW inactive.
+- **Assessment:** Server appears minimally used. SSH is exposed on all interfaces and host firewall is inactive, so hardening is required before deploying the preview. This observation alone does not indicate compromise.
+- **Next:** Read-only review of effective SSH authentication settings, available package updates, time synchronization, unattended-upgrades, fail2ban and network routes/addresses. Plan firewall and SSH changes only after confirming the existing access path and a recovery method.
+- **No changes:** No packages installed/upgraded, no firewall/SSH/account changes, no DNS and no deployment.
+
+
+### HIST-20261210-001 — Public frontend-only staging deployed and HTTPS verified
+- **Date:** 2026-12-10.
+- **Type/status:** Owner-directed staging deployment / Deployed and verified.
+- **Owner direction:** Make the Nexus interface directly accessible at `https://nexus.ubmpc.com`; the owner does not want a local Mac preview or SSH port-forward workflow.
+- **Deployment:** Spaceship DNS host `nexus` points to the Contabo VPS. Nginx serves the Vite production build from `/opt/nexus/frontend/dist`. Certbot installed a Let's Encrypt certificate and configured HTTPS.
+- **Build evidence:** `npm ci` completed and `npm run build` passed on the VPS. The build output contains `index.html`, the JavaScript bundle and CSS bundle.
+- **Verification evidence:** HTTPS homepage returned HTTP 200; JavaScript asset returned HTTP 200; CSS asset returned HTTP 200; `certbot renew --dry-run` succeeded; `systemctl is-active nginx` returned `active`.
+- **Result:** Public frontend-only staging is available at [https://nexus.ubmpc.com](https://nexus.ubmpc.com).
+- **Boundaries:** This is not production. No backend/API, live BTC market feed, signals, database, paper trading or live trading is connected. This does not merge PR #6, authorize P11-06/backend implementation, complete P11-13 manual acceptance or constitute owner acceptance of the frontend.
+- **Next:** Confirm the rendered dashboard in the owner's browser; retain a repeatable, reviewed-branch build/redeploy workflow; continue the separately governed frontend review and implementation work.
+- **Detailed record:** [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
+
+
+### HIST-20261210-002 — Owner approves CI-gated automatic frontend staging deployment
+- **Date:** 2026-12-10.
+- **Type/status:** Owner authorization and deployment automation preparation / Workflow committed; one-time setup pending.
+- **Owner decision:** Owner agreed to automate frontend publication so routine frontend commits do not require manual Tabby deployment.
+- **Implementation:** Updated `.github/workflows/frontend.yml` on `feat/p11-13-frontend-shell`. A push affecting `frontend/**` on that branch runs the existing locked install, UI tests, TypeScript check, production build and Playwright/Chromium browser checks. Only after all checks pass, and only after `NEXUS_STAGING_DEPLOY_ENABLED=true`, does the workflow rsync the static build to the existing Nginx document root and verify the HTTPS endpoint.
+- **Security design:** Dedicated unprivileged `nexus-deploy` account; SSH key stored as a GitHub Actions secret; pinned ECDSA host key stored as a repository variable; strict host-key checking; deployment account receives no sudo. No root SSH credential is used.
+- **Trigger boundaries:** Pull-request events, `main` pushes and documentation-only changes do not deploy. Concurrency prevents an older in-progress branch run from deploying after a newer one.
+- **Commits:** Workflow initially added at `dea324c4f345d1cd38ba979a6538829bb7016951` and refined for isolated deploy credentials at `2f2e3b421cd5aea0b8e70fdb5d829dd0b91e0ec9`; deployment runbook `d93aff23b98a38dd4bc84b22d32899c79f3d72e1` (later security clarification at `d2cbede01ebac30c7db307fcfd676c23b6fca309`); subsequent README/task/approval/open-question records follow on the same branch.
+- **Pending:** Owner must complete the one-time VPS setup in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md), verify the host fingerprint, add the repository secret/variables and enable the workflow. The first automated deployment has not yet been tested. Until then, current staging continues serving the already deployed build and the manual Tabby recovery procedure remains available.
+- **Governance:** Owner authorization is limited to the existing public frontend-only staging preview. It does not merge or accept PR #6, authorize backend work, bypass the three-AI/implementation gates, or authorize production deployment.
+
+
+### HIST-20261210-003 — MOBE order: Hyperliquid BTC-USDC authoritative; Binance BTCUSDC fallback-only
+- **Date:** 2026-12-10.
+- **Type/status:** Explicit owner MOBE order; source hierarchy approved and recorded. No adapter implementation or live feed verification is claimed by this documentation entry.
+- **Owner instruction:** The owner clarified that their primary trading instrument is Hyperliquid BTC-USDC and ordered Nexus to prioritize Hyperliquid. Binance data must use the separate BTCUSDC perpetual instrument, not BTCUSDT, and only serve as fallback during Hyperliquid data problems.
+- **Binding source policy:** Hyperliquid BTC-USDC is the authoritative primary source for BTC candles, price action, market context and all Nexus trading signals while healthy. Binance BTCUSDC perpetual is a fallback-only source when Hyperliquid data is stale, unavailable or invalid. Binance must not influence signals while Hyperliquid is healthy.
+- **Failover requirements:** Label the active source and failover state; never silently blend venue data; never substitute BTCUSDT; validate recovered Hyperliquid data before failback. Verify exact native market identifiers and contract/quote conventions when implementing adapters.
+- **MOBE scope:** Unanimous ChatGPT/Claude/Gemini review is bypassed for this exact source-hierarchy order. Existing Phase 1.1 scope, task dependencies and safeguards remain; this does not authorize live order execution, production deployment or unrelated work.
+- **Implementation status:** Documentation/architecture decision only. No market-data adapter, feed, signal calculation or failover code has been implemented or verified as part of this order.

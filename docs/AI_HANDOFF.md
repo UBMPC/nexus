@@ -1,0 +1,189 @@
+# Nexus AI and Collaborator Handoff
+
+**Last reconciled:** 2026-12-10  
+**Purpose:** Let ChatGPT, Claude, Gemini or a human collaborator resume the project from GitHub without relying on conversational memory.
+
+> **Current-state correction (2026-12-10):** The later dated sections below supersede earlier snapshot statements that said the VPS, DNS or frontend deployment had not happened. The public frontend-only staging site is live at `https://nexus.ubmpc.com`; the owner confirmed the dashboard renders. GitHub Actions automatic staging deployment is now prepared but remains disabled pending the one-time setup in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md). PR #6 remains draft/unmerged and P11-13 remains In Progress.
+
+
+## 1. Read these first
+
+1. [PROJECT_RECORDS.md](PROJECT_RECORDS.md) — source-of-truth and recordkeeping rules.
+2. [MASTER_BLUEPRINT_V1.1.md](MASTER_BLUEPRINT_V1.1.md) — operative consolidated specification.
+3. [OWNER_REQUIREMENTS.md](OWNER_REQUIREMENTS.md) — owner constraints.
+4. [DECISION_REGISTER.md](DECISION_REGISTER.md) and [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) — settled decisions.
+5. [APPROVAL_REGISTER.md](APPROVAL_REGISTER.md) — what has and has not been authorized.
+6. [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) — unresolved gates.
+7. [TASK_BOARD.md](TASK_BOARD.md) and [PROJECT_HISTORY.md](PROJECT_HISTORY.md) — current progress and chronology.
+8. [docs/README.md](README.md) — documentation map.
+
+Before acting, verify the live GitHub branch, PR, commits and CI state. This handoff is a snapshot, not a substitute for live verification.
+
+## 2. Current state
+
+- Project: UBMPC Nexus Terminal; repository: `UBMPC/nexus`; intentionally public for independent collaborator review.
+- Phase: 1.1 foundation.
+- Active frontend work: branch `feat/p11-13-frontend-shell`, draft PR [#6](https://github.com/UBMPC/nexus/pull/6). Verify live branch/PR state before acting.
+- P11-13 status: **In Progress**, not Verified or Owner Accepted. PR #6 is still being refined; no merge, VPS access, DNS setup or deployment is authorized by the work recorded here.
+- Frontend: React + TypeScript + Vite; nine main navigation sections; persistent header bell opens a separate Notifications page; unfinished sections are explicit WIP placeholders; BTC empty states do not fabricate market prices, analysis, signals or performance. The Overview correctly says the terminal shell is in place, not that the application is already deployed or online.
+- Latest live PR head checked: `0ed91abb2481c4cfd57e07f722cb8b1eaa021ece`; [Frontend CI #125](https://github.com/UBMPC/nexus/actions/runs/48330159053) and [Python CI #191](https://github.com/UBMPC/nexus/actions/runs/48330159263) both passed. Frontend run completed all seventeen UI tests, TypeScript check, Vite production build, Playwright/Chromium installation and responsive/keyboard browser checks. Python run completed lock verification, Ruff lint/format, strict typing, environment smoke tests and dependency audit. Chromium confirmed no horizontal overflow at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px; mobile modal isolation, focus cycling, scroll lock/restoration, drawer/header separation, short-height sidebar/footer reachability, and immediate 2px focus outline.
+- Current expanded browser-test work: the script now adds 640px and 320px CSS reflow-width checks (equivalent layout widths for 200% and 400% zoom at a 1280px reference width) and computed contrast samples for the sidebar version, WIP placeholder footer, active navigation and Notifications empty state. These are narrow-layout equivalents, not browser-zoom UI automation, and the contrast samples are not a full rendered contrast audit.
+- Verification correction: Frontend CI #106 failed in the newly added test harness because it looked for `.placeholder-foot` on the Overview page. The same log confirmed the 2px keyboard focus outline and zero transition duration. The script now navigates to Settings before sampling WIP placeholder text. [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and [Python CI #174](https://github.com/UBMPC/nexus/actions/runs/48222524951) both passed; expanded reflow-width and targeted computed-contrast checks are verified.
+- The seventeen UI tests cover navigation structure and absence of unexplained status dots; keyboard skip navigation; mobile menu ARIA/focus behavior; modal focus containment including the in-dialog close button, background/skip-link accessibility isolation and backdrop exclusion; page-title updates; mobile/desktop breakpoint changes and focus restoration; background scroll lock/restoration; backdrop, Escape and in-dialog dismissal; switching to Notifications after the modal closes; distinct banner/main/content-information landmarks; clean accessible names without decorative glyphs; separate Notifications open/close and empty-inbox indicator; WIP/non-operational labels; and BTC no-fabrication plus explicit not-deployed status.
+- Mobile drawer begins below the persistent 62px header, has contained internal scrolling, moves focus into the drawer, traps Tab/Shift+Tab, restores focus on dismissal, closes on desktop breakpoint changes and restores menu focus when returning to mobile, and locks background document scrolling while open. Shared sidebar scrolls internally on short desktop/mobile viewports.
+- Consolidated source-level findings and automated evidence are in [FRONTEND_ACCESSIBILITY_AUDIT.md](FRONTEND_ACCESSIBILITY_AUDIT.md). The repeatable manual procedure is in [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md); it is prepared, not yet executed. This is not a full rendered-state contrast audit or manual browser/device review.
+- Remaining P11-13 acceptance is manual: browser zoom UI at 200%/400% and text resizing; visual review at desktop/tablet/mobile and short heights; desktop and mobile screen-reader review; real-device touch target/gesture review; comprehensive rendered contrast across gradients, transparency and interactive/status states; cross-browser/device checks. Independent technical review and explicit owner acceptance are also pending. Automated CI does not replace these checks.
+- Exact frontend dependencies are pinned in `frontend/package.json`; `frontend/package-lock.json` is committed and frontend CI uses `npm ci`.
+- No connected backend, live BTC feed, operational signals, trading, database or production deployment exists yet.
+- VPS: Contabo VPS purchased and credentials received. No SSH session, server hardening, runtime setup or deployment has occurred.
+- Domain: `nexus.ubmpc.com` has not been created/configured. Wait until deployment preparation requires it and notify the owner before DNS/VPS actions.
+- P11-06 backend modular-structure proposal is separate and remains gated pending required technical review and implementation authorization. Do not implement it as part of P11-13.
+- P11-01 and P11-02 are Owner Accepted; PRs #1 and #2 merged. PR #3 portability merged; PR #4 documentation record system merged. PR #5 backend structure remains separately gated; verify live PR state before relying on this snapshot.
+
+## 3. Product boundaries
+
+- Build the complete nine-section Terminal interface from the beginning.
+- Only BTC trading intelligence is the initial fully operational target.
+- All other asset classes and future capabilities must be visibly WIP until actually implemented and verified.
+- Never fabricate market prices, charts, signals, news, analysis, backtests or performance.
+- No live order execution in Phase 1.
+- The persistent header notification bell opens the Notifications page. Notifications is not a tenth main navigation item.
+- Risk sizing uses manually configurable trading capital for the explicitly selected account; connected wallet balances must not silently overwrite it.
+
+## 4. Infrastructure and access reality
+
+- The owner purchased a Contabo VPS: 6 vCPU, 12 GB RAM, 100 GB NVMe, Ubuntu 24.04, 300 Mbit/s and two snapshots. Region is EU; exact datacenter and full infrastructure suitability still need verification.
+- VPS credentials were received. No SSH connection, VNC session, hardening, software installation, database setup, application runtime or deployment has occurred.
+- Never ask the owner to paste root passwords, VNC passwords, private keys or tokens into chat or GitHub.
+- The assistant has no direct SSH shell into this VPS. Be truthful about this; do not claim server access or command execution.
+- Owner does not want Mac Terminal or local development dependencies. Prefer GitHub-hosted CI and browser/cloud workflows.
+- The subdomain `nexus.ubmpc.com` has not been created/configured. The separate company website at `ubmpc.com` must not be changed.
+- **Do not ask the owner to connect the VPS or create the subdomain yet.** Notify the owner when a concrete server task requires their connection, and separately when application deployment preparation requires DNS. Give exact, minimal instructions at that time.
+- Before VPS provisioning/deployment, reconcile provider/region/storage facts and verify same-provider object storage, cost and recovery constraints. No extra host/provider/paid service without separate owner approval.
+
+## 5. Governance — do not bypass
+
+- Owner is final authority.
+- Material design review follows the required ChatGPT/Claude/Gemini process; unanimous agreement is required where specified.
+- Separate owner Master Approval is required where specified. AI agreement is not owner authorization.
+- Phase 1.1 Master Approval covers the controlled Phase 1.1 task sequence only, subject to dependencies, safeguards and owner confirmation. It is not blanket production deployment or later-phase approval.
+- The 2026-12-07 explicit master order bypassed unanimous review only for establishing the documentation-record system. It did not waive unrelated review or implementation gates.
+- P11-06: owner approved the proposed structure, but that is not approval to implement it. ChatGPT review, Claude review of actual files, Gemini review, unanimous agreement and the applicable implementation authorization remain outstanding.
+- Never merge a draft PR, mark a task accepted, make purchases, configure production, enable production deployment credentials/workflows or expand scope without the applicable gate.
+
+## 6. Owner-selected requirements worth preserving
+
+- Critical-record RPO target: maximum 15 minutes, conditional on healthy WAL archiving and infrastructure.
+- RTO target: maximum 1 hour, to be measured by restore drills.
+- Same cloud provider for VPS and off-VPS object backups; no second cloud provider without separate approval.
+- Configurable export reminders in Settings and a dedicated Notifications page accessed through the persistent header bell; implementation remains subject to required review and Master Approval.
+- One external transactional email relay is allowed in principle, free tier preferred; no paid plan without approval and email failure must not disable internal notifications.
+- Audit records excluded from automatic deletion; manual protected override and second confirmation; deletion event retained as tombstone.
+- Unset retention categories remain “Not yet set” and are not automatically deleted.
+- 30-day soft-delete recovery, with restore and safeguarded early permanent deletion through Recently Deleted.
+- Scheduled retention runs automatically once configured, without percentage-based pause, with advance warnings and accurate counts/date ranges.
+- Backup retention is independent from live-data deletion and must preserve the minimum usable recovery chain.
+- See the canonical registers and blueprint for full detail; do not implement pending features just because requirements are recorded.
+
+## 7. Immediate next work
+
+1. Latest PR #6 head `4762be3f7db2cabc151df260ced185a3e7467f27` is green in Frontend CI #123 and Python CI #189. Continue only focused P11-13 review/fixes; avoid low-value cosmetic churn.
+2. Verify latest PR #6 CI after each relevant commit.
+3. Keep the committed `frontend/package-lock.json` and locked `npm ci` workflow reproducible; do not require the owner's Mac.
+4. Keep the passing Chromium/Playwright checks intact. The focus-outline assertion is resolved and passed in Frontend CI #100 and #108; move the remaining effort to manual browser zoom/reflow, visual review, screen-reader/device testing and comprehensive rendered contrast review.
+5. Keep all non-BTC and unimplemented pages as honest WIP placeholders.
+6. Update Task Board, Project History and relevant records with real commit/run evidence.
+7. Latest PR head `4762be3f7db2cabc151df260ced185a3e7467f27` passed Frontend CI #123 and Python CI #189. Historical Frontend failures #104–#107 were test-harness selector/page-state issues; see HIST-041. Manual acceptance procedure is prepared in FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md. Functional Chromium evidence remains #108/#174 on `c02eafa980296b1c39fc36adf69c93fcfc934643`. Recent Frontend failures #104–#107 were test-harness selector/page-state issues; #107 logs show the focus-outline assertion passed before a contrast sample failed because its quick-card target was absent. The corrected later run #108 passed. See HIST-20261209-041. Keep PR #6 draft until remaining real-browser/device review, required technical review and explicit owner acceptance are complete.
+
+## 8. When to involve the owner
+
+Tell the owner explicitly when:
+- VPS SSH access is genuinely required for a defined server task (first access should be used for access hardening and baseline work, not ad hoc deployment).
+- The `nexus.ubmpc.com` DNS record is needed for a prepared application deployment.
+- A decision, purchase, paid service, extra host/provider, production secret, deployment credential or production deployment requires their authorization.
+
+Do not ask for VPS access and DNS setup as one premature bundle. They are separate triggers and may occur at different stages.
+
+## 9. Documentation obligation
+
+Every material project discussion and outcome must be captured in GitHub in readable, linked form. Record:
+- What was discussed and the alternatives/concerns.
+- The exact owner decision, if any, and its scope.
+- What remains pending and who/what must resolve it.
+- Each AI's actual review verdict; never invent a missing review.
+- What was implemented, with PR/commit links.
+- What tests ran, their exact result and the tested commit.
+- Whether owner acceptance was explicitly given.
+
+Update [PROJECT_HISTORY.md](PROJECT_HISTORY.md) plus the relevant Decision, Requirement, Approval, Open Question and Task Board records. This repository—not model memory—is the durable project memory. Never put secrets or private infrastructure identifiers in it.
+
+
+## 10. Owner's current acceleration priority — frontend preview
+The owner wants to move quickly to connecting the Contabo VPS and seeing the Nexus interface in a browser. Prepare a minimal **frontend-only staging preview** as the next infrastructure milestone:
+- Do not implement backend modules, live feeds, authentication, database or trading as part of this preview.
+- First define the smallest secure staging deployment, server hardening baseline, rollback and exposure controls. Treat the public GitHub repository and branch contents as public.
+- Do not put VPS credentials in chat or GitHub. Obtain secrets through a safe owner-controlled method when SSH access is genuinely required.
+- Tell the owner before the first VPS connection and explain the exact task; DNS for `nexus.ubmpc.com` is a separate later trigger, not bundled prematurely.
+- Keep PR #6 draft until its required manual/independent review and explicit acceptance gates are resolved. A staging preview is not production acceptance or merge authorization.
+
+
+## 11. Frontend-only private VPS preview — prepared, not deployed
+See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner direction is to accelerate toward seeing the frontend on the Contabo VPS. The intended first preview binds the static site to VPS loopback and uses SSH local port forwarding, so it is not publicly exposed and does not require `nexus.ubmpc.com` DNS. The owner must initiate the first SSH connection using their locally held credentials; never request a password in chat. No VPS changes have yet been made. No backend, production deployment or PR merge is authorized by this preview plan.
+
+
+## 12. VPS access milestone — 2026-12-09
+- Owner installed Tabby on an M2 Mac and configured the saved Nexus VPS SSH profile using credentials entered locally (never shared in chat).
+- Initial SSH host-key prompt identified the key type as `ecdsa-sha2-nistp256`. The owner used the Contabo-provided VNC access to log into Ubuntu and ran `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub -E sha256`. The resulting fingerprint was compared with Tabby's ECDSA fingerprint; the owner then selected **Accept and Remember**.
+- Tabby now shows a green connected status. This records initial SSH access and host-key verification; it does not mean the server has been hardened or accepted for production.
+- Immediate next action: perform the read-only VPS baseline inspection using the command block in the current conversation. Review output before any installation, update, firewall, SSH, or service changes.
+- VNC was used only for independent host-key verification. Normal VPS administration will use Tabby. Keep credentials local; never add passwords, private keys or sensitive infrastructure details to this public repository.
+- No package installation, upgrade, firewall modification, SSH configuration change, DNS change, frontend deployment or production deployment has yet been performed.
+
+
+## 13. VPS baseline inspection — 2026-12-09
+- Read-only inspection was run through the established Tabby SSH session.
+- OS: Ubuntu 24.04.5 LTS, x86-64, kernel 6.8.0-155-generic.
+- Capacity: 11 GiB RAM, no swap configured, root filesystem 96 GiB total with 94 GiB available; boot and EFI partitions present. Load was 0.00 at inspection.
+- Tools: Python 3.12.3 and Git 2.43.0 installed; Docker not installed.
+- Listening sockets in captured output: systemd-resolved DNS only on loopback; SSH TCP 22 on all IPv4 and IPv6 interfaces. UFW status: inactive.
+- Assessment: minimal/lightly used initial server. SSH is externally listening while UFW is inactive; this needs a carefully staged firewall and SSH-hardening plan. This alone is not evidence of compromise.
+- Next read-only checks: effective sshd authentication settings, pending apt updates, time synchronization, unattended-upgrades, fail2ban service state, network addresses and routes.
+- No server changes have been made: no package installation/upgrade, firewall activation, user creation, SSH config modification, DNS or application deployment.
+
+
+## 14. Public frontend-only staging deployment — 2026-12-10
+
+**Current status: deployed and verified.** This section supersedes the earlier "not deployed", "DNS not configured", and private loopback/SSH-tunnel statements above, which are retained as historical context.
+
+- Owner directed that Nexus be accessible directly at `https://nexus.ubmpc.com`, with future frontend updates visible at that URL.
+- Spaceship DNS A record for host `nexus` points to the Contabo VPS. DNS resolution was confirmed from the VPS.
+- Nginx is installed, enabled and active. Its site configuration serves `/opt/nexus/frontend/dist` for `nexus.ubmpc.com`; the default site symlink was removed and the Nexus site is enabled.
+- The frontend was installed with `npm ci` and built successfully with `npm run build`. The served HTML title is "Nexus Terminal · UBMPC".
+- Certbot successfully installed a Let's Encrypt certificate and configured HTTPS/HTTP redirection for `nexus.ubmpc.com`.
+- Verification on 2026-12-10: HTTPS homepage returned HTTP 200; the built JavaScript and CSS assets each returned HTTP 200; `certbot renew --dry-run` reported all simulated renewals succeeded; Nginx status was `active`.
+- The deployment is a public **staging frontend only**. It is not production and does not provide a backend, API, live BTC feed, signals, database, paper trading or live trading.
+- The deployment does not merge PR #6, authorize backend implementation, satisfy manual accessibility acceptance, or constitute P11-13 owner acceptance.
+- Redeploy workflow: on the VPS, update the intended approved checkout, then run `cd /opt/nexus && git pull --ff-only && cd frontend && npm ci && npm run build`. Verify the homepage and assets afterward. Do not pull or deploy an unreviewed branch. Detailed record: [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
+- The previous private SSH-tunnel preview plan is retained but marked superseded in [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md).
+
+
+## 15. CI-gated automatic frontend staging deployment — 2026-12-10
+
+- Owner approved automatic publication to the existing public frontend-only staging site, to avoid repeated manual Tabby deployment.
+- Workflow: `.github/workflows/frontend.yml`, on `feat/p11-13-frontend-shell`.
+- A push that changes `frontend/**` runs the existing frontend CI suite. After locked install, UI tests, TypeScript check, production build and Playwright/Chromium browser checks pass, the build job uploads only the static build as a short-lived artifact. A separate deployment job downloads that artifact and receives the SSH key; build/test steps never receive deployment credentials.
+- Deployment remains disabled unless repository variable `NEXUS_STAGING_DEPLOY_ENABLED` is exactly `true`.
+- One-time setup requires an unprivileged `nexus-deploy` VPS account with no sudo, a dedicated SSH key, out-of-band verification/pinning of the VPS ECDSA host key, GitHub repository secret `NEXUS_STAGING_SSH_PRIVATE_KEY`, and variables `NEXUS_STAGING_HOST`, `NEXUS_STAGING_USER`, `NEXUS_STAGING_KNOWN_HOSTS` and `NEXUS_STAGING_DEPLOY_ENABLED`. Exact commands and verification are in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
+- Pull-request events, `main` pushes and documentation-only changes do not deploy. The deployment job is serialized and checks the current public branch head before using its artifact, skipping stale builds to prevent out-of-order publication. Deployment writes only the static frontend directory; no backend, database, production environment or trading component is touched.
+- **Not yet complete:** The VPS account/key has not yet been created, GitHub settings have not yet been populated, deployment has not been enabled, and no first automated deployment has been verified. Until then, staging remains on its already deployed version; manual recovery steps remain documented.
+- This does not merge PR #6, constitute P11-13 acceptance, authorize P11-06/backend implementation or approve production deployment.
+
+
+## 16. Latest owner MOBE order — BTC market-data hierarchy (2026-12-10)
+
+- **Binding decision:** Hyperliquid BTC-USDC is Nexus's authoritative primary BTC market-data source and the sole input to trading signals while its feed is healthy.
+- **Fallback:** Binance BTCUSDC perpetual only, and only when Hyperliquid data is stale, unavailable or invalid. Binance BTCUSDT is not an acceptable substitute.
+- Never silently blend candles, trades, order books, prices or indicators across the two venues. Clearly label active source/failover state and validate Hyperliquid recovery before failback.
+- When adapters are built, verify exact native market identifiers and contract/quote/collateral conventions rather than assuming symbol equivalence.
+- The owner issued MOBE for this exact source-hierarchy order, waiving unanimous ChatGPT/Claude/Gemini review within this scope. This does not expand Phase 1 scope or authorize live order execution or production deployment.
+- This is an approved architecture requirement, not evidence that a feed adapter, live data, signal engine or failover implementation exists. Keep these capabilities marked non-operational until built and tested.

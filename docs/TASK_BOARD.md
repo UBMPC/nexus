@@ -6,17 +6,17 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 |---|---|---|---|
 | P11-01 | Repository and documentation foundation | Owner Accepted | V1.1 authority/scope wording; V1.0 truncation provenance; DMC and configured-capital consistency; measurable exit criteria; unanimous reviews; merged PR #1 and commit `95f7bc0d3f98ce0091d2ad850751f97380d04ae1` |
 | P11-02 | Cloud Python development environment | Owner Accepted | Python 3.13 pin; reproducible `pyproject.toml` and committed `uv.lock`; pinned cloud CI; dependency audit; no local-device runtime/test dependency; CI runs #32 and #35 passed; owner accepted and PR #2 merged to main at `f90ffb3954c4c78bc78beedda43a34de832ac679` |
-| P11-03 | Select/provision initial VPS | Not Started | Verified provider/region/spec/cost/latency gate; no purchase without approval |
-| P11-04 | Secure server access | Not Started | SSH policy, key access, least privilege, tested recovery |
-| P11-05 | Server operating baseline | Not Started | Firewall, updates, time sync, storage, monitoring and health checks; repeatable/idempotent host baseline with provider-specific definitions isolated from application core |
-| P11-06 | Modular project structure | Not Started | Approved structure; no unnecessary empty/future modules |
+| P11-03 | Select/provision initial VPS and frontend staging | In Progress | Contabo VPS connected through Tabby; Ubuntu 24.04.5 baseline recorded; Nginx installed/active; `nexus.ubmpc.com` DNS and Let's Encrypt HTTPS configured; owner confirmed dashboard renders. Homepage and JS/CSS assets returned HTTP 200; Certbot dry-run renewal succeeded. GitHub Actions automatic static-frontend deployment workflow is committed on the active frontend branch and gated behind a dedicated non-root SSH account, pinned host key and repository settings. One-time VPS/GitHub setup and first successful automated deployment remain pending. This is staging only; backend, production readiness and trading integrations remain separate. See `docs/VPS_STAGING_DEPLOYMENT.md`. |
+| P11-04 | Secure server access | In Progress | Initial SSH connection established in Tabby; ECDSA host fingerprint independently checked through VNC. Remaining: dedicated non-root admin account, SSH key authentication, verify independent second login, then safely restrict root/password SSH access and test recovery. |
+| P11-05 | Server operating baseline | Ready for Inspection | Initial read-only baseline inspection is the next action; firewall, updates, time sync, storage, monitoring and health checks remain unassessed. | Firewall, updates, time sync, storage, monitoring and health checks; repeatable/idempotent host baseline with provider-specific definitions isolated from application core |
+| P11-06 | Modular project structure | Not Started | Proposed structure remains subject to required unanimous technical review and implementation authorization; no unnecessary empty/future modules |
 | P11-07 | Configuration management | Not Started | Validated config, safe defaults, secret separation |
 | P11-08 | Multi-asset instrument management | Not Started | Structured IDs; BTC operational boundary; other instruments clearly non-operational |
 | P11-09 | PostgreSQL and migrations | Not Started | Roles, schema, Alembic migrations, documented major-version compatibility, defined minimum usable base-backup/WAL recovery chain, portable restore and staging recovery test; owner confirmation of encryption-key custodian and offline recovery-copy location before backup implementation |
 | P11-10 | Logging and error handling | Not Started | Structured logs, redaction, correlation and tested failure paths |
 | P11-11 | Application controller | Not Started | Lifecycle, configuration, dependency and health orchestration |
 | P11-12 | Initial API endpoints | Not Started | Versioned, validated, authenticated endpoints and API tests |
-| P11-13 | Complete frontend shell | Not Started | Nine navigable sections, responsive shell, WIP boundaries, bell-to-notifications page |
+| P11-13 | Complete frontend shell | In Progress | React/TypeScript/Vite shell with nine-section navigation, separate header-bell Notifications page, explicit WIP boundaries and BTC no-fabrication states. Seventeen Vitest + React Testing Library tests cover navigation, accessible names/landmarks, skip link, page titles, modal drawer focus containment/restoration, background and skip-link isolation, backdrop exclusion, breakpoint changes, scroll lock, dismissal paths, Notifications, WIP labels and BTC empty states. Focus-visible styling now gives an immediate 2px outline with transitions disabled. [Frontend CI #100](https://github.com/UBMPC/nexus/actions/runs/48221038663) and [Python CI #166](https://github.com/UBMPC/nexus/actions/runs/48221038619) passed; Chromium confirmed no horizontal overflow at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px, modal isolation, focus cycling, scroll lock/restoration, short-height sidebar/footer reachability and visible focus. Expanded Playwright checks add 640px/320px reflow-width tests (200%/400%-equivalent widths) and computed contrast samples for sidebar/version, WIP placeholder footer, active navigation and Notifications empty state. Frontend CI #106 failed only because the new test queried `.placeholder-foot` while Overview was displayed; logs showed the actual keyboard outline passed. The test now navigates to Settings before sampling WIP text. [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and [Python CI #174](https://github.com/UBMPC/nexus/actions/runs/48222524951) both passed on corrected test commit `c02eafa980296b1c39fc36adf69c93fcfc934643`. The expanded automated checks are now verified. Later real browser zoom UI, rendered contrast across gradients/transparency/all states, screen-reader testing on desktop and mobile, real-device touch testing, independent technical review and explicit owner acceptance remain pending. See [Frontend Accessibility and Responsive Review](FRONTEND_ACCESSIBILITY_AUDIT.md), HIST-20261209-038 through HIST-20261209-040. The live PR #6 head `0ed91abb2481c4cfd57e07f722cb8b1eaa021ece` passed [Frontend CI #125](https://github.com/UBMPC/nexus/actions/runs/48330159053) and [Python CI #191](https://github.com/UBMPC/nexus/actions/runs/48330159263). These latest runs validate the current PR head; they do not replace manual browser/device acceptance. |
 | P11-14 | Environment separation | Not Started | Dev/staging/prod isolation and promotion controls; production runtime secrets and data remain outside public GitHub; GitHub production deployment credentials, production environment secrets and any production deployment workflow are prohibited unless separately approved by the owner |
 | P11-15 | Deployment/startup procedures | Not Started | Idempotent reproducible deploy, systemd startup/recovery, provider-specific deployment definitions isolated, documented migration/rollback runbook and rehearsal evidence from an owner-approved staging environment; any additional host or paid resource requires separate approval, otherwise rehearsal remains gated |
 | P11-16 | Automated tests | Not Started | Backend/frontend test suites and CI or equivalent repeatable runner |
@@ -45,6 +45,13 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - [Run #35](https://github.com/UBMPC/nexus/actions/runs/47463581286) passed on final PR head `be105be1556e0d81542b74ba4f64c42fa4810f99` (run ID `47463581286`), including lock verification, locked dependency installation, Ruff, strict mypy, pytest and pip-audit.
 - On 2026-12-05, the owner replied “ok” to the explicit request to accept P11-02 and approve merging PR #2. PR #2 was squash-merged to `main` at [commit `f90ffb3954c4c78bc78beedda43a34de832ac679`](https://github.com/UBMPC/nexus/commit/f90ffb3954c4c78bc78beedda43a34de832ac679). This task is Owner Accepted.
 
+## P11-13 initial implementation record (historical snapshot — 2026-12-08; superseded by the current Task Board row and later dated entries)
+- 2026-12-08: Started the independent frontend-shell task on branch `feat/p11-13-frontend-shell`.
+- Added the React/TypeScript/Vite application entry point, nine-section navigation, responsive dark terminal layout, separate notification inbox view and explicit WIP pages.
+- The BTC overview intentionally displays unavailable states rather than simulated market values or operational claims.
+- This is an initial code scaffold only. GitHub Actions type-check and production build passed on earlier PR head `c08b363cbc45428150898c4614fa32f82f058634` (Frontend run #2, run ID `48118203469`) and again on source commit `5fc9b36a2003610435dde396a70a148f9e23cdb8` (Frontend run #8, [run ID `48121460075`](https://github.com/UBMPC/nexus/actions/runs/48121460075)). Frontend run #9 and Python CI run #75 both passed on source commit `3c45ff76410564e393976f444a7e6d3fbc9ee45b`; subsequent commits are documentation-only. Dependency lockfile generation, automated UI tests, technical review and owner acceptance remain outstanding.
+- No backend, VPS, deployment, credentials, market-data integration or live-trading capability was changed.
+
 ## Portability acceptance evidence
 - Core application/domain modules have no provider SDK or provider-specific CLI dependencies.
 - Host/provider-specific provisioning and operational settings are isolated in version-controlled deployment definitions.
@@ -64,3 +71,97 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - No dependent deployment until infrastructure, time, backup and security verification gates are documented.
 - No paid subscriptions, second cloud provider or purchase without explicit approval.
 - No production deployment of unverified changes.
+
+
+### P11-13 keyboard skip-navigation refinement — 2026-12-08
+- Added a visible-on-focus “Skip to main content” link so keyboard users can bypass repeated navigation; the main content target is programmatically focusable.
+- Added a regression test for the link destination and focusable target. Frontend CI run #34 (ID `48126821922`) passed on source commit `6c10021d905a2d82a676315e88ab83093bdd50c4`, including all eight UI tests, TypeScript checking and production build. Python CI run #100 (ID `48126822014`) also passed on that source commit.
+- P11-13 remains In Progress. Visual/responsive review, broader accessibility review, independent technical review and explicit owner acceptance remain outstanding.
+
+
+### P11-13 mobile header/sidebar layering refinement — 2026-12-08
+- Responsive review found that the open mobile sidebar occupied the same top area as the persistent header, potentially covering the menu control used to close it.
+- Adjusted the mobile sidebar to begin below the 62px header; the backdrop already begins at the same boundary. This keeps the persistent header/menu control accessible while the navigation drawer is open.
+- Change is committed; CI verification for this latest CSS commit is pending. P11-13 remains In Progress.
+
+
+### P11-13 desktop short-viewport refinement — 2026-12-08
+- **Finding/change:** Source review found the shared desktop sidebar did not have its own overflow handling at short viewport heights, even though mobile navigation did. Added vertical overflow and contained scroll behavior to the base sidebar rule so desktop and mobile can both reach every navigation item and the sidebar footer when the viewport is short.
+- **Implementation:** Commit `81d643489ec8bdee22d7a096ab706cac4a3b1d7a` on `feat/p11-13-frontend-shell`.
+- **Verification:** This exact commit passed [Frontend CI #45](https://github.com/UBMPC/nexus/actions/runs/48153086323) and [Python CI #111](https://github.com/UBMPC/nexus/actions/runs/48153086391). Frontend CI confirmed all eight UI tests passed, TypeScript checking passed, and the Vite production build completed. Python CI completed successfully. Both workflows tested source commit `81d643489ec8bdee22d7a096ab706cac4a3b1d7a`.
+- **Status:** P11-13 remains In Progress; PR #6 remains open/draft. Real-browser visual review, broader accessibility review, technical review and owner acceptance remain pending.
+
+
+### P11-13 mobile navigation focus management — 2026-12-08
+- **Finding/change:** Keyboard and assistive-technology review found that opening the mobile navigation did not move keyboard focus into the drawer, and dismissing it did not consistently return focus to the menu control. The first navigation item now receives focus when the drawer opens; Escape and backdrop dismissal return focus to the menu button. Selecting a section from the drawer also returns focus to the menu control.
+- **Implementation:** App commit `7e5ffc2c5de5b46a83e03d4ff76f0cd1c01fe41a`; regression assertions added in `977b963bfd1a39b992726405fb9616edc063eb58`.
+- **Verification:** Exact source commit `977b963bfd1a39b992726405fb9616edc063eb58` passed [Frontend CI run #48](https://github.com/UBMPC/nexus/actions/runs/48153586877) and [Python CI run #114](https://github.com/UBMPC/nexus/actions/runs/48153586858). Frontend logs confirm locked npm install, eight passing UI tests, TypeScript check and Vite production build. Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. Automated focus regression assertions pass; real-browser/device review and full accessibility review remain outstanding.
+
+
+### P11-13 mobile navigation focus containment — 2026-12-08
+- **Finding/change:** Further keyboard review found that focus was restored on drawer open/close but could still tab out of the open mobile navigation into page controls behind the backdrop. The open drawer now exposes modal-dialog semantics and traps forward/backward Tab navigation between the first and last navigation items. Escape and backdrop dismissal continue to close it and restore focus to the menu control.
+- **Implementation:** App change `cc791dba5076c9f42290e56d35af7f8e13feca47`; regression test commit `39eac6991bcf39562a39906d2149dc1944a60775`.
+- **Verification:** Exact test/source commit `39eac6991bcf39562a39906d2149dc1944a60775` passed [Frontend CI run](https://github.com/UBMPC/nexus/actions/runs/48158870746) and [Python CI run](https://github.com/UBMPC/nexus/actions/runs/48158870731). Frontend logs confirm nine passing UI tests, TypeScript checking and Vite production build. Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. Automated keyboard-focus containment checks pass; real-browser keyboard/screen-reader/device review remains outstanding.
+
+
+### P11-13 mobile drawer background scroll lock — 2026-12-08
+- **Finding/change:** While the mobile navigation drawer was open, the underlying page could still scroll. The drawer effect now saves the body's prior inline overflow value, sets `overflow: hidden` while open, and restores the prior value on cleanup/close.
+- **Implementation:** App commit `872a49a019a408bc1dc8b9503ecb6077bff55179`; regression test commit `c736744cd9224fac811968a46cf50e31fc9365e2`.
+- **Verification:** Exact source/test commit `c736744cd9224fac811968a46cf50e31fc9365e2` passed [Frontend CI](https://github.com/UBMPC/nexus/actions/runs/48159234836) and [Python CI](https://github.com/UBMPC/nexus/actions/runs/48159234804). Frontend logs confirm ten passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. Automated scroll-lock and restoration test passes; real-browser mobile Safari/Chrome scroll behavior still requires device review.
+
+
+### P11-13 empty-inbox notification indicator correction — 2026-12-08
+- **Finding/change:** The header bell displayed a static unread indicator even though the Notifications page explicitly reported an empty inbox and no connected notification services. Removed the dot and its unused CSS so the interface does not imply an unread alert that does not exist. Added a regression assertion to the Notifications page test.
+- **Implementation:** App commit `0d85da39be808ae927cf0d0e432eea1af62123a9`, test commit `84216c8e3dd04fdf4cfb2a0176525361a15d8442`, CSS cleanup commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`.
+- **Verification:** Exact latest source commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a` passed [Frontend CI](https://github.com/UBMPC/nexus/actions/runs/48159555679) and [Python CI](https://github.com/UBMPC/nexus/actions/runs/48159555673). Frontend logs confirm ten passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
+- **Status:** P11-13 remains In Progress. Empty inbox no longer visually claims an unread item. Real-browser/device visual review remains outstanding.
+
+
+### P11-13 CI failure-notification clarification — 2026-12-09
+- Recent GitHub "run failed" notifications correspond to historical Frontend CI runs #104–#107 during iterative development of the Chromium browser-check script. They failed in the browser-check test step due to test-harness selector/page-state assumptions; inspected #107 log confirms the keyboard focus outline assertion passed before a contrast sample failed because the selected quick-card description was absent from the current page.
+- The browser-check issue was corrected; expanded browser checks passed in Frontend CI #108 and Python CI #174. The latest documentation commit `4ba0f567311b81c5ad4b47476c68702d9553fff7` passed Frontend CI #121 and Python CI #187.
+- These emails do not indicate a production outage or Python/backend failure. GitHub retains and may notify about each historical failed run after later commits turn the branch green. Manual device/accessibility acceptance remains outstanding. See HIST-20261209-041.
+
+
+### P11-13 latest PR-head verification and manual acceptance preparation — 2026-12-09
+- Latest PR head `5fb6f53ec148abe26465d9fb2b04b8cab3df3c57` passed Frontend CI #122 and Python CI #188. Frontend: [#122](https://github.com/UBMPC/nexus/actions/runs/48327355457); Python: [#188](https://github.com/UBMPC/nexus/actions/runs/48327355080).
+- Frontend completed all seventeen UI tests, TypeScript check, Vite production build and Chromium responsive/keyboard/reflow/targeted computed-contrast checks. No failed steps in this run.
+- Added `docs/FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md` with repeatable owner/reviewer procedures and an evidence template for browser zoom, visual review, keyboard, screen readers, touch devices, rendered contrast and cross-browser checks.
+- The guide is preparation only. No manual test, independent review or owner acceptance is claimed complete. P11-13 remains In Progress; PR #6 remains draft/unmerged.
+
+
+### P11-13 latest branch-head verification — 2026-12-09
+- **Tested PR head:** `4762be3f7db2cabc151df260ced185a3e7467f27`.
+- **Frontend CI #123:** Passed — locked install, seventeen UI tests, TypeScript, Vite production build, pinned Playwright + Chromium installation, responsive and keyboard browser checks.
+- **Python CI #189:** Passed — dependency-lock verification, locked install, Ruff lint/format, strict typing, environment smoke tests and dependency vulnerability audit.
+- **Remaining:** Manual acceptance guide not yet executed; independent technical review and explicit owner acceptance remain required. PR #6 remains draft/unmerged.
+- **Next preparation:** Define a frontend-only, non-production VPS staging task so the owner can inspect the visual interface. VPS access and DNS are separate steps; do not request DNS before a deployment-ready hostname/HTTPS plan. No backend or P11-06 work is authorized by this staging objective.
+
+
+### P11-13 frontend-only VPS preview preparation — 2026-12-09
+- **Owner direction:** Accelerate toward connecting the Contabo VPS and seeing the Nexus interface in a browser.
+- **Plan:** [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md) defines a static-only private preview bound to VPS loopback and viewed through an SSH local port-forward. This avoids exposing an unfinished shell publicly and avoids premature DNS.
+- **Next owner action:** Establish the first SSH session using an SSH client and the Contabo credentials stored locally; do not send passwords in chat. ChatGPT will guide baseline inspection and hardening.
+- **Scope:** No backend, database, live data, authentication, trading, production deployment, public listener or DNS change. PR #6 remains draft; preview does not imply owner acceptance or merge authorization.
+
+
+### P11-04 / P11-05 — Initial VPS baseline inspection — 2026-12-09
+- **Access:** Tabby SSH connected; ECDSA host fingerprint independently verified through Contabo VNC.
+- **Observed OS:** Ubuntu 24.04.5 LTS, x86-64, kernel 6.8.0-155-generic.
+- **Observed capacity:** 11 GiB RAM; no swap; root filesystem 96 GiB total / 94 GiB available; boot and EFI partitions present; system load 0.00 at inspection.
+- **Observed tools:** Python 3.12.3 and Git 2.43.0 present; Docker absent.
+- **Network/security observations:** SSH listens on TCP 22 on all IPv4 and IPv6 interfaces; UFW reports inactive. No other non-loopback listener appeared in the captured `ss -tulpn` output.
+- **Interpretation:** Fresh/lightly used server baseline; exposed SSH plus inactive host firewall requires deliberate hardening. This is not evidence of compromise.
+- **Next:** Read-only inspection of effective SSH authentication policy, pending updates, time synchronization, unattended-upgrades, fail2ban, interface addresses and routing. No firewall, SSH, package or account changes until these results are reviewed and a recovery-safe sequence is prepared.
+- **Not done:** No package installation/upgrade, account creation, firewall activation, SSH configuration change, DNS or deployment.
+
+
+## P11-03 automatic staging deployment preparation — 2026-12-10
+- Owner approved automatic publication to the existing public frontend-only staging site, to avoid repeated manual Tabby deployment steps.
+- Added a gated, separate deployment job to `.github/workflows/frontend.yml`. It runs only on pushes to `feat/p11-13-frontend-shell`, only after the existing full frontend test/build/Playwright checks pass, and only when `NEXUS_STAGING_DEPLOY_ENABLED=true`. The deploy job is serialized and checks that its commit is still the branch head before publication.
+- Deployment uses a dedicated unprivileged `nexus-deploy` SSH account, strict pinned host-key verification and a write-only target directory for static frontend files; no root SSH or sudo is granted to the deployment account. Build/test and deploy are separate jobs: the deployment key is never exposed to npm, UI tests or Playwright, and the deploy job downloads only the built static artifact.
+- PR events, `main` pushes and documentation-only changes do not deploy. This does not merge PR #6 or authorize production deployment.
+- **Current state:** workflow and runbook committed; automatic deployment remains disabled until the owner completes the one-time VPS account/key setup, verifies the SSH host-key fingerprint, and adds the required GitHub repository secret/variables. First automated deployment and rollback/recovery verification remain outstanding.
