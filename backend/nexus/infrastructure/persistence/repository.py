@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from nexus.domain.market_data import MarketSnapshot
 from nexus.domain.risk import RiskDecision
 from nexus.domain.signals import TradingSignal
-from nexus.infrastructure.persistence.models import CandleRecord, SignalRecord
+from nexus.infrastructure.persistence.models import CandleRecord, MarketQuoteRecord, SignalRecord
 
 
 class MarketRepository:
@@ -74,6 +74,35 @@ class MarketRepository:
                     risk_approved=risk.approved,
                     risk_reason=risk.reason,
                     position_size=risk.position_size,
+                )
+            )
+            session.commit()
+
+
+    def save_quote(self, snapshot: MarketSnapshot) -> None:
+        if (
+            snapshot.best_bid is None
+            or snapshot.best_ask is None
+            or snapshot.bid_depth is None
+            or snapshot.ask_depth is None
+        ):
+            raise ValueError("Validated order-book data is required for quote persistence")
+        identity = (
+            f"{snapshot.instrument}|{snapshot.source}|{snapshot.received_at.isoformat()}"
+        )
+        quote_id = hashlib.sha256(identity.encode()).hexdigest()
+        with self.sessions() as session:
+            session.merge(
+                MarketQuoteRecord(
+                    id=quote_id,
+                    instrument=snapshot.instrument,
+                    source=snapshot.source,
+                    received_at=snapshot.received_at,
+                    mid_price=snapshot.mid_price,
+                    best_bid=snapshot.best_bid,
+                    best_ask=snapshot.best_ask,
+                    bid_depth=snapshot.bid_depth,
+                    ask_depth=snapshot.ask_depth,
                 )
             )
             session.commit()
