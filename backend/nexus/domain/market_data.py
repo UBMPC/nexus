@@ -43,6 +43,17 @@ class MarketSnapshot:
     received_at: datetime
     mid_price: float
     candles: tuple[Candle, ...]
+    best_bid: float | None = None
+    best_ask: float | None = None
+    bid_depth: float | None = None
+    ask_depth: float | None = None
+
+    @property
+    def book_imbalance(self) -> float | None:
+        if self.bid_depth is None or self.ask_depth is None:
+            return None
+        total = self.bid_depth + self.ask_depth
+        return (self.bid_depth - self.ask_depth) / total if total > 0 else None
 
     def validate(self, now: datetime | None = None) -> None:
         now = now or utc_now()
@@ -52,6 +63,17 @@ class MarketSnapshot:
             raise ValueError("Invalid market-data receipt timestamp")
         if not isfinite(self.mid_price) or self.mid_price <= 0:
             raise ValueError("Invalid market mid price")
+        book = (self.best_bid, self.best_ask, self.bid_depth, self.ask_depth)
+        if any(value is not None for value in book):
+            if any(value is None for value in book):
+                raise ValueError("Order-book snapshot is incomplete")
+            bid, ask, bid_size, ask_size = book
+            if bid is None or ask is None or bid_size is None or ask_size is None:
+                raise ValueError("Order-book snapshot is incomplete")
+            if bid <= 0 or ask < bid or bid_size < 0 or ask_size < 0:
+                raise ValueError("Order-book values are invalid")
+            if not bid <= self.mid_price <= ask:
+                raise ValueError("Mid price is outside the best bid/ask")
         if len(self.candles) < 30:
             raise ValueError("Insufficient candle history")
         previous: datetime | None = None
@@ -61,7 +83,7 @@ class MarketSnapshot:
                 raise ValueError("Candle timestamps are not strictly increasing")
             previous = candle.timestamp
         if (now - self.candles[-1].timestamp).total_seconds() > 120:
-            raise ValueError("Latest candle is stale")
+            raise ValueError("Latest completed candle is stale")
 
 
 @dataclass(frozen=True, slots=True)
