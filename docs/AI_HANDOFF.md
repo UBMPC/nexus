@@ -54,11 +54,11 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 ## 4. Infrastructure and access reality
 
 - The owner purchased a Contabo VPS: 6 vCPU, 12 GB RAM, 100 GB NVMe, Ubuntu 24.04, 300 Mbit/s and two snapshots. Region is EU; exact datacenter and full infrastructure suitability still need verification.
-- VPS credentials were received. No SSH connection, VNC session, hardening, software installation, database setup, application runtime or deployment has occurred.
+- VPS access was established through Tabby. Ubuntu 24.04.5 baseline inspected; Nginx installed/active; public frontend-only staging and HTTPS are live. Dedicated non-root frontend deploy account/key and GitHub settings are configured; first automatic deployment passed in run #160. Backend runtime and PostgreSQL are not yet installed/deployed.
 - Never ask the owner to paste root passwords, VNC passwords, private keys or tokens into chat or GitHub.
 - The assistant has no direct SSH shell into this VPS. Be truthful about this; do not claim server access or command execution.
 - Owner does not want Mac Terminal or local development dependencies. Prefer GitHub-hosted CI and browser/cloud workflows.
-- The subdomain `nexus.ubmpc.com` has not been created/configured. The separate company website at `ubmpc.com` must not be changed.
+- `nexus.ubmpc.com` is configured in Spaceship DNS and points to the VPS. The separate company website at `ubmpc.com` remains unchanged.
 - The owner already connected the VPS through Tabby and configured the staging subdomain. Ask for Tabby actions only when a concrete backend/PostgreSQL deployment task requires them; give exact, minimal instructions.
 - Before VPS provisioning/deployment, reconcile provider/region/storage facts and verify same-provider object storage, cost and recovery constraints. No extra host/provider/paid service without separate owner approval.
 
@@ -68,7 +68,8 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 - Material design review follows the required ChatGPT/Claude/Gemini process; unanimous agreement is required where specified.
 - Separate owner Master Approval is required where specified. AI agreement is not owner authorization.
 - Phase 1.1 Master Approval covers the controlled Phase 1.1 task sequence only, subject to dependencies, safeguards and owner confirmation. It is not blanket production deployment or later-phase approval.
-- The 2026-12-07 explicit master order bypassed unanimous review only for establishing the documentation-record system. It did not waive unrelated review or implementation gates.
+- The 2026-12-07 master order bypassed unanimous review only for establishing the documentation-record system.
+- The owner subsequently issued MOBE on 2026-12-10 for the exact initial BTC intelligence system scope. That order bypasses unanimous ChatGPT/Claude/Gemini review and routine milestone pauses within that scope, as recorded in DEC-022/APR-011. It does not authorize live orders, production trading, unrelated scope, new providers/paid services or removal of material data/risk safeguards.
 - P11-06: owner approved the proposed structure, but that is not approval to implement it. ChatGPT review, Claude review of actual files, Gemini review, unanimous agreement and the applicable implementation authorization remain outstanding.
 - Never merge a draft PR, mark a task accepted, make purchases, configure production, enable production deployment credentials/workflows or expand scope without the applicable gate.
 
