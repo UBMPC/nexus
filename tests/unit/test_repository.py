@@ -14,8 +14,14 @@ from nexus.infrastructure.persistence.repository import MarketRepository
 def make_snapshot() -> MarketSnapshot:
     now = datetime.now(UTC)
     candles = tuple(
-        Candle(now - timedelta(minutes=39 - index), 100 + index, 102 + index,
-               99 + index, 101 + index, 10 + index)
+        Candle(
+            now - timedelta(minutes=39 - index),
+            100 + index,
+            102 + index,
+            99 + index,
+            101 + index,
+            10 + index,
+        )
         for index in range(40)
     )
     return MarketSnapshot("hyperliquid", "BTC-USDC-PERP", now, 140.0, candles)
