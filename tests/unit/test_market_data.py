@@ -5,8 +5,7 @@ import pytest
 from nexus.domain.market_data import Candle, MarketSnapshot
 
 
-def sample_candles() -> tuple[Candle, ...]:
-    now = datetime.now(UTC)
+def sample_candles(now: datetime) -> tuple[Candle, ...]:
     return tuple(
         Candle(
             now - timedelta(minutes=39 - index),
@@ -23,7 +22,7 @@ def sample_candles() -> tuple[Candle, ...]:
 def test_validates_top_of_book_and_computes_imbalance() -> None:
     now = datetime.now(UTC)
     snapshot = MarketSnapshot(
-        "hyperliquid", "BTC-USDC-PERP", now, 100.0, sample_candles(),
+        "hyperliquid", "BTC-USDC-PERP", now, 100.0, sample_candles(now),
         99.9, 100.1, 60.0, 40.0,
     )
 
