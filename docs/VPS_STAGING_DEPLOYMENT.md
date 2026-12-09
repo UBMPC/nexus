@@ -49,6 +49,12 @@ sudo ssh-keygen -t ed25519 -a 64 -f /root/nexus-staging-deploy -N '' -C github-a
 sudo install -m 600 -o nexus-deploy -g nexus-deploy /root/nexus-staging-deploy.pub /home/nexus-deploy/.ssh/authorized_keys
 sudo chown -R nexus-deploy:nexus-deploy /home/nexus-deploy/.ssh
 
+# Ensure the remote rsync receiver used by GitHub Actions is installed.
+if ! command -v rsync >/dev/null 2>&1; then
+  sudo apt-get update
+  sudo apt-get install -y rsync
+fi
+
 # Give the deploy account write access to the static build, while Nginx (www-data) can read it.
 sudo chown -R nexus-deploy:www-data /opt/nexus/frontend/dist
 sudo find /opt/nexus/frontend/dist -type d -exec chmod 2775 {} +
@@ -88,7 +94,7 @@ Do not create a GitHub secret for the host fingerprint or put any private key in
 ### Deployment permissions and limits
 
 - The `nexus-deploy` account has no sudo privilege. Its SSH key is dedicated to staging publication; it is not a root/server-administration credential.
-- The workflow uses strict SSH host-key checking; it does not trust an unverified `ssh-keyscan` result at runtime.
+- The workflow uses strict SSH host-key checking; it does not trust an unverified `ssh-keyscan` result at runtime. The VPS must have `rsync` installed for the static-file transfer.
 - The workflow has read-only GitHub repository permissions. It receives the deploy key only in the gated staging steps on pushes to the named frontend branch.
 - The deployment target is only the existing static directory. No backend service, database, application secret, production host or live trading component is touched.
 - Automatic deployment does not merge PR #6 or mark P11-13 accepted. It only publishes the current frontend branch to the already-approved public staging preview.
