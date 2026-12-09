@@ -8,7 +8,6 @@ from typing import Literal
 
 from nexus.domain.market_data import Candle
 
-
 MarketRegime = Literal["TRENDING_UP", "TRENDING_DOWN", "RANGING", "TRANSITIONAL", "INSUFFICIENT_DATA"]
 
 
