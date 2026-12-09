@@ -64,7 +64,29 @@ def upgrade() -> None:
     )
 
 
+    op.create_table(
+        "market_quotes",
+        sa.Column("id", sa.String(length=64), primary_key=True),
+        sa.Column("instrument", sa.String(length=64), nullable=False),
+        sa.Column("source", sa.String(length=24), nullable=False),
+        sa.Column("received_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("mid_price", sa.Float(), nullable=False),
+        sa.Column("best_bid", sa.Float(), nullable=False),
+        sa.Column("best_ask", sa.Float(), nullable=False),
+        sa.Column("bid_depth", sa.Float(), nullable=False),
+        sa.Column("ask_depth", sa.Float(), nullable=False),
+    )
+    op.create_index(
+        "ix_market_quotes_instrument_source_time",
+        "market_quotes",
+        ["instrument", "source", "received_at"],
+    )
+
+
 def downgrade() -> None:
+
+    op.drop_index("ix_market_quotes_instrument_source_time", table_name="market_quotes")
+    op.drop_table("market_quotes")
     op.drop_index("ix_signals_instrument_generated", table_name="signals")
     op.drop_table("signals")
     op.drop_index("ix_market_candles_instrument_source_time", table_name="market_candles")
