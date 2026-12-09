@@ -37,6 +37,7 @@ class MarketService:
         self.persistence_healthy = False
         self.persistence_error: str | None = None
         self._last_persisted_key: tuple[str, datetime] | None = None
+        self._last_analysis_key: tuple[str, datetime] | None = None
         self.sources = SourceManager(stale_after_seconds=stale_after_seconds)
         self._lock = asyncio.Lock()
         self.last_poll_at: datetime | None = None
@@ -76,6 +77,10 @@ class MarketService:
             self.latest_signal = None
             self.latest_risk = None
             return
+        key = (snapshot.source, snapshot.candles[-1].timestamp)
+        if key == self._last_analysis_key:
+            return
+        self._last_analysis_key = key
         self.latest_signal = generate_signal(snapshot, calculate_indicators(snapshot.candles))
         self.latest_risk = evaluate_risk(self.latest_signal, self.risk_config)
 
