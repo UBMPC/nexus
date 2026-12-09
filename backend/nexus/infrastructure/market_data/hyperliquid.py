@@ -46,7 +46,9 @@ class HyperliquidAdapter:
                 snapshot.validate(now)
                 return snapshot
             except (ValueError, TypeError):
-                LOGGER.warning("Hyperliquid WebSocket snapshot failed validation; using REST repair")
+                LOGGER.warning(
+                    "Hyperliquid WebSocket snapshot failed validation; using REST repair"
+                )
         return await self._fetch_rest_snapshot(limit)
 
     async def run_stream(self, limit: int = 500) -> None:
@@ -95,7 +97,14 @@ class HyperliquidAdapter:
             except asyncio.CancelledError:
                 self._stream_connected = False
                 raise
-            except (OSError, TimeoutError, WebSocketException, ValueError, TypeError, KeyError) as error:
+            except (
+                OSError,
+                TimeoutError,
+                WebSocketException,
+                ValueError,
+                TypeError,
+                KeyError,
+            ) as error:
                 self._stream_connected = False
                 self._stream_error = str(error)
                 LOGGER.warning(
@@ -131,9 +140,7 @@ class HyperliquidAdapter:
             return
         self._stream_last_message_at = now
 
-    def _accept_stream_candle(
-        self, data: dict[str, Any], now: datetime, limit: int
-    ) -> None:
+    def _accept_stream_candle(self, data: dict[str, Any], now: datetime, limit: int) -> None:
         close_time_ms = int(data["T"])
         if close_time_ms > int(now.timestamp() * 1000):
             return
@@ -163,7 +170,9 @@ class HyperliquidAdapter:
         best_ask = float(asks[0]["px"])
         bid_depth = sum(float(level["sz"]) for level in bids[:5])
         ask_depth = sum(float(level["sz"]) for level in asks[:5])
-        book_time = datetime.fromtimestamp(int(data.get("time", now.timestamp() * 1000)) / 1000, UTC)
+        book_time = datetime.fromtimestamp(
+            int(data.get("time", now.timestamp() * 1000)) / 1000, UTC
+        )
         age_seconds = (now - book_time).total_seconds()
         if age_seconds < -2 or age_seconds > 10:
             return
