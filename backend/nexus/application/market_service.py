@@ -56,7 +56,7 @@ class MarketService:
                 self._recalculate()
                 await self._persist_if_new(fallback_snapshot)
                 return fallback_snapshot
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self.last_poll_error = (
                     f"{self.last_poll_error or ''}; Binance fallback: {type(exc).__name__}: {exc}"
                 )[:500]
@@ -84,7 +84,7 @@ class MarketService:
             self._last_persisted_key = key
             self.persistence_healthy = True
             self.persistence_error = None
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self.persistence_healthy = False
             self.persistence_error = f"{type(exc).__name__}: {exc}"[:300]
 
