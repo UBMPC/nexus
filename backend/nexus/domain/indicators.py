@@ -101,19 +101,11 @@ def calculate_indicators(
     volume_ratio = volumes[-1] / baseline if baseline > 0 else 0.0
     five_minute = resample_candles(candles, 5)
     fifteen_minute = resample_candles(candles, 15)
-    ema_5m_fast = (
-        ema([c.close for c in five_minute], 9) if len(five_minute) >= 21 else None
-    )
-    ema_5m_slow = (
-        ema([c.close for c in five_minute], 21) if len(five_minute) >= 21 else None
-    )
+    ema_5m_fast = ema([c.close for c in five_minute], 9) if len(five_minute) >= 21 else None
+    ema_5m_slow = ema([c.close for c in five_minute], 21) if len(five_minute) >= 21 else None
     rsi_5m = rsi([c.close for c in five_minute]) if len(five_minute) >= 15 else None
-    ema_15m_fast = (
-        ema([c.close for c in fifteen_minute], 9) if len(fifteen_minute) >= 21 else None
-    )
-    ema_15m_slow = (
-        ema([c.close for c in fifteen_minute], 21) if len(fifteen_minute) >= 21 else None
-    )
+    ema_15m_fast = ema([c.close for c in fifteen_minute], 9) if len(fifteen_minute) >= 21 else None
+    ema_15m_slow = ema([c.close for c in fifteen_minute], 21) if len(fifteen_minute) >= 21 else None
     rsi_15m = rsi([c.close for c in fifteen_minute]) if len(fifteen_minute) >= 15 else None
     values = (fast, slow, momentum, volatility, volume_ratio)
     if book_imbalance is not None:
