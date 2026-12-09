@@ -23,6 +23,8 @@ class RiskDecision:
 
 
 def evaluate_risk(signal: TradingSignal, config: RiskConfig) -> RiskDecision:
+    if signal.status != "ACTIVE":
+        return RiskDecision(False, f"Signal status is {signal.status}", None, None)
     if signal.direction == "NO_TRADE" or signal.entry is None or signal.stop is None:
         return RiskDecision(False, "No actionable directional setup", None, None)
     if (
