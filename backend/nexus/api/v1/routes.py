@@ -94,7 +94,7 @@ def market_candles(
 @router.get("/signals/latest", dependencies=[Depends(require_token)])
 def latest_signal(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
     signal, risk = service.latest_signal, service.latest_risk
-    if signal is None or risk is None:
+    if service.current_snapshot() is None or signal is None or risk is None:
         raise HTTPException(status_code=503, detail="No fresh signal analysis is available")
     return {
         "instrument": signal.instrument,
