@@ -118,3 +118,9 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - **Implementation:** App commit `0d85da39be808ae927cf0d0e432eea1af62123a9`, test commit `84216c8e3dd04fdf4cfb2a0176525361a15d8442`, CSS cleanup commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a`.
 - **Verification:** Exact latest source commit `6fde6dee0ce6c869000ad3116dfb651c17b41c4a` passed [Frontend CI](https://github.com/UBMPC/nexus/actions/runs/48159555679) and [Python CI](https://github.com/UBMPC/nexus/actions/runs/48159555673). Frontend logs confirm ten passing UI tests, TypeScript check and Vite production build; Python CI completed successfully.
 - **Status:** P11-13 remains In Progress. Empty inbox no longer visually claims an unread item. Real-browser/device visual review remains outstanding.
+
+
+### P11-13 CI failure-notification clarification — 2026-12-09
+- Recent GitHub "run failed" notifications correspond to historical Frontend CI runs #104–#107 during iterative development of the Chromium browser-check script. They failed in the browser-check test step due to test-harness selector/page-state assumptions; inspected #107 log confirms the keyboard focus outline assertion passed before a contrast sample failed because the selected quick-card description was absent from the current page.
+- The browser-check issue was corrected; expanded browser checks passed in Frontend CI #108 and Python CI #174. The latest documentation commit `4ba0f567311b81c5ad4b47476c68702d9553fff7` passed Frontend CI #121 and Python CI #187.
+- These emails do not indicate a production outage or Python/backend failure. GitHub retains and may notify about each historical failed run after later commits turn the branch green. Manual device/accessibility acceptance remains outstanding. See HIST-20261209-041.
