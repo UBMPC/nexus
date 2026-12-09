@@ -54,6 +54,7 @@ class SignalRecord(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     invalidation: Mapped[str] = mapped_column(String(500), nullable=False)
     actionability: Mapped[str] = mapped_column(String(40), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
     risk_approved: Mapped[bool] = mapped_column(nullable=False)
     risk_reason: Mapped[str] = mapped_column(String(500), nullable=False)
     position_size: Mapped[float | None] = mapped_column(Float)
