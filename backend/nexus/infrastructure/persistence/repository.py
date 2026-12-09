@@ -49,9 +49,7 @@ class MarketRepository:
                     )
                 )
             candle_time = snapshot.candles[-1].timestamp
-            signal_identity = (
-                f"{snapshot.instrument}|{snapshot.source}|{candle_time.isoformat()}"
-            )
+            signal_identity = f"{snapshot.instrument}|{snapshot.source}|{candle_time.isoformat()}"
             signal_id = hashlib.sha256(signal_identity.encode()).hexdigest()
             session.merge(
                 SignalRecord(
@@ -87,9 +85,7 @@ class MarketRepository:
             or snapshot.ask_depth is None
         ):
             raise ValueError("Validated order-book data is required for quote persistence")
-        identity = (
-            f"{snapshot.instrument}|{snapshot.source}|{snapshot.received_at.isoformat()}"
-        )
+        identity = f"{snapshot.instrument}|{snapshot.source}|{snapshot.received_at.isoformat()}"
         quote_id = hashlib.sha256(identity.encode()).hexdigest()
         with self.sessions() as session:
             session.merge(
