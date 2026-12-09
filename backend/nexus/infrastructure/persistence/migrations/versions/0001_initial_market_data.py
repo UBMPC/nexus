@@ -55,6 +55,7 @@ def upgrade() -> None:
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("invalidation", sa.String(length=500), nullable=False),
         sa.Column("actionability", sa.String(length=40), nullable=False),
+        sa.Column("status", sa.String(length=20), nullable=False),
         sa.Column("risk_approved", sa.Boolean(), nullable=False),
         sa.Column("risk_reason", sa.String(length=500), nullable=False),
         sa.Column("position_size", sa.Float()),
