@@ -28,10 +28,15 @@ def upgrade() -> None:
         sa.Column("close", sa.Float(), nullable=False),
         sa.Column("volume", sa.Float(), nullable=False),
         sa.Column("received_at", sa.DateTime(timezone=True), nullable=False),
-        sa.UniqueConstraint("instrument", "source", "interval", "candle_time", name="uq_market_candle_identity"),
+        sa.UniqueConstraint(
+            "instrument", "source", "interval", "candle_time", name="uq_market_candle_identity"
+        ),
     )
-    op.create_index("ix_market_candles_instrument_source_time", "market_candles",
-                    ["instrument", "source", "candle_time"])
+    op.create_index(
+        "ix_market_candles_instrument_source_time",
+        "market_candles",
+        ["instrument", "source", "candle_time"],
+    )
     op.create_table(
         "signals",
         sa.Column("id", sa.String(length=64), primary_key=True),
@@ -54,7 +59,9 @@ def upgrade() -> None:
         sa.Column("risk_reason", sa.String(length=500), nullable=False),
         sa.Column("position_size", sa.Float()),
     )
-    op.create_index("ix_signals_instrument_generated", "signals", ["instrument", "generated_at"])
+    op.create_index(
+        "ix_signals_instrument_generated", "signals", ["instrument", "generated_at"]
+    )
 
 
 def downgrade() -> None:
