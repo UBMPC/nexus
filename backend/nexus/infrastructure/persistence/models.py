@@ -74,3 +74,13 @@ class MarketQuoteRecord(Base):
     best_ask: Mapped[float] = mapped_column(Float, nullable=False)
     bid_depth: Mapped[float] = mapped_column(Float, nullable=False)
     ask_depth: Mapped[float] = mapped_column(Float, nullable=False)
+
+
+class RiskConfigRecord(Base):
+    __tablename__ = "risk_configs"
+
+    account_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    configured_capital: Mapped[float] = mapped_column(Float, nullable=False)
+    risk_fraction: Mapped[float] = mapped_column(Float, nullable=False)
+    max_notional_fraction: Mapped[float] = mapped_column(Float, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
