@@ -18,4 +18,6 @@ def verify_database(engine: Engine) -> None:
     required = {"market_candles", "signals"}
     missing = required.difference(inspector.get_table_names())
     if missing:
-        raise RuntimeError(f"Database migrations are incomplete; missing tables: {', '.join(sorted(missing))}")
+        raise RuntimeError(
+            f"Database migrations are incomplete; missing tables: {', '.join(sorted(missing))}"
+        )
