@@ -388,3 +388,12 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Implementation:** CSS commit `4ffe9bcc74a7b7f7a16bc3c0b56a3b8d1d522f20`; browser-test commit `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`.
 - **Verification:** Latest source commit's Frontend CI #100 passed the seventeen Vitest tests, TypeScript check and production build; Chromium installation/browser stage is still running. Python CI #166 is running. Do not call the focus correction verified until Chromium completes successfully.
 - **Status:** P11-13 remains In Progress; PR #6 remains draft/unmerged.
+
+
+### HIST-20261209-037 — Chromium responsive and keyboard checks pass
+- **Date:** 2026-12-09.
+- **Type/status:** P11-13 real-browser automation / Passed.
+- **Verification:** [Frontend CI #100](https://github.com/UBMPC/nexus/actions/runs/48221038663) passed for source/test commit `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`; [Python CI #166](https://github.com/UBMPC/nexus/actions/runs/48221038619) also passed.
+- **Chromium results:** No horizontal overflow at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px; main-area bounds stayed within the viewport; mobile modal background/skip-link/backdrop isolation passed; keyboard focus cycled within the drawer; body scroll locked/restored; drawer remained below the 62px header; mobile and desktop sidebar footers remained reachable at short height; keyboard focus-visible rendered a 2px outline with zero transition duration.
+- **Root cause/fix:** The quick-action cards used `transition: 0.18s`, delaying the focus outline. Focus-visible controls now set `transition: none !important`; the browser test checks both the outline width and transition duration.
+- **Verification boundary:** These are automated Chromium checks on GitHub Actions, not manual screen-reader, real-device touch, browser zoom or full rendered-contrast acceptance. Those checks, independent technical review and explicit owner acceptance remain pending. P11-13 remains In Progress; PR #6 remains draft.
