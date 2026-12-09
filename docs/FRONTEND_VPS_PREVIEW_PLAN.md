@@ -78,8 +78,8 @@ The interface must continue to identify itself as not deployed and must not fabr
 |---|---|
 | Frontend source and automated checks | Latest PR #6 head passed Frontend CI #123 and Python CI #189 |
 | SSH connection | Established and host key verified in Tabby |
-| VPS baseline inspection | Next; read-only inspection command prepared, not yet run |
-| VPS hardening | Not started |
+| VPS baseline inspection | Initial read-only baseline captured: Ubuntu 24.04.5, 11 GiB RAM, 96 GiB root disk, Python/Git present, Docker absent; UFW inactive; SSH listens on IPv4/IPv6. Additional SSH/update/service checks pending |
+| VPS hardening | Not started; must address inactive UFW and externally listening SSH after authentication/recovery checks |
 | Static build/service | Not installed |
 | SSH tunnel/browser preview | Not available yet |
 | DNS / public HTTPS | Not needed for this private preview |
