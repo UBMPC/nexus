@@ -34,7 +34,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         stale_after_seconds=settings.stale_after_seconds,
         repository=repository,
     )
-    active_risk = await asyncio.to_thread(repository.get_risk_config, app.state.active_account_id)
+    active_risk = await asyncio.to_thread(
+        repository.get_risk_config, app.state.active_account_id
+    )
     app.state.market_service.configure_risk(active_risk)
     worker = asyncio.create_task(
         app.state.market_service.run(settings.poll_seconds), name="nexus-market-poller"
