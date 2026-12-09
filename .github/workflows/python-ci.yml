@@ -9,7 +9,7 @@ on:
       - "feat/btc-intelligence-core"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -48,21 +48,6 @@ jobs:
 
       - name: Install pinned Python
         run: uv python install 3.13
-
-      - name: Refresh lock for WebSocket client
-        run: uv lock --upgrade-package websockets
-
-      - name: Commit refreshed dependency lock
-        run: |
-          set -eu
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- uv.lock; then
-            git add uv.lock
-            git commit -m "build: refresh uv lock for websockets"
-            branch="${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}"
-            git push origin "HEAD:${branch}"
-          fi
 
       - name: Verify committed dependency lock
         run: uv lock --check
