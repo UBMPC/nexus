@@ -30,13 +30,49 @@ class TradingSignal:
 
 def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> TradingSignal:
     price = snapshot.mid_price
-    long_setup = indicators.ema_fast > indicators.ema_slow and 52 <= indicators.rsi <= 72
-    short_setup = indicators.ema_fast < indicators.ema_slow and 28 <= indicators.rsi <= 48
+    mtf_ready = all(
+        value is not None
+        for value in (
+            indicators.ema_5m_fast,
+            indicators.ema_5m_slow,
+            indicators.rsi_5m,
+            indicators.ema_15m_fast,
+            indicators.ema_15m_slow,
+            indicators.rsi_15m,
+        )
+    )
+    long_setup = (
+        mtf_ready
+        and indicators.ema_fast > indicators.ema_slow
+        and 52 <= indicators.rsi <= 72
+        and indicators.ema_5m_fast is not None
+        and indicators.ema_5m_slow is not None
+        and indicators.ema_5m_fast > indicators.ema_5m_slow
+        and indicators.ema_15m_fast is not None
+        and indicators.ema_15m_slow is not None
+        and indicators.ema_15m_fast > indicators.ema_15m_slow
+        and (indicators.book_imbalance is None or indicators.book_imbalance >= -0.15)
+    )
+    short_setup = (
+        mtf_ready
+        and indicators.ema_fast < indicators.ema_slow
+        and 28 <= indicators.rsi <= 48
+        and indicators.ema_5m_fast is not None
+        and indicators.ema_5m_slow is not None
+        and indicators.ema_5m_fast < indicators.ema_5m_slow
+        and indicators.ema_15m_fast is not None
+        and indicators.ema_15m_slow is not None
+        and indicators.ema_15m_fast < indicators.ema_15m_slow
+        and (indicators.book_imbalance is None or indicators.book_imbalance <= 0.15)
+    )
     reasons: list[str] = []
     if long_setup:
         direction: Direction = "LONG"
         reasons.extend(
-            ("EMA 9 above EMA 21", f"RSI {indicators.rsi:.1f} supports bullish momentum")
+            (
+                "1m EMA 9 above EMA 21 with bullish RSI momentum",
+                "5m and 15m trend direction agree with the 1m setup",
+            )
         )
         stop = price - 1.5 * indicators.atr
         risk = price - stop
@@ -44,29 +80,32 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
     elif short_setup:
         direction = "SHORT"
         reasons.extend(
-            ("EMA 9 below EMA 21", f"RSI {indicators.rsi:.1f} supports bearish momentum")
+            (
+                "1m EMA 9 below EMA 21 with bearish RSI momentum",
+                "5m and 15m trend direction agree with the 1m setup",
+            )
         )
         stop = price + 1.5 * indicators.atr
         risk = stop - price
         target_1, target_2 = price - risk, price - 2.0 * risk
     else:
         direction, stop, target_1, target_2 = "NO_TRADE", None, None, None
-        reasons.append("Trend and momentum conditions are not aligned")
+        if not mtf_ready:
+            reasons.append("Insufficient completed 5m/15m history for multi-timeframe confirmation")
+        else:
+            reasons.append("Trend, momentum, higher-timeframe and order-book conditions are not aligned")
     if indicators.volume_ratio < 0.8:
         reasons.append("Volume is below 80% of the recent 20-candle average")
+    if indicators.book_imbalance is not None:
+        reasons.append(f"Top-five-level order-book imbalance: {indicators.book_imbalance:+.2f}")
     score = 0
     if direction != "NO_TRADE":
-        score = 35 + (25 if indicators.ema_fast != indicators.ema_slow else 0)
-        score += 20 if 0.8 <= indicators.volume_ratio <= 2.5 else 0
-        score += (
-            20
-            if (
-                55 <= indicators.rsi <= 68
-                if direction == "LONG"
-                else 32 <= indicators.rsi <= 45
-            )
-            else 0
-        )
+        score = 35
+        score += 15 if indicators.ema_5m_fast != indicators.ema_5m_slow else 0
+        score += 15 if indicators.ema_15m_fast != indicators.ema_15m_slow else 0
+        score += 15 if 0.8 <= indicators.volume_ratio <= 2.5 else 0
+        score += 10 if (55 <= indicators.rsi <= 68 if direction == "LONG" else 32 <= indicators.rsi <= 45) else 0
+        score += 10 if indicators.book_imbalance is not None else 0
     return TradingSignal(
         snapshot.instrument,
         snapshot.source,
