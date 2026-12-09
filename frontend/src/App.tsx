@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
   nexusApi,
   type MarketSnapshot,
@@ -235,7 +235,7 @@ function App() {
           <button ref={mobileMenuButtonRef} className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-controls="main-navigation" aria-expanded={mobileNavOpen}>{mobileNavOpen ? "×" : "☰"}</button>
           <div className="breadcrumb"><span>TERMINAL</span><span className="crumb-sep">/</span><strong>{notificationsOpen ? "Notifications" : active}</strong></div>
           <div className="topbar-actions">
-            <div className="environment-pill"><span className={`status-dot ${backendReady ? "green" : "muted"}`} />{backendReady ? "STAGING · READY" : "NOT CONNECTED"}</div>
+            <div className="environment-pill"><span className={`status-dot ${backendReady ? "green" : "muted"}`} />{backendReady ? "STAGING · READY" : "NOT DEPLOYED"}</div>
             <button className={`icon-button ${notificationsOpen ? "selected" : ""}`} onClick={() => { setNotificationsOpen(!notificationsOpen); setMobileNavOpen(false); }}
               aria-label={notificationsOpen ? "Close notifications" : "Open notifications"} aria-pressed={notificationsOpen}>
               <BellGlyph />
@@ -308,7 +308,7 @@ function OverviewPage({
 }) {
   const connected = Boolean(status?.active_source && snapshot);
   return <>
-    <PageHeading eyebrow="COMMAND OVERVIEW" title="Good to see you." description="Your BTC trading-intelligence workspace. Only verified, source-labelled data is displayed." />
+    <PageHeading eyebrow="COMMAND OVERVIEW" title="Good to see you." description="Terminal interface shell is in place. BTC services are not connected yet; no market prices, analysis or signals are fabricated." />
     <div className={`status-banner ${connected ? "status-banner-connected" : ""}`}>
       <div className="banner-symbol" aria-hidden="true">◈</div>
       <div><strong>{connected ? "BTC market data connected" : "BTC services are not ready"}</strong><p>{connected ? `Live source: ${sourceLabel(status?.active_source)}. Data refreshes automatically.` : apiError || "Waiting for a fresh validated market feed and database persistence."}</p></div>
