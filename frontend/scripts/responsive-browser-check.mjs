@@ -92,12 +92,21 @@ try {
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.reload({ waitUntil: "networkidle" });
+  await page.locator("body").click({ position: { x: 1270, y: 890 } });
   await page.keyboard.press("Tab");
   const focusStyle = await page.evaluate(() => {
-    const style = getComputedStyle(document.activeElement);
-    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+    const active = document.activeElement;
+    const style = getComputedStyle(active);
+    return {
+      tag: active?.tagName,
+      className: active?.className,
+      focusVisible: active?.matches(":focus-visible"),
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+    };
   });
-  assert.notEqual(focusStyle.outlineStyle, "none", `Keyboard focus outline missing: ${JSON.stringify(focusStyle)}`);
+  console.log("Chromium keyboard focus diagnostic:", JSON.stringify(focusStyle));
+  assert.equal(focusStyle.focusVisible, true, `Keyboard focus-visible state missing: ${JSON.stringify(focusStyle)}`);
   assert.ok(parseFloat(focusStyle.outlineWidth) >= 2, `Keyboard focus outline too thin: ${JSON.stringify(focusStyle)}`);
 
   console.log("Chromium responsive checks passed at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px.");
