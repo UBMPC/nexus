@@ -11,6 +11,8 @@ from nexus.application.market_service import MarketService
 from nexus.core.config import Settings
 from nexus.infrastructure.market_data.binance import BinanceFallbackAdapter
 from nexus.infrastructure.market_data.hyperliquid import HyperliquidAdapter
+from nexus.infrastructure.persistence.database import build_database, verify_database
+from nexus.infrastructure.persistence.repository import MarketRepository
 
 
 @asynccontextmanager
@@ -20,7 +22,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.market_service = MarketService(
         HyperliquidAdapter(settings.hyperliquid_coin, settings.request_timeout_seconds),
         BinanceFallbackAdapter(settings.binance_symbol, settings.request_timeout_seconds),
-        candle_limit=settings.candle_limit, stale_after_seconds=settings.stale_after_seconds)
+        candle_limit=settings.candle_limit, stale_after_seconds=settings.stale_after_seconds,\n        repository=repository)
     worker = asyncio.create_task(app.state.market_service.run(settings.poll_seconds), name="nexus-market-poller")
     try:
         yield
