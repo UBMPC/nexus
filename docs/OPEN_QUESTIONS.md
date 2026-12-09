@@ -16,6 +16,7 @@ This register tracks unresolved choices and dependencies. A question remains ope
 | Q-010 | When will an approved staging environment be available for restore/portability rehearsal? | Gated | No extra host or paid resource without separate owner approval; do not claim RPO/RTO rehearsal complete without evidence |
 | Q-011 | When should `nexus.ubmpc.com` be created/configured? | Deferred; not created | Notify the owner when a prepared application deployment genuinely requires DNS. Keep it separate from the existing `ubmpc.com` website; do not create records prematurely. |
 | Q-012 | When is owner VPS connection required? | Deferred; no connection yet | Notify the owner when a concrete server task requires access, with exact steps. No SSH/VNC session or server configuration has occurred; do not request credentials in chat. |
+| Q-013 | Complete and verify automatic frontend staging deployment setup | In Progress | In Tabby, create the dedicated `nexus-deploy` account and SSH key, compare the ECDSA host-key fingerprint out of band, then add the GitHub Actions repository secret/variables documented in `VPS_STAGING_DEPLOYMENT.md`. Keep deployment disabled until complete; verify the first successful CI-gated deployment and HTTPS check. This authorization is staging-only. |
 
 ## Closure format
 
