@@ -11,7 +11,7 @@ Let the owner inspect the current Nexus Terminal interface in their normal deskt
 The preview will:
 - Serve the compiled React/Vite static files from the VPS.
 - Bind the web server only to `127.0.0.1` on a dedicated high port (initial proposal: `127.0.0.1:8080`).
-- Be viewed through an SSH local port-forward created in an SSH client such as Termius.
+- Be viewed through an SSH local port-forward created in an SSH client such as Tabby.
 - Require no public web listener, public DNS record, TLS certificate, backend or database.
 
 The browser will use a local forwarded address such as `http://127.0.0.1:8080`. The exact forwarding setup will be confirmed during the live session.
@@ -30,7 +30,7 @@ The interface must continue to identify itself as not deployed and must not fabr
 ## 3. Safe execution sequence
 
 ### Stage A — Initial access and inspection
-1. Owner opens an SSH client and connects to the Contabo VPS using credentials stored locally. Passwords must never be pasted into ChatGPT or committed to GitHub.
+1. Owner opens Tabby and connects to the Contabo VPS using credentials stored locally. Passwords must never be pasted into ChatGPT or committed to GitHub.
 2. Confirm host identity, Ubuntu release, disk/memory, existing users, listening ports, firewall state, SSH configuration and any existing workloads.
 3. Do not assume the VPS is empty. Do not overwrite existing services, firewall rules or SSH settings before inspection.
 4. Record a redacted baseline; never record passwords, private keys, tokens or sensitive host identifiers in the public repository.
@@ -67,7 +67,7 @@ The interface must continue to identify itself as not deployed and must not fabr
 
 ## 5. Owner involvement and triggers
 
-- **Now required:** Owner initiates the first SSH connection with their locally stored Contabo credentials. ChatGPT will guide each inspection/hardening step and will not ask for the password.
+- **Now required:** Initial SSH connection is established in Tabby after independent ECDSA host-key verification through VNC. Owner keeps credentials locally. ChatGPT will guide each inspection/hardening step and will not ask for the password.
 - **Not required for this private preview:** Creating `nexus.ubmpc.com` or changing DNS.
 - **Later:** DNS becomes necessary only when a named HTTPS deployment is deliberately prepared. The owner must be told before that separate action.
 - **Never bundle:** VPS access, DNS, public exposure and production deployment into one approval.
@@ -77,8 +77,8 @@ The interface must continue to identify itself as not deployed and must not fabr
 | Item | Status |
 |---|---|
 | Frontend source and automated checks | Latest PR #6 head passed Frontend CI #123 and Python CI #189 |
-| SSH connection | Not started |
-| VPS baseline inspection | Not started |
+| SSH connection | Established and host key verified in Tabby |
+| VPS baseline inspection | Next; read-only inspection command prepared, not yet run |
 | VPS hardening | Not started |
 | Static build/service | Not installed |
 | SSH tunnel/browser preview | Not available yet |
