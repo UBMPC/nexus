@@ -152,6 +152,7 @@ try {
   assert.ok(reflow400.document <= 320 && reflow400.body <= 320 && reflow400.mainRight <= 321,
     `400%-equivalent 320px reflow failed: ${JSON.stringify(reflow400)}`);
 
+  await page.locator(".quick-card").first().hover();
   const contrast = await page.evaluate(() => {
     const luminance = (hex) => {
       const rgb = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16) / 255)
@@ -169,7 +170,6 @@ try {
     const checks = [
       [".version", ".sidebar"],
       [".quick-card>span:not(.quick-icon)", ".quick-card"],
-      [".empty-state-label", ".empty-notifications"],
       [".placeholder-foot", ".placeholder-card"],
       [".nav-item.active", ".nav-item.active"],
     ];
@@ -188,9 +188,34 @@ try {
     assert.ok(item.ratio >= 4.5, `Text contrast below 4.5:1: ${JSON.stringify(item)}`);
   }
 
+
+  await page.getByRole("button", { name: "Open notifications" }).click();
+  const notificationContrast = await page.evaluate(() => {
+    const luminance = (hex) => {
+      const rgb = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16) / 255)
+        .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    };
+    const toHex = (value) => {
+      const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return match ? match.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("") : null;
+    };
+    const ratio = (foreground, background) => {
+      const a = luminance(foreground), b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const label = document.querySelector(".empty-state-label");
+    const surface = document.querySelector(".empty-notifications");
+    const foreground = toHex(getComputedStyle(label).color);
+    const background = toHex(getComputedStyle(surface).backgroundColor);
+    return { foreground, background, ratio: ratio(foreground, background) };
+  });
+  assert.ok(notificationContrast.ratio >= 4.5,
+    "Notifications empty-state contrast below 4.5:1: " + JSON.stringify(notificationContrast));
+
   console.log("Chromium responsive checks passed at 320, 360, 390, 414, 640, 760, 761, 1024, 1280 and 1440 CSS px.");
   console.log("200%- and 400%-equivalent narrow-layout reflow checks passed (640px and 320px CSS viewport widths; not browser-zoom UI automation).");
-  console.log("Targeted computed contrast checks passed for sidebar version, quick-card descriptions, Notifications empty-state label, placeholder footer and active navigation.");
+  console.log("Targeted computed contrast checks passed for sidebar version, quick-card descriptions (including hover), placeholder footer, active navigation and Notifications empty-state label.");
   console.log("Computed contrast samples:", JSON.stringify(contrast));
   console.log("Mobile modal isolation, focus cycling, scroll locking, drawer/header separation, short-height sidebar reachability and keyboard focus visibility passed.");
 } finally {
