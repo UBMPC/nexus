@@ -33,6 +33,8 @@ class MarketRepository:
                     CandleRecord.source == snapshot.source,
                 )
             )
+            if latest_time is not None and latest_time.tzinfo is None:
+                latest_time = latest_time.replace(tzinfo=UTC)
             for candle in snapshot.candles:
                 if latest_time is not None and candle.timestamp <= latest_time:
                     continue
