@@ -153,6 +153,7 @@ try {
     `400%-equivalent 320px reflow failed: ${JSON.stringify(reflow400)}`);
 
   await page.locator(".quick-card").first().hover();
+  await page.getByRole("button", { name: "Settings" }).click();
   const contrast = await page.evaluate(() => {
     const luminance = (hex) => {
       const rgb = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16) / 255)
