@@ -62,10 +62,7 @@ class MarketService:
                 self.sources.record_primary_error(exc)
                 self.last_poll_error = self.sources.last_error
 
-            if (
-                primary_snapshot is not None
-                and self.sources.active_source == "hyperliquid"
-            ):
+            if primary_snapshot is not None and self.sources.active_source == "hyperliquid":
                 self.last_poll_error = None
                 await self._process_snapshot(primary_snapshot)
                 return primary_snapshot
