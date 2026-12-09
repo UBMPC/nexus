@@ -7,7 +7,7 @@ from nexus.domain.indicators import calculate_indicators
 from nexus.domain.market_data import Candle, MarketSnapshot
 from nexus.domain.risk import RiskConfig, evaluate_risk
 from nexus.domain.signals import generate_signal
-from nexus.infrastructure.persistence.models import Base, CandleRecord, SignalRecord
+from nexus.infrastructure.persistence.models import Base, CandleRecord, MarketQuoteRecord, SignalRecord
 from nexus.infrastructure.persistence.repository import MarketRepository
 
 
@@ -24,7 +24,10 @@ def make_snapshot() -> MarketSnapshot:
         )
         for index in range(40)
     )
-    return MarketSnapshot("hyperliquid", "BTC-USDC-PERP", now, 140.0, candles)
+    return MarketSnapshot(
+        "hyperliquid", "BTC-USDC-PERP", now, 140.0, candles,
+        139.9, 140.1, 12.0, 9.0,
+    )
 
 
 def test_repository_persists_idempotent_candles_and_signal() -> None:
@@ -38,12 +41,16 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
 
     repository.save_snapshot(snapshot, signal, risk)
     repository.save_snapshot(snapshot, signal, risk)
+    repository.save_quote(snapshot)
+    repository.save_quote(snapshot)
 
     with sessions() as session:
         candle_count = session.scalar(select(func.count()).select_from(CandleRecord))
         signal_count = session.scalar(select(func.count()).select_from(SignalRecord))
+        quote_count = session.scalar(select(func.count()).select_from(MarketQuoteRecord))
     assert candle_count == len(snapshot.candles)
     assert signal_count == 1
+    assert quote_count == 1
     assert len(repository.recent_candles("BTC-USDC-PERP", "hyperliquid", 40)) == 40
     assert len(repository.recent_signals("BTC-USDC-PERP", 10)) == 1
     engine.dispose()
