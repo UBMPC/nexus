@@ -8,7 +8,7 @@ from typing import Protocol
 from nexus.domain.indicators import calculate_indicators
 from nexus.domain.market_data import FeedStatus, MarketSnapshot
 from nexus.domain.risk import RiskConfig, RiskDecision, evaluate_risk
-from nexus.domain.signals import TradingSignal, generate_signal
+from nexus.domain.signals import SignalStatus, TradingSignal, generate_signal
 from nexus.infrastructure.market_data.source_manager import SourceManager
 
 
@@ -136,6 +136,7 @@ class MarketService:
         ):
             return
         now = datetime.now(UTC)
+        next_status: SignalStatus
         if now >= signal.expires_at:
             next_status = "EXPIRED"
         elif snapshot is None:
