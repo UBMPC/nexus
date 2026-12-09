@@ -27,21 +27,35 @@ def require_token(request: Request, authorization: Annotated[str | None, Header(
 
 
 def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
-    return {"instrument": snapshot.instrument, "source": snapshot.source,
-        "received_at": snapshot.received_at.isoformat(), "mid_price": snapshot.mid_price,
-        "candles": [{"timestamp": c.timestamp.isoformat(), "open": c.open, "high": c.high,
-                     "low": c.low, "close": c.close, "volume": c.volume} for c in snapshot.candles]}
+    return {
+        "instrument": snapshot.instrument,
+        "source": snapshot.source,
+        "received_at": snapshot.received_at.isoformat(),
+        "mid_price": snapshot.mid_price,
+        "candles": [
+            {"timestamp": c.timestamp.isoformat(), "open": c.open, "high": c.high,
+             "low": c.low, "close": c.close, "volume": c.volume}
+            for c in snapshot.candles
+        ],
+    }
 
 
 @router.get("/market/status", dependencies=[Depends(require_token)])
 def market_status(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
     feed, snapshot = service.feed_status(), service.current_snapshot()
-    return {"instrument": "BTC-USDC-PERP", "active_source": feed.active_source,\n        "persistence_healthy": service.persistence_healthy, "persistence_error": service.persistence_error,
-        "primary_healthy": feed.primary_healthy, "fallback_active": feed.fallback_active,
+    return {
+        "instrument": "BTC-USDC-PERP",
+        "active_source": feed.active_source,
+        "persistence_healthy": service.persistence_healthy,
+        "persistence_error": service.persistence_error,
+        "primary_healthy": feed.primary_healthy,
+        "fallback_active": feed.fallback_active,
         "last_success_at": feed.last_success_at.isoformat() if feed.last_success_at else None,
-        "last_error": feed.last_error, "recovery_confirmations": feed.recovery_confirmations,
+        "last_error": feed.last_error,
+        "recovery_confirmations": feed.recovery_confirmations,
         "latest_price": snapshot.mid_price if snapshot else None,
-        "received_at": snapshot.received_at.isoformat() if snapshot else None}
+        "received_at": snapshot.received_at.isoformat() if snapshot else None,
+    }
 
 
 @router.get("/market/snapshot", dependencies=[Depends(require_token)])
@@ -52,18 +66,44 @@ def market_snapshot(service: Annotated[MarketService, Depends(get_service)]) -> 
     return serialize_snapshot(snapshot)
 
 
+@router.get("/market/candles", dependencies=[Depends(require_token)])
+def market_candles(request: Request, service: Annotated[MarketService, Depends(get_service)],
+                   limit: int = Query(default=300, ge=1, le=500)) -> dict[str, Any]:
+    snapshot = service.current_snapshot()
+    repository = getattr(request.app.state, "repository", None)
+    if snapshot is None or repository is None:
+        raise HTTPException(status_code=503, detail="Market history is unavailable")
+    return {
+        "instrument": snapshot.instrument,
+        "source": snapshot.source,
+        "candles": repository.recent_candles(snapshot.instrument, snapshot.source, limit),
+    }
+
+
 @router.get("/signals/latest", dependencies=[Depends(require_token)])
 def latest_signal(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
     signal, risk = service.latest_signal, service.latest_risk
     if signal is None or risk is None:
         raise HTTPException(status_code=503, detail="No fresh signal analysis is available")
-    return {"instrument": signal.instrument, "source": signal.source, "direction": signal.direction,
+    return {
+        "instrument": signal.instrument, "source": signal.source, "direction": signal.direction,
         "generated_at": signal.generated_at.isoformat(), "observed_price": signal.observed_price,
-        "entry": signal.entry, "stop": signal.stop, "target_1": signal.target_1, "target_2": signal.target_2,
-        "rationale": list(signal.rationale), "quality_score": signal.quality_score,
-        "expires_at": signal.expires_at.isoformat(), "invalidation": signal.invalidation,
-        "actionability": signal.actionability, "risk_approved": risk.approved,
-        "risk_reason": risk.reason, "position_size": risk.position_size}
+        "entry": signal.entry, "stop": signal.stop, "target_1": signal.target_1,
+        "target_2": signal.target_2, "rationale": list(signal.rationale),
+        "quality_score": signal.quality_score, "expires_at": signal.expires_at.isoformat(),
+        "invalidation": signal.invalidation, "actionability": signal.actionability,
+        "risk_approved": risk.approved, "risk_reason": risk.reason,
+        "position_size": risk.position_size,
+    }
+
+
+@router.get("/signals/history", dependencies=[Depends(require_token)])
+def signal_history(request: Request, limit: int = Query(default=50, ge=1, le=200)) -> dict[str, Any]:
+    repository = getattr(request.app.state, "repository", None)
+    if repository is None:
+        raise HTTPException(status_code=503, detail="Signal history is unavailable")
+    return {"instrument": "BTC-USDC-PERP",
+            "signals": repository.recent_signals("BTC-USDC-PERP", limit)}
 
 
 @router.get("/health/live")
@@ -76,4 +116,6 @@ def ready(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, 
     feed = service.feed_status()
     if feed.active_source is None:
         raise HTTPException(status_code=503, detail="No fresh validated BTC market-data source")
-    return {"status": "ready", "active_source": feed.active_source}
+    if not service.persistence_healthy:
+        raise HTTPException(status_code=503, detail="BTC market persistence is not healthy")
+    return {"status": "ready", "active_source": feed.active_source, "persistence": "healthy"}
