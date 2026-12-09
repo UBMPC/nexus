@@ -91,7 +91,6 @@ class MarketRepository:
             )
             session.commit()
 
-
     def get_setting(self, key: str, default: str) -> str:
         with self.sessions() as session:
             row = session.get(SystemSettingRecord, key)
@@ -165,7 +164,6 @@ class MarketRepository:
                 )
             )
             session.commit()
-
 
     def save_signal_state(self, signal: TradingSignal, risk: RiskDecision) -> None:
         identity = f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
