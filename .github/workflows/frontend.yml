@@ -44,6 +44,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run real-browser responsive and keyboard checks
         run: node scripts/responsive-browser-check.mjs
+      - name: Verify production authentication screen
+        run: node scripts/auth-browser-check.mjs
+        working-directory: frontend
+
       - name: Upload verified static frontend
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
