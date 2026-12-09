@@ -1,3 +1,4 @@
+# workflow_dispatch is available in the GitHub UI once this workflow is on the default branch.
 name: Frontend
 
 on:
