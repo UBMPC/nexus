@@ -61,7 +61,7 @@ try {
     assert.equal(Math.round(headerBounds.height), 62, "Mobile header height changed unexpectedly");
 
     await page.keyboard.press("Shift+Tab");
-    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Settings");
+    assert.equal(await page.locator(".main-nav .nav-item").last().evaluate((element) => element === document.activeElement), true);
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(".drawer-close").evaluate((element) => element === document.activeElement), true);
 
