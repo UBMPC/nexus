@@ -21,6 +21,10 @@ class SourceManager:
     def accept_primary(self, snapshot: MarketSnapshot, now: datetime | None = None) -> bool:
         now = now or datetime.now(UTC)
         snapshot.validate(now)
+        if snapshot.source != "hyperliquid":
+            raise ValueError("Primary adapter returned a non-Hyperliquid snapshot")
+        if (now - snapshot.received_at).total_seconds() > self.stale_after_seconds:
+            raise ValueError("Hyperliquid snapshot receipt is stale")
         self.primary_healthy = True
         self.last_error = None
         if self.active_source == "binance":
@@ -35,6 +39,10 @@ class SourceManager:
     def accept_fallback(self, snapshot: MarketSnapshot, now: datetime | None = None) -> bool:
         now = now or datetime.now(UTC)
         snapshot.validate(now)
+        if snapshot.source != "binance":
+            raise ValueError("Fallback adapter returned a non-Binance snapshot")
+        if (now - snapshot.received_at).total_seconds() > self.stale_after_seconds:
+            raise ValueError("Binance fallback snapshot receipt is stale")
         self.active_source, self.active_snapshot = "binance", snapshot
         self.last_success_at = snapshot.received_at
         return True
