@@ -177,3 +177,13 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 - Pull-request events, `main` pushes and documentation-only changes do not deploy. The deployment job is serialized and checks the current public branch head before using its artifact, skipping stale builds to prevent out-of-order publication. Deployment writes only the static frontend directory; no backend, database, production environment or trading component is touched.
 - **Not yet complete:** The VPS account/key has not yet been created, GitHub settings have not yet been populated, deployment has not been enabled, and no first automated deployment has been verified. Until then, staging remains on its already deployed version; manual recovery steps remain documented.
 - This does not merge PR #6, constitute P11-13 acceptance, authorize P11-06/backend implementation or approve production deployment.
+
+
+## 16. Latest owner MOBE order — BTC market-data hierarchy (2026-12-10)
+
+- **Binding decision:** Hyperliquid BTC-USDC is Nexus's authoritative primary BTC market-data source and the sole input to trading signals while its feed is healthy.
+- **Fallback:** Binance BTCUSDC perpetual only, and only when Hyperliquid data is stale, unavailable or invalid. Binance BTCUSDT is not an acceptable substitute.
+- Never silently blend candles, trades, order books, prices or indicators across the two venues. Clearly label active source/failover state and validate Hyperliquid recovery before failback.
+- When adapters are built, verify exact native market identifiers and contract/quote/collateral conventions rather than assuming symbol equivalence.
+- The owner issued MOBE for this exact source-hierarchy order, waiving unanimous ChatGPT/Claude/Gemini review within this scope. This does not expand Phase 1 scope or authorize live order execution or production deployment.
+- This is an approved architecture requirement, not evidence that a feed adapter, live data, signal engine or failover implementation exists. Keep these capabilities marked non-operational until built and tested.
