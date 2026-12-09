@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from typing import Any
 
-from sqlalchemy import desc, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from nexus.domain.market_data import MarketSnapshot
@@ -20,7 +20,15 @@ class MarketRepository:
         self, snapshot: MarketSnapshot, signal: TradingSignal, risk: RiskDecision
     ) -> None:
         with self.sessions() as session:
+            latest_time = session.scalar(
+                select(func.max(CandleRecord.candle_time)).where(
+                    CandleRecord.instrument == snapshot.instrument,
+                    CandleRecord.source == snapshot.source,
+                )
+            )
             for candle in snapshot.candles:
+                if latest_time is not None and candle.timestamp <= latest_time:
+                    continue
                 identity = (
                     f"{snapshot.instrument}|{snapshot.source}|1m|{candle.timestamp.isoformat()}"
                 )
@@ -42,7 +50,7 @@ class MarketRepository:
                 )
             candle_time = snapshot.candles[-1].timestamp
             signal_identity = (
-                f"{snapshot.instrument}|{snapshot.source}|{signal.direction}|{candle_time.isoformat()}"
+                f"{snapshot.instrument}|{snapshot.source}|{candle_time.isoformat()}"
             )
             signal_id = hashlib.sha256(signal_identity.encode()).hexdigest()
             session.merge(
