@@ -7,6 +7,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True, slots=True)
 class Settings:
     api_token: str
+    database_url: str
     hyperliquid_coin: str = "BTC"
     binance_symbol: str = "BTCUSDC"
     poll_seconds: float = 5.0
@@ -17,6 +18,9 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         token = os.getenv("NEXUS_API_TOKEN", "").strip()
+        database_url = os.getenv("NEXUS_DATABASE_URL", "").strip()
+        if not database_url.startswith("postgresql+psycopg://"):
+            raise RuntimeError("NEXUS_DATABASE_URL must use postgresql+psycopg://")
         if len(token) < 32:
             raise RuntimeError("NEXUS_API_TOKEN must be configured with at least 32 characters")
         poll = float(os.getenv("NEXUS_MARKET_POLL_SECONDS", "5"))
@@ -29,4 +33,4 @@ class Settings:
         symbol = os.getenv("NEXUS_BINANCE_SYMBOL", "BTCUSDC").strip().upper()
         if coin != "BTC" or symbol != "BTCUSDC":
             raise RuntimeError("Initial source policy requires Hyperliquid BTC and Binance BTCUSDC")
-        return cls(token, coin, symbol, poll, stale, limit, timeout)
+        return cls(token, database_url, coin, symbol, poll, stale, limit, timeout)
