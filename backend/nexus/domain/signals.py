@@ -35,13 +35,17 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
     reasons: list[str] = []
     if long_setup:
         direction: Direction = "LONG"
-        reasons.extend(("EMA 9 above EMA 21", f"RSI {indicators.rsi:.1f} supports bullish momentum"))
+        reasons.extend(
+            ("EMA 9 above EMA 21", f"RSI {indicators.rsi:.1f} supports bullish momentum")
+        )
         stop = price - 1.5 * indicators.atr
         risk = price - stop
         target_1, target_2 = price + risk, price + 2.0 * risk
     elif short_setup:
         direction = "SHORT"
-        reasons.extend(("EMA 9 below EMA 21", f"RSI {indicators.rsi:.1f} supports bearish momentum"))
+        reasons.extend(
+            ("EMA 9 below EMA 21", f"RSI {indicators.rsi:.1f} supports bearish momentum")
+        )
         stop = price + 1.5 * indicators.atr
         risk = stop - price
         target_1, target_2 = price - risk, price - 2.0 * risk
