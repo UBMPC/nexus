@@ -13,7 +13,9 @@ class Base(DeclarativeBase):
 class CandleRecord(Base):
     __tablename__ = "market_candles"
     __table_args__ = (
-        UniqueConstraint("instrument", "source", "interval", "candle_time", name="uq_market_candle_identity"),
+        UniqueConstraint(
+            "instrument", "source", "interval", "candle_time", name="uq_market_candle_identity"
+        ),
         Index("ix_market_candles_instrument_source_time", "instrument", "source", "candle_time"),
     )
 
@@ -32,9 +34,7 @@ class CandleRecord(Base):
 
 class SignalRecord(Base):
     __tablename__ = "signals"
-    __table_args__ = (
-        Index("ix_signals_instrument_generated", "instrument", "generated_at"),
-    )
+    __table_args__ = (Index("ix_signals_instrument_generated", "instrument", "generated_at"),)
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     instrument: Mapped[str] = mapped_column(String(64), nullable=False)
