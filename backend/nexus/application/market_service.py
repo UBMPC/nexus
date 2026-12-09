@@ -46,6 +46,7 @@ class MarketService:
         self._lock = asyncio.Lock()
         self.last_poll_at: datetime | None = None
         self.last_poll_error: str | None = None
+        self.last_analysis_error: str | None = None
         self.risk_config = RiskConfig()
         self.latest_signal: TradingSignal | None = None
         self.latest_risk: RiskDecision | None = None
@@ -53,29 +54,44 @@ class MarketService:
     async def poll_once(self) -> MarketSnapshot | None:
         async with self._lock:
             self.last_poll_at = datetime.now(UTC)
+            primary_snapshot: MarketSnapshot | None = None
             try:
                 primary_snapshot = await self.primary.fetch_snapshot(self.candle_limit)
-                if self.sources.accept_primary(primary_snapshot):
-                    self.last_poll_error = None
-                    self._recalculate()
-                    await self._persist_quote(primary_snapshot)
-                    await self._persist_if_new(primary_snapshot)
-                    return primary_snapshot
+                self.sources.accept_primary(primary_snapshot)
             except Exception as exc:  # noqa: BLE001
                 self.sources.record_primary_error(exc)
                 self.last_poll_error = self.sources.last_error
+
+            if (
+                primary_snapshot is not None
+                and self.sources.active_source == "hyperliquid"
+            ):
+                self.last_poll_error = None
+                self._process_snapshot(primary_snapshot)
+                return primary_snapshot
+
             try:
                 fallback_snapshot = await self.fallback.fetch_snapshot(self.candle_limit)
                 self.sources.accept_fallback(fallback_snapshot)
-                self._recalculate()
-                await self._persist_quote(fallback_snapshot)
-                await self._persist_if_new(fallback_snapshot)
-                return fallback_snapshot
             except Exception as exc:  # noqa: BLE001
                 self.last_poll_error = (
                     f"{self.last_poll_error or ''}; Binance fallback: {type(exc).__name__}: {exc}"
                 )[:500]
                 return self.current_snapshot()
+
+            self._process_snapshot(fallback_snapshot)
+            return fallback_snapshot
+
+    def _process_snapshot(self, snapshot: MarketSnapshot) -> None:
+        try:
+            self._recalculate()
+        except (ValueError, ArithmeticError) as exc:
+            self.last_analysis_error = f"{type(exc).__name__}: {exc}"[:300]
+            return
+        self.last_analysis_error = None
+        # Quotes are recorded every poll; candles and signal revisions only once per closed bar.
+        asyncio.create_task(self._persist_quote(snapshot))
+        asyncio.create_task(self._persist_if_new(snapshot))
 
     def _recalculate(self) -> None:
         snapshot = self.current_snapshot()
