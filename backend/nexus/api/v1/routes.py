@@ -39,6 +39,7 @@ def require_token(request: Request, authorization: Annotated[str | None, Header(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required"
         )
 
+
 def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
     return {
         "instrument": snapshot.instrument,
@@ -62,7 +63,6 @@ def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
             for c in snapshot.candles
         ],
     }
-
 
 
 class LoginPayload(BaseModel):
