@@ -16,7 +16,9 @@ class CandleRecord(Base):
         UniqueConstraint(
             "instrument", "source", "interval", "candle_time", name="uq_market_candle_identity"
         ),
-        Index("ix_market_candles_instrument_source_time", "instrument", "source", "candle_time"),
+        Index(
+            "ix_market_candles_instrument_source_time", "instrument", "source", "candle_time"
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
@@ -55,7 +57,6 @@ class SignalRecord(Base):
     risk_approved: Mapped[bool] = mapped_column(nullable=False)
     risk_reason: Mapped[str] = mapped_column(String(500), nullable=False)
     position_size: Mapped[float | None] = mapped_column(Float)
-
 
 
 class MarketQuoteRecord(Base):
