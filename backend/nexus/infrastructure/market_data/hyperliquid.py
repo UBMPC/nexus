@@ -18,15 +18,26 @@ class HyperliquidAdapter:
         now_ms = int(datetime.now(UTC).timestamp() * 1000)
         payload, mids = await asyncio.gather(
             asyncio.to_thread(
-                request_json, self.endpoint, method="POST",
-                payload={"type": "candleSnapshot", "req": {
-                    "coin": self.coin, "interval": "1m",
-                    "startTime": now_ms - limit * 60_000, "endTime": now_ms,
-                }}, timeout=self.timeout,
+                request_json,
+                self.endpoint,
+                method="POST",
+                payload={
+                    "type": "candleSnapshot",
+                    "req": {
+                        "coin": self.coin,
+                        "interval": "1m",
+                        "startTime": now_ms - limit * 60_000,
+                        "endTime": now_ms,
+                    },
+                },
+                timeout=self.timeout,
             ),
             asyncio.to_thread(
-                request_json, self.endpoint, method="POST",
-                payload={"type": "allMids"}, timeout=self.timeout,
+                request_json,
+                self.endpoint,
+                method="POST",
+                payload={"type": "allMids"},
+                timeout=self.timeout,
             ),
         )
         if not isinstance(payload, list) or not isinstance(mids, dict) or self.coin not in mids:
