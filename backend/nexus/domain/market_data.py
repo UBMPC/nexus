@@ -28,7 +28,9 @@ class Candle:
             raise ValueError("Candle contains a non-finite value")
         if min(self.open, self.high, self.low, self.close) <= 0 or self.volume < 0:
             raise ValueError("Candle contains invalid price or volume")
-        if self.high < max(self.open, self.close, self.low) or self.low > min(self.open, self.close, self.high):
+        if self.high < max(self.open, self.close, self.low) or self.low > min(
+            self.open, self.close, self.high
+        ):
             raise ValueError("Candle OHLC values are inconsistent")
         if self.timestamp.tzinfo is None:
             raise ValueError("Candle timestamp must be timezone-aware")
