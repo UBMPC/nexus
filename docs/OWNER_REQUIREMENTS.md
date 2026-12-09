@@ -68,3 +68,10 @@ When the owner adds, changes or clarifies a requirement, append the event to [PR
 - Expose the active venue/instrument and any failover state clearly. Validate Hyperliquid data before switching back after recovery.
 - During adapter implementation, verify the exact native Hyperliquid market identifier, contract type, quote/collateral conventions and Binance BTCUSDC perpetual instrument; do not infer symbol equivalence from display names.
 - This exact source-hierarchy order uses MOBE to waive unanimous three-AI review within its scope. It does not expand Phase 1 scope, authorize live order execution or production deployment.
+
+
+## MOBE master order — complete initial BTC system (2026-12-10)
+- Proceed with the end-to-end BTC trading-intelligence system without pausing for routine milestones or unanimous three-AI review within this scope.
+- Required outcome: a genuinely integrated and tested BTC system, not merely a chart or data connector. Scope includes backend/configuration, market-data ingestion and validation, persistence, analysis/regime/market-structure, signal lifecycle and invalidation, independent risk veto, authenticated API, frontend integration, operational health and staging verification.
+- Hyperliquid BTC-USDC is authoritative for primary data and signals while healthy. Binance BTCUSDC perpetual is fallback-only during Hyperliquid stale/unavailable/invalid states. No BTCUSDT substitution or silent blending; explicit provenance and failback validation required.
+- Retain no-live-order-execution/no-production-trading boundary; no fabricated data; no secrets in public GitHub; no new providers/paid services; no unrelated asset classes or scope expansion; preserve portability and all data/risk integrity safeguards.
