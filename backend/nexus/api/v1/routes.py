@@ -61,6 +61,7 @@ def market_status(service: Annotated[MarketService, Depends(get_service)]) -> di
         "active_source": feed.active_source,
         "persistence_healthy": service.persistence_healthy,
         "persistence_error": service.persistence_error,
+        "analysis_error": service.last_analysis_error,
         "primary_healthy": feed.primary_healthy,
         "fallback_active": feed.fallback_active,
         "last_success_at": feed.last_success_at.isoformat() if feed.last_success_at else None,
@@ -99,7 +100,12 @@ def market_candles(
 @router.get("/signals/latest", dependencies=[Depends(require_token)])
 def latest_signal(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
     signal, risk = service.latest_signal, service.latest_risk
-    if service.current_snapshot() is None or signal is None or risk is None:
+    if (
+        service.current_snapshot() is None
+        or service.last_analysis_error is not None
+        or signal is None
+        or risk is None
+    ):
         raise HTTPException(status_code=503, detail="No fresh signal analysis is available")
     return {
         "instrument": signal.instrument,
@@ -147,4 +153,6 @@ def ready(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, 
         raise HTTPException(status_code=503, detail="No fresh validated BTC market-data source")
     if not service.persistence_healthy:
         raise HTTPException(status_code=503, detail="BTC market persistence is not healthy")
+    if service.last_analysis_error is not None:
+        raise HTTPException(status_code=503, detail="BTC signal analysis is not healthy")
     return {"status": "ready", "active_source": feed.active_source, "persistence": "healthy"}
