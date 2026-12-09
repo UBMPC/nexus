@@ -61,7 +61,7 @@ describe("Nexus Terminal shell", () => {
     expect(document.getElementById("main-content")).toHaveAttribute("tabindex", "-1");
   });
 
-  it("exposes the mobile navigation state to assistive technology", () => {
+  it("isolates the open mobile modal from the background for assistive technology", () => {
     render(<App />);
     const menu = screen.getByRole("button", { name: "Open navigation" });
 
@@ -69,6 +69,10 @@ describe("Nexus Terminal shell", () => {
     expect(menu).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(menu);
     expect(menu).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("dialog", { name: "Mobile navigation" })).toHaveAttribute("aria-modal", "true");
+    expect(document.querySelector(".main-area")).toHaveAttribute("aria-hidden", "true");
+    expect(document.querySelector(".nav-backdrop")).toHaveAttribute("aria-hidden", "true");
+    expect(document.querySelector(".nav-backdrop")).toHaveAttribute("tabindex", "-1");
     expect(screen.getByRole("button", { name: "Close navigation drawer" })).toHaveFocus();
   });
 
@@ -90,7 +94,8 @@ describe("Nexus Terminal shell", () => {
     expect(last).toHaveFocus();
 
     close.blur();
-    within(screen.getByRole("banner")).getByRole("button", { name: "Close navigation" }).focus();
+    document.body.tabIndex = -1;
+    document.body.focus();
     fireEvent.keyDown(window, { key: "Tab" });
     expect(close).toHaveFocus();
   });
@@ -132,7 +137,7 @@ describe("Nexus Terminal shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     expect(screen.getByRole("button", { name: "Close navigation" })).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss navigation menu" }));
+    fireEvent.click(document.querySelector(".nav-backdrop") as HTMLButtonElement);
     const menu = screen.getByRole("button", { name: "Open navigation" });
     expect(menu).toHaveAttribute("aria-expanded", "false");
     expect(menu).toHaveFocus();
