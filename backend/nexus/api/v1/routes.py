@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import hmac
+from time import time
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 
 from nexus.application.market_service import MarketService
+from nexus.core.auth import issue_session, verify_session
 from nexus.core.config import Settings
 from nexus.domain.risk import RiskConfig
 
@@ -53,6 +55,42 @@ def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
             for c in snapshot.candles
         ],
     }
+
+
+
+class LoginPayload(BaseModel):
+    password: str = Field(min_length=32, max_length=256)
+
+
+@router.post("/auth/login")
+def login(payload: LoginPayload, response: Response, request: Request) -> dict[str, Any]:
+    settings: Settings | None = getattr(request.app.state, "settings", None)
+    if settings is None or not hmac.compare_digest(payload.password, settings.api_token):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    expires_at = int(time()) + 12 * 60 * 60
+    response.set_cookie(
+        key="nexus_session",
+        value=issue_session(settings.api_token, expires_at),
+        max_age=12 * 60 * 60,
+        httponly=True,
+        secure=True,
+        samesite="strict",
+        path="/api/v1",
+    )
+    return {"authenticated": True, "expires_at": expires_at}
+
+
+@router.post("/auth/logout")
+def logout(response: Response) -> dict[str, bool]:
+    response.delete_cookie(
+        key="nexus_session", path="/api/v1", secure=True, httponly=True, samesite="strict"
+    )
+    return {"authenticated": False}
+
+
+@router.get("/auth/session", dependencies=[Depends(require_token)])
+def auth_session() -> dict[str, bool]:
+    return {"authenticated": True}
 
 
 @router.get("/market/status", dependencies=[Depends(require_token)])
