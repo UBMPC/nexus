@@ -8,7 +8,7 @@ from nexus.domain.indicators import IndicatorSet
 from nexus.domain.market_data import MarketSnapshot
 
 Direction = Literal["LONG", "SHORT", "NO_TRADE"]
-SignalStatus = Literal["ACTIVE", "NO_TRADE", "EXPIRED", "INVALIDATED", "SUSPENDED"]
+SignalStatus = Literal["ACTIVE", "NO_TRADE", "EXPIRED", "INVALIDATED", "SUSPENDED", "SUPERSEDED"]
 
 
 @dataclass(frozen=True, slots=True)
