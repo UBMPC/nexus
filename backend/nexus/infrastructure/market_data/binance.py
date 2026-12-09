@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import urlencode
 
-from nexus.domain.market_data import Candle, INSTRUMENT, MarketSnapshot
+from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot
 from nexus.infrastructure.market_data.http_json import request_json
 
 
@@ -25,10 +25,10 @@ class BinanceFallbackAdapter:
             asyncio.to_thread(request_json, f"{self.endpoint}/fapi/v1/ticker/price?{ticker_query}", timeout=self.timeout),
         )
         if not isinstance(rows, list) or not isinstance(ticker, dict):
-            raise ValueError("Unexpected Binance BTCUSDC response")
-        candles = tuple(Candle(datetime.fromtimestamp(int(row[0])/1000, timezone.utc),
+            raise TypeError("Unexpected Binance BTCUSDC response")
+        candles = tuple(Candle(datetime.fromtimestamp(int(row[0])/1000, UTC),
             float(row[1]), float(row[2]), float(row[3]), float(row[4]), float(row[5])) for row in rows)
-        snapshot = MarketSnapshot("binance", INSTRUMENT, datetime.now(timezone.utc),
+        snapshot = MarketSnapshot("binance", INSTRUMENT, datetime.now(UTC),
                                   float(ticker["price"]), candles)
         snapshot.validate()
         return snapshot
