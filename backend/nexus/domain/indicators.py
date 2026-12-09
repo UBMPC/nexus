@@ -74,6 +74,8 @@ def resample_candles(candles: tuple[Candle, ...], interval_minutes: int) -> tupl
         grouped.setdefault(bucket, []).append(candle)
     result: list[Candle] = []
     for bucket, rows in sorted(grouped.items()):
+        if len(rows) != interval_minutes:
+            continue
         if bucket + interval_seconds > completed_through.timestamp():
             continue
         result.append(
