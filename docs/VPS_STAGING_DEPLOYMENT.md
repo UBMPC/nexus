@@ -30,7 +30,7 @@ Once the one-time setup below is complete:
 3. The build job uploads the verified static files as a short-lived artifact. A separate deployment job downloads only that artifact and deploys it to `/opt/nexus/frontend/dist` over SSH; the SSH key is never exposed to npm, tests or the browser-check job.
 4. It verifies the deployed index file and checks the public HTTPS endpoint.
 5. Pushes to pull requests do not deploy. Pushes to `main` do not deploy through this staging workflow. Documentation-only changes do not trigger a frontend deploy.
-6. A concurrency group cancels an older in-progress run for the same branch so an outdated build cannot finish after a newer one.
+6. The deployment job is serialized. Before using the artifact, it checks the public branch head and skips a stale build; this prevents overlapping or out-of-order publication.
 
 Deployment is initially disabled by default. Enable it only after the VPS account, SSH key, host-key pin and GitHub settings have all been configured and verified.
 
