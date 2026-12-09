@@ -87,10 +87,10 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 1. Continue P11-13 frontend work on its feature branch; do not wait for VPS access.
 2. Verify latest PR #6 CI after each relevant commit.
 3. Keep the committed `frontend/package-lock.json` and locked `npm ci` workflow reproducible; do not require the owner's Mac.
-4. Maintain the Chromium/Playwright browser checks and resolve the current focus-outline assertion; complete manual responsive/accessibility review after automated browser checks pass.
+4. Keep the passing Chromium/Playwright checks intact. The focus-outline assertion is resolved and passed in Frontend CI #100 and #108; move the remaining effort to manual browser zoom/reflow, visual review, screen-reader/device testing and comprehensive rendered contrast review.
 5. Keep all non-BTC and unimplemented pages as honest WIP placeholders.
 6. Update Task Board, Project History and relevant records with real commit/run evidence.
-7. Keep PR #6 draft until the remaining real-browser/device review, required technical review and explicit owner acceptance are complete.
+7. Latest documentation-head validation: Frontend CI #120 and Python CI #186 passed on `da888be31ab92357a5b1b9e4d36186e032a1dbca`. These runs validate the documentation commit only; the functional Chromium evidence remains #108/#174 on `c02eafa980296b1c39fc36adf69c93fcfc934643`. Keep PR #6 draft until remaining real-browser/device review, required technical review and explicit owner acceptance are complete.
 
 ## 8. When to involve the owner
 
