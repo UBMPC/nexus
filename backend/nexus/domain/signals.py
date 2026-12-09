@@ -8,6 +8,7 @@ from nexus.domain.indicators import IndicatorSet
 from nexus.domain.market_data import MarketSnapshot
 
 Direction = Literal["LONG", "SHORT", "NO_TRADE"]
+SignalStatus = Literal["ACTIVE", "NO_TRADE", "EXPIRED", "INVALIDATED", "SUSPENDED"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,6 +17,7 @@ class TradingSignal:
     source: str
     direction: Direction
     generated_at: datetime
+    based_on_candle_at: datetime
     observed_price: float
     entry: float | None
     stop: float | None
@@ -26,6 +28,7 @@ class TradingSignal:
     expires_at: datetime
     invalidation: str
     actionability: str
+    status: SignalStatus = "ACTIVE"
 
 
 def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> TradingSignal:
@@ -121,18 +124,20 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         )
         score += 10 if indicators.book_imbalance is not None else 0
     return TradingSignal(
-        snapshot.instrument,
-        snapshot.source,
-        direction,
-        snapshot.received_at,
-        price,
-        price if direction != "NO_TRADE" else None,
-        stop,
-        target_1,
-        target_2,
-        tuple(reasons),
-        score,
-        snapshot.received_at + timedelta(minutes=5),
-        "Invalidate if price crosses the stop or EMA 9/21 trend alignment reverses.",
-        "REQUIRES_RISK_APPROVAL" if direction != "NO_TRADE" else "NO_TRADE",
+        instrument=snapshot.instrument,
+        source=snapshot.source,
+        direction=direction,
+        generated_at=snapshot.received_at,
+        based_on_candle_at=snapshot.candles[-1].timestamp,
+        observed_price=price,
+        entry=price if direction != "NO_TRADE" else None,
+        stop=stop,
+        target_1=target_1,
+        target_2=target_2,
+        rationale=tuple(reasons),
+        quality_score=score,
+        expires_at=snapshot.received_at + timedelta(minutes=5),
+        invalidation="Invalidate if price crosses the stop or EMA 9/21 trend alignment reverses.",
+        actionability="REQUIRES_RISK_APPROVAL" if direction != "NO_TRADE" else "NO_TRADE",
+        status="ACTIVE" if direction != "NO_TRADE" else "NO_TRADE",
     )
