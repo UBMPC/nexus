@@ -34,6 +34,8 @@ export type MarketStatus = {
   last_poll_error: string | null;
   recovery_confirmations: number;
   risk_configured: boolean;
+  websocket_connected: boolean;
+  websocket_last_error: string | null;
 };
 
 export type TradingSignal = {
