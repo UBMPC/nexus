@@ -1,0 +1,79 @@
+from __future__ import annotations
+
+import hmac
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+
+from nexus.application.market_service import MarketService
+from nexus.core.config import Settings
+
+router = APIRouter(prefix="/api/v1")
+
+
+def get_service(request: Request) -> MarketService:
+    service = getattr(request.app.state, "market_service", None)
+    if service is None:
+        raise HTTPException(status_code=503, detail="Market service is not initialized")
+    return service
+
+
+def require_token(request: Request, authorization: Annotated[str | None, Header()] = None) -> None:
+    settings: Settings | None = getattr(request.app.state, "settings", None)
+    if settings is None or not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Bearer authentication required")
+    if not hmac.compare_digest(authorization[7:], settings.api_token):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+
+
+def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
+    return {"instrument": snapshot.instrument, "source": snapshot.source,
+        "received_at": snapshot.received_at.isoformat(), "mid_price": snapshot.mid_price,
+        "candles": [{"timestamp": c.timestamp.isoformat(), "open": c.open, "high": c.high,
+                     "low": c.low, "close": c.close, "volume": c.volume} for c in snapshot.candles]}
+
+
+@router.get("/market/status", dependencies=[Depends(require_token)])
+def market_status(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
+    feed, snapshot = service.feed_status(), service.current_snapshot()
+    return {"instrument": "BTC-USDC-PERP", "active_source": feed.active_source,
+        "primary_healthy": feed.primary_healthy, "fallback_active": feed.fallback_active,
+        "last_success_at": feed.last_success_at.isoformat() if feed.last_success_at else None,
+        "last_error": feed.last_error, "recovery_confirmations": feed.recovery_confirmations,
+        "latest_price": snapshot.mid_price if snapshot else None,
+        "received_at": snapshot.received_at.isoformat() if snapshot else None}
+
+
+@router.get("/market/snapshot", dependencies=[Depends(require_token)])
+def market_snapshot(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
+    snapshot = service.current_snapshot()
+    if snapshot is None:
+        raise HTTPException(status_code=503, detail="No fresh validated BTC snapshot is available")
+    return serialize_snapshot(snapshot)
+
+
+@router.get("/signals/latest", dependencies=[Depends(require_token)])
+def latest_signal(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
+    signal, risk = service.latest_signal, service.latest_risk
+    if signal is None or risk is None:
+        raise HTTPException(status_code=503, detail="No fresh signal analysis is available")
+    return {"instrument": signal.instrument, "source": signal.source, "direction": signal.direction,
+        "generated_at": signal.generated_at.isoformat(), "observed_price": signal.observed_price,
+        "entry": signal.entry, "stop": signal.stop, "target_1": signal.target_1, "target_2": signal.target_2,
+        "rationale": list(signal.rationale), "quality_score": signal.quality_score,
+        "expires_at": signal.expires_at.isoformat(), "invalidation": signal.invalidation,
+        "actionability": signal.actionability, "risk_approved": risk.approved,
+        "risk_reason": risk.reason, "position_size": risk.position_size}
+
+
+@router.get("/health/live")
+def live() -> dict[str, str]:
+    return {"status": "alive"}
+
+
+@router.get("/health/ready")
+def ready(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
+    feed = service.feed_status()
+    if feed.active_source is None:
+        raise HTTPException(status_code=503, detail="No fresh validated BTC market-data source")
+    return {"status": "ready", "active_source": feed.active_source}
