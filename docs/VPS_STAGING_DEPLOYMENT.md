@@ -1,6 +1,6 @@
 # Nexus VPS staging deployment
 
-**Status:** Public frontend-only staging deployed and verified on 2026-12-10; VPS SSH deployment account and GitHub credentials configured on 2026-12-10; first automated deployment pending.  
+**Status:** Automated frontend-only staging deployment succeeded on 2026-12-10 (GitHub Actions run #160); VPS SSH deployment account and GitHub credentials configured and verified.  
 **URL:** [https://nexus.ubmpc.com](https://nexus.ubmpc.com)  
 **Environment:** Contabo VPS, Ubuntu 24.04.5 LTS.  
 **Scope:** Static React/Vite frontend only; not production.
@@ -25,7 +25,7 @@ Workflow: [`.github/workflows/frontend.yml`](../.github/workflows/frontend.yml).
 
 Once the one-time setup below is complete:
 
-1. A push to `feat/p11-13-frontend-shell` that changes `frontend/**` or the frontend workflow starts the existing frontend CI. The workflow also exposes a manual **Run workflow** trigger; select `feat/p11-13-frontend-shell` to run the same CI and staging deployment on demand.
+1. A push to `feat/p11-13-frontend-shell` that changes `frontend/**` or the frontend workflow starts the existing frontend CI. The workflow also declares `workflow_dispatch`; GitHub's UI may show **Run workflow** only when the workflow is available on the default branch. Until then, a workflow-file push on the feature branch can trigger the same CI/deployment path.
 2. Locked dependency installation, seventeen UI tests, TypeScript/build, and Playwright/Chromium responsive and keyboard checks must all pass.
 3. The build job uploads the verified static files as a short-lived artifact. A separate deployment job downloads only that artifact and deploys it to `/opt/nexus/frontend/dist` over SSH; the SSH key is never exposed to npm, tests or the browser-check job.
 4. It verifies the deployed index file and checks the public HTTPS endpoint.
@@ -74,7 +74,7 @@ sudo cat /root/nexus-staging-deploy
 Important:
 - Compare the fingerprint from the VPS command with the fingerprint of the keyscan result (for example, save the keyscan line to a temporary file and run `ssh-keygen -lf <file> -E sha256`). The fingerprints must match before trusting the host-key line.
 - Copy the private key directly from the Tabby terminal into the GitHub Actions secret described below. Do not send it in chat.
-- After the GitHub secret is saved and the first deployment succeeds, delete the VPS-side temporary private-key copy: `sudo rm -f /root/nexus-staging-deploy`. The public key remains in the deploy account's `authorized_keys`.
+- After the GitHub secret is saved and the first deployment succeeds (confirmed by GitHub Actions run #160 on 2026-12-10), delete the VPS-side temporary private-key copy: `sudo rm -f /root/nexus-staging-deploy`. The public key remains in the deploy account's `authorized_keys`.
 
 ### One-time GitHub repository settings
 
