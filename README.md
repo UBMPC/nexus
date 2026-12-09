@@ -8,8 +8,8 @@ Nexus is UBMPC's cloud-first market-intelligence platform. The product interface
 
 - **Phase:** 1.1 foundation.
 - **Current active work:** P11-13 frontend shell, in draft PR [#6](https://github.com/UBMPC/nexus/pull/6).
-- **Frontend:** React + TypeScript + Vite; nine-section navigation, separate Notifications page, explicit WIP placeholders, committed npm lockfile and seventeen automated UI tests; mobile drawer remains below the persistent header, restores focus on dismissal, traps keyboard Tab navigation while open and closes safely when crossing the desktop/mobile breakpoint; the shared sidebar scrolls internally on short desktop and mobile screens.
-- **Verification:** Latest tested frontend source/test commit `6d082f5ea8a999fcfebe3efe96e641093251f2cb` passed [Frontend CI #80](https://github.com/UBMPC/nexus/actions/runs/48168532513) and [Python CI #146](https://github.com/UBMPC/nexus/actions/runs/48168532393). Frontend logs confirm seventeen UI tests (including modal focus containment, clean accessible navigation names, page-title updates and drawer close behavior), TypeScript checking and production build passed. Targeted small-text contrast corrections now include footer/sidebar microcopy and BTC helper text. The desktop short-viewport sidebar refinement is also verified by Frontend CI #45 and Python CI #111. See [Task Board](docs/TASK_BOARD.md) and [Project History](docs/PROJECT_HISTORY.md) for details.
+- **Frontend:** React + TypeScript + Vite; nine-section navigation, separate Notifications page, explicit WIP placeholders, committed npm lockfile and seventeen automated UI tests; mobile drawer remains below the persistent header, hides the background and skip link from assistive technology while open, excludes its backdrop from keyboard navigation, restores focus on dismissal, traps keyboard Tab navigation and closes safely when crossing the desktop/mobile breakpoint; the shared sidebar scrolls internally on short desktop and mobile screens.
+- **Verification:** Latest tested frontend source/test commit `cd3413fb76730554a44c203e5afd30f8215cceb8` passed [Frontend CI #87](https://github.com/UBMPC/nexus/actions/runs/48219073418) and [Python CI #153](https://github.com/UBMPC/nexus/actions/runs/48219073399). Frontend logs confirm seventeen UI tests (including modal background isolation, hidden skip-link behavior, focus containment, clean accessible navigation names and page-title updates), TypeScript checking and production build passed. Targeted small-text contrast corrections now include footer/sidebar microcopy and BTC helper text. The desktop short-viewport sidebar refinement is also verified by Frontend CI #45 and Python CI #111. See [Task Board](docs/TASK_BOARD.md) and [Project History](docs/PROJECT_HISTORY.md) for details.
 - **Not operational:** No connected backend, live BTC feed, signals, trading, database or production deployment.
 - **VPS:** Contabo VPS purchased and credentials received. No SSH session, server hardening, runtime setup or deployment has occurred.
 - **Domain:** `nexus.ubmpc.com` has not been created or configured. Wait until deployment preparation calls for it.
@@ -23,11 +23,11 @@ Nexus is UBMPC's cloud-first market-intelligence platform. The product interface
 4. **[Task Board](docs/TASK_BOARD.md)** — actual task status and acceptance evidence.
 5. **[Project History](docs/PROJECT_HISTORY.md)** — chronological discussions, corrections and outcomes.
 6. **[Frontend Accessibility and Responsive Review](docs/FRONTEND_ACCESSIBILITY_AUDIT.md)** — P11-13 source-level findings, contrast calculations and outstanding browser/device acceptance checklist.
-6. **[Decision Register](docs/DECISION_REGISTER.md)** — settled decisions and their authority.
-7. **[Open Questions](docs/OPEN_QUESTIONS.md)** — pending decisions, blockers and dependencies.
-8. **[Approval Register](docs/APPROVAL_REGISTER.md)** — reviews, owner approvals and exact authorization scope.
-9. **[Owner Requirements](docs/OWNER_REQUIREMENTS.md)** — consolidated owner instructions.
-10. **[Master Blueprint v1.1](docs/MASTER_BLUEPRINT_V1.1.md)** — operative product and scope specification.
+7. **[Decision Register](docs/DECISION_REGISTER.md)** — settled decisions and their authority.
+8. **[Open Questions](docs/OPEN_QUESTIONS.md)** — pending decisions, blockers and dependencies.
+9. **[Approval Register](docs/APPROVAL_REGISTER.md)** — reviews, owner approvals and exact authorization scope.
+10. **[Owner Requirements](docs/OWNER_REQUIREMENTS.md)** — consolidated owner instructions.
+11. **[Master Blueprint v1.1](docs/MASTER_BLUEPRINT_V1.1.md)** — operative product and scope specification.
 
 ## Product scope
 
