@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 from math import isfinite
 
@@ -14,6 +15,12 @@ class IndicatorSet:
     rsi: float
     atr: float
     volume_ratio: float
+    ema_5m_fast: float | None
+    ema_5m_slow: float | None
+    rsi_5m: float | None
+    ema_15m_fast: float | None
+    ema_15m_slow: float | None
+    rsi_15m: float | None
 
 
 def ema(values: list[float], period: int) -> float:
@@ -29,7 +36,7 @@ def ema(values: list[float], period: int) -> float:
 def rsi(values: list[float], period: int = 14) -> float:
     if len(values) <= period:
         raise ValueError("Insufficient values for RSI")
-    changes = [values[i] - values[i - 1] for i in range(1, len(values))]
+    changes = [values[index] - values[index - 1] for index in range(1, len(values))]
     gains = [max(change, 0.0) for change in changes[-period:]]
     losses = [max(-change, 0.0) for change in changes[-period:]]
     average_gain, average_loss = sum(gains) / period, sum(losses) / period
@@ -53,12 +60,59 @@ def atr(candles: tuple[Candle, ...], period: int = 14) -> float:
     return sum(ranges[-period:]) / period
 
 
+def resample_candles(candles: tuple[Candle, ...], interval_minutes: int) -> tuple[Candle, ...]:
+    if interval_minutes <= 1:
+        return candles
+    if not candles:
+        return ()
+    interval_seconds = interval_minutes * 60
+    completed_through = candles[-1].timestamp + timedelta(minutes=1)
+    grouped: dict[int, list[Candle]] = {}
+    for candle in candles:
+        bucket = int(candle.timestamp.timestamp() // interval_seconds) * interval_seconds
+        grouped.setdefault(bucket, []).append(candle)
+    result: list[Candle] = []
+    for bucket, rows in sorted(grouped.items()):
+        if bucket + interval_seconds > completed_through.timestamp():
+            continue
+        result.append(
+            Candle(
+                datetime.fromtimestamp(bucket, UTC),
+                rows[0].open,
+                max(row.high for row in rows),
+                min(row.low for row in rows),
+                rows[-1].close,
+                sum(row.volume for row in rows),
+            )
+        )
+    return tuple(result)
+
+
 def calculate_indicators(candles: tuple[Candle, ...]) -> IndicatorSet:
     closes, volumes = [c.close for c in candles], [c.volume for c in candles]
     fast, slow = ema(closes, 9), ema(closes, 21)
     momentum, volatility = rsi(closes, 14), atr(candles, 14)
     baseline = sum(volumes[-21:-1]) / 20
     volume_ratio = volumes[-1] / baseline if baseline > 0 else 0.0
-    if not all(isfinite(value) for value in (fast, slow, momentum, volatility, volume_ratio)):
+    five_minute = resample_candles(candles, 5)
+    fifteen_minute = resample_candles(candles, 15)
+    ema_5m_fast = ema([c.close for c in five_minute], 9) if len(five_minute) >= 21 else None
+    ema_5m_slow = ema([c.close for c in five_minute], 21) if len(five_minute) >= 21 else None
+    rsi_5m = rsi([c.close for c in five_minute]) if len(five_minute) >= 15 else None
+    ema_15m_fast = ema([c.close for c in fifteen_minute], 9) if len(fifteen_minute) >= 21 else None
+    ema_15m_slow = ema([c.close for c in fifteen_minute], 21) if len(fifteen_minute) >= 21 else None
+    rsi_15m = rsi([c.close for c in fifteen_minute]) if len(fifteen_minute) >= 15 else None
+    values = (fast, slow, momentum, volatility, volume_ratio)
+    higher_timeframes = tuple(
+        value for value in (
+            ema_5m_fast, ema_5m_slow, rsi_5m,
+            ema_15m_fast, ema_15m_slow, rsi_15m,
+        ) if value is not None
+    )
+    if not all(isfinite(value) for value in values + higher_timeframes):
         raise ValueError("Indicator calculation produced a non-finite value")
-    return IndicatorSet(fast, slow, momentum, volatility, volume_ratio)
+    return IndicatorSet(
+        fast, slow, momentum, volatility, volume_ratio,
+        ema_5m_fast, ema_5m_slow, rsi_5m,
+        ema_15m_fast, ema_15m_slow, rsi_15m,
+    )
