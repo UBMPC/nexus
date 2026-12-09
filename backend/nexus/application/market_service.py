@@ -141,16 +141,9 @@ class MarketService:
             next_status = "EXPIRED"
         elif snapshot is None:
             next_status = "SUSPENDED"
-        elif (
-            signal.direction == "LONG"
-            and signal.stop is not None
-            and snapshot.mid_price <= signal.stop
-        ):
-            next_status = "INVALIDATED"
-        elif (
-            signal.direction == "SHORT"
-            and signal.stop is not None
-            and snapshot.mid_price >= signal.stop
+        elif signal.stop is not None and (
+            (signal.direction == "LONG" and snapshot.mid_price <= signal.stop)
+            or (signal.direction == "SHORT" and snapshot.mid_price >= signal.stop)
         ):
             next_status = "INVALIDATED"
         else:
