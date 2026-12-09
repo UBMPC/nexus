@@ -74,13 +74,12 @@ export type RiskConfigInput = {
 const apiRoot = import.meta.env.VITE_NEXUS_API_BASE ?? "/api/v1";
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (init.body) headers.set("Content-Type", "application/json");
   const response = await fetch(`${apiRoot}${path}`, {
     ...init,
     credentials: "include",
-    headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
-      ...init.headers,
-    },
+    headers,
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { detail?: string } | null;
