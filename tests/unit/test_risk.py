@@ -24,6 +24,11 @@ def sample_signal() -> TradingSignal:
         invalidation="stop",
         actionability="REQUIRES_RISK_APPROVAL",
         status="ACTIVE",
+        market_regime="TRENDING_UP",
+        support=90.0,
+        resistance=110.0,
+        range_position=0.5,
+        volatility_pct=0.01,
     )
 
 
