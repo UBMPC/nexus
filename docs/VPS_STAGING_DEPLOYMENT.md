@@ -1,6 +1,6 @@
 # Nexus VPS staging deployment
 
-**Status:** Public frontend-only staging deployed and verified on 2026-12-10; automatic deployment workflow prepared, awaiting one-time VPS/GitHub setup.  
+**Status:** Public frontend-only staging deployed and verified on 2026-12-10; VPS SSH deployment account and GitHub credentials configured on 2026-12-10; first automated deployment pending.  
 **URL:** [https://nexus.ubmpc.com](https://nexus.ubmpc.com)  
 **Environment:** Contabo VPS, Ubuntu 24.04.5 LTS.  
 **Scope:** Static React/Vite frontend only; not production.
@@ -25,14 +25,14 @@ Workflow: [`.github/workflows/frontend.yml`](../.github/workflows/frontend.yml).
 
 Once the one-time setup below is complete:
 
-1. A push to `feat/p11-13-frontend-shell` that changes `frontend/**` or the frontend workflow starts the existing frontend CI.
+1. A push to `feat/p11-13-frontend-shell` that changes `frontend/**` or the frontend workflow starts the existing frontend CI. The workflow also exposes a manual **Run workflow** trigger; select `feat/p11-13-frontend-shell` to run the same CI and staging deployment on demand.
 2. Locked dependency installation, seventeen UI tests, TypeScript/build, and Playwright/Chromium responsive and keyboard checks must all pass.
 3. The build job uploads the verified static files as a short-lived artifact. A separate deployment job downloads only that artifact and deploys it to `/opt/nexus/frontend/dist` over SSH; the SSH key is never exposed to npm, tests or the browser-check job.
 4. It verifies the deployed index file and checks the public HTTPS endpoint.
 5. Pushes to pull requests do not deploy. Pushes to `main` do not deploy through this staging workflow. Documentation-only changes do not trigger a frontend deploy.
 6. The deployment job is serialized. Before using the artifact, it checks the public branch head and skips a stale build; this prevents overlapping or out-of-order publication.
 
-Deployment is initially disabled by default. Enable it only after the VPS account, SSH key, host-key pin and GitHub settings have all been configured and verified.
+Deployment is gated by the repository variable `NEXUS_STAGING_DEPLOY_ENABLED`; it must be `true` for staging publication. The manual trigger and push trigger both use the same build checks, branch restriction, stale-build guard and deployment gate.
 
 ### One-time VPS setup (run in the Tabby VPS terminal)
 
