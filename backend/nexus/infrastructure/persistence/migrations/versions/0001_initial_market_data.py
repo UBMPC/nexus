@@ -90,6 +90,14 @@ def upgrade() -> None:
     )
 
 
+    op.create_table(
+        "system_settings",
+        sa.Column("key", sa.String(length=100), primary_key=True),
+        sa.Column("value", sa.String(length=500), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+    )
+
+
 def downgrade() -> None:
 
     op.drop_index("ix_market_quotes_instrument_source_time", table_name="market_quotes")
