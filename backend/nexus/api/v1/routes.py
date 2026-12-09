@@ -21,7 +21,9 @@ def get_service(request: Request) -> MarketService:
 def require_token(request: Request, authorization: Annotated[str | None, Header()] = None) -> None:
     settings: Settings | None = getattr(request.app.state, "settings", None)
     if settings is None or not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Bearer authentication required")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Bearer authentication required"
+        )
     if not hmac.compare_digest(authorization[7:], settings.api_token):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
@@ -116,12 +118,16 @@ def latest_signal(service: Annotated[MarketService, Depends(get_service)]) -> di
 
 
 @router.get("/signals/history", dependencies=[Depends(require_token)])
-def signal_history(request: Request, limit: int = Query(default=50, ge=1, le=200)) -> dict[str, Any]:
+def signal_history(
+    request: Request, limit: int = Query(default=50, ge=1, le=200)
+) -> dict[str, Any]:
     repository = getattr(request.app.state, "repository", None)
     if repository is None:
         raise HTTPException(status_code=503, detail="Signal history is unavailable")
-    return {"instrument": "BTC-USDC-PERP",
-            "signals": repository.recent_signals("BTC-USDC-PERP", limit)}
+    return {
+        "instrument": "BTC-USDC-PERP",
+        "signals": repository.recent_signals("BTC-USDC-PERP", limit),
+    }
 
 
 @router.get("/health/live")
