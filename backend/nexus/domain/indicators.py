@@ -4,8 +4,12 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 from math import isfinite
+from typing import Literal
 
 from nexus.domain.market_data import Candle
+
+
+MarketRegime = Literal["TRENDING_UP", "TRENDING_DOWN", "RANGING", "TRANSITIONAL", "INSUFFICIENT_DATA"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +26,11 @@ class IndicatorSet:
     ema_15m_fast: float | None
     ema_15m_slow: float | None
     rsi_15m: float | None
+    market_regime: MarketRegime
+    support: float
+    resistance: float
+    range_position: float
+    volatility_pct: float
 
 
 def ema(values: list[float], period: int) -> float:
@@ -107,7 +116,37 @@ def calculate_indicators(
     ema_15m_fast = ema([c.close for c in fifteen_minute], 9) if len(fifteen_minute) >= 21 else None
     ema_15m_slow = ema([c.close for c in fifteen_minute], 21) if len(fifteen_minute) >= 21 else None
     rsi_15m = rsi([c.close for c in fifteen_minute]) if len(fifteen_minute) >= 15 else None
-    values: tuple[float, ...] = (fast, slow, momentum, volatility, volume_ratio)
+    price = closes[-1]
+    recent = candles[-60:]
+    range_low = min(candle.low for candle in recent)
+    range_high = max(candle.high for candle in recent)
+    range_span = range_high - range_low
+    range_position = (price - range_low) / range_span if range_span > 0 else 0.5
+    pivot_lows: list[float] = []
+    pivot_highs: list[float] = []
+    for index in range(3, len(candles) - 3):
+        window = candles[index - 3 : index + 4]
+        candidate = candles[index]
+        if candidate.low == min(item.low for item in window):
+            pivot_lows.append(candidate.low)
+        if candidate.high == max(item.high for item in window):
+            pivot_highs.append(candidate.high)
+    support = max((level for level in pivot_lows if level < price), default=range_low)
+    resistance = min((level for level in pivot_highs if level > price), default=range_high)
+    if ema_5m_fast is None or ema_5m_slow is None or ema_15m_fast is None or ema_15m_slow is None:
+        market_regime: MarketRegime = "INSUFFICIENT_DATA"
+    else:
+        separation = abs(ema_15m_fast - ema_15m_slow) / price
+        if ema_5m_fast > ema_5m_slow and ema_15m_fast > ema_15m_slow and separation >= 0.0004:
+            market_regime = "TRENDING_UP"
+        elif ema_5m_fast < ema_5m_slow and ema_15m_fast < ema_15m_slow and separation >= 0.0004:
+            market_regime = "TRENDING_DOWN"
+        elif range_span / price <= 0.008:
+            market_regime = "RANGING"
+        else:
+            market_regime = "TRANSITIONAL"
+    volatility_pct = volatility / price
+    values: tuple[float, ...] = (fast, slow, momentum, volatility, volume_ratio, support, resistance, range_position, volatility_pct)
     if book_imbalance is not None:
         values += (book_imbalance,)
     higher_timeframes = tuple(
@@ -137,4 +176,9 @@ def calculate_indicators(
         ema_15m_fast,
         ema_15m_slow,
         rsi_15m,
+        market_regime,
+        support,
+        resistance,
+        range_position,
+        volatility_pct,
     )
