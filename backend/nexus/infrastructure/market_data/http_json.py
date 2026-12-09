@@ -6,8 +6,9 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-def request_json(url: str, *, method: str = "GET", payload: dict[str, Any] | None = None,
-                 timeout: float = 8.0) -> Any:
+def request_json(
+    url: str, *, method: str = "GET", payload: dict[str, Any] | None = None, timeout: float = 8.0
+) -> Any:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Accept": "application/json", "User-Agent": "UBMPC-Nexus/0.1"}
     if data is not None:
