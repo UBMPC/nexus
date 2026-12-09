@@ -7,7 +7,17 @@ from nexus.infrastructure.market_data.source_manager import SourceManager
 
 
 def snapshot(source: str, now: datetime) -> MarketSnapshot:
-    rows = tuple(Candle(now-timedelta(minutes=39-i), 100+i, 102+i, 99+i, 101+i, 10+i) for i in range(40))
+    rows = tuple(
+        Candle(
+            now - timedelta(minutes=39 - i),
+            100 + i,
+            102 + i,
+            99 + i,
+            101 + i,
+            10 + i,
+        )
+        for i in range(40)
+    )
     return MarketSnapshot(source, "BTC-USDC-PERP", now, 140.0, rows)  # type: ignore[arg-type]
 
 
@@ -36,4 +46,6 @@ def test_failback_requires_three_consecutive_primary_checks() -> None:
 def test_rejects_stale_candles() -> None:
     now = datetime.now(UTC)
     with pytest.raises(ValueError):
-        SourceManager().accept_primary(snapshot("hyperliquid", now-timedelta(minutes=5)), now)
+        SourceManager().accept_primary(
+            snapshot("hyperliquid", now - timedelta(minutes=5)), now
+        )
