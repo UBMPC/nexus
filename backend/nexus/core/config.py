@@ -16,7 +16,7 @@ class Settings:
     request_timeout_seconds: float = 8.0
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         token = os.getenv("NEXUS_API_TOKEN", "").strip()
         database_url = os.getenv("NEXUS_DATABASE_URL", "").strip()
         if not database_url.startswith("postgresql+psycopg://"):
