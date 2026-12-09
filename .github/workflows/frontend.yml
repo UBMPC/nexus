@@ -44,8 +44,28 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run real-browser responsive and keyboard checks
         run: node scripts/responsive-browser-check.mjs
+      - name: Upload verified static frontend
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nexus-frontend-dist
+          path: frontend/dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy-staging:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/p11-13-frontend-shell' && vars.NEXUS_STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Download verified static frontend
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: nexus-frontend-dist
+          path: frontend/dist
       - name: Prepare staging SSH
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/p11-13-frontend-shell' && vars.NEXUS_STAGING_DEPLOY_ENABLED == 'true'
         env:
           DEPLOY_HOST: ${{ vars.NEXUS_STAGING_HOST }}
           DEPLOY_USER: ${{ vars.NEXUS_STAGING_USER }}
@@ -64,7 +84,6 @@ jobs:
           chmod 600 "$HOME/.ssh/known_hosts"
           ssh-keygen -y -f "$HOME/.ssh/nexus_staging" >/dev/null
       - name: Deploy verified frontend to public staging
-        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/p11-13-frontend-shell' && vars.NEXUS_STAGING_DEPLOY_ENABLED == 'true'
         env:
           DEPLOY_HOST: ${{ vars.NEXUS_STAGING_HOST }}
           DEPLOY_USER: ${{ vars.NEXUS_STAGING_USER }}
@@ -72,6 +91,6 @@ jobs:
           set -eu
           SSH="ssh -i $HOME/.ssh/nexus_staging -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
           $SSH "$DEPLOY_USER@$DEPLOY_HOST" 'test -d /opt/nexus/frontend/dist && test -w /opt/nexus/frontend/dist'
-          rsync -rltz --delete --chmod=D2775,F664 -e "$SSH" dist/ "$DEPLOY_USER@$DEPLOY_HOST:/opt/nexus/frontend/dist/"
+          rsync -rltz --delete --chmod=D2775,F664 -e "$SSH" frontend/dist/ "$DEPLOY_USER@$DEPLOY_HOST:/opt/nexus/frontend/dist/"
           $SSH "$DEPLOY_USER@$DEPLOY_HOST" 'test -s /opt/nexus/frontend/dist/index.html'
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-connrefused https://nexus.ubmpc.com/ -o /dev/null
