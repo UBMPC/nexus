@@ -106,6 +106,7 @@ try {
       outlineWidth: style.outlineWidth,
       outlineColor: style.outlineColor,
       outline: style.outline,
+      transitionDuration: style.transitionDuration,
       inlineStyle: active?.getAttribute("style"),
       accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
       matchingRules: Array.from(document.styleSheets).flatMap((sheet) => {
@@ -123,6 +124,7 @@ try {
   console.log("Chromium keyboard focus diagnostic:", JSON.stringify(focusStyle));
   assert.equal(focusStyle.focusVisible, true, `Keyboard focus-visible state missing: ${JSON.stringify(focusStyle)}`);
   assert.ok(parseFloat(focusStyle.outlineWidth) >= 2, `Keyboard focus outline too thin: ${JSON.stringify(focusStyle)}`);
+  assert.equal(focusStyle.transitionDuration, "0s", `Keyboard focus indicator is transition-delayed: ${JSON.stringify(focusStyle)}`);
 
   console.log("Chromium responsive checks passed at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px.");
   console.log("Mobile modal isolation, focus cycling, scroll locking, drawer/header separation, short-height sidebar reachability and keyboard focus visibility passed.");
