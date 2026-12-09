@@ -523,3 +523,15 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Boundaries:** This is not production. No backend/API, live BTC market feed, signals, database, paper trading or live trading is connected. This does not merge PR #6, authorize P11-06/backend implementation, complete P11-13 manual acceptance or constitute owner acceptance of the frontend.
 - **Next:** Confirm the rendered dashboard in the owner's browser; retain a repeatable, reviewed-branch build/redeploy workflow; continue the separately governed frontend review and implementation work.
 - **Detailed record:** [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
+
+
+### HIST-20261210-002 — Owner approves CI-gated automatic frontend staging deployment
+- **Date:** 2026-12-10.
+- **Type/status:** Owner authorization and deployment automation preparation / Workflow committed; one-time setup pending.
+- **Owner decision:** Owner agreed to automate frontend publication so routine frontend commits do not require manual Tabby deployment.
+- **Implementation:** Updated `.github/workflows/frontend.yml` on `feat/p11-13-frontend-shell`. A push affecting `frontend/**` on that branch runs the existing locked install, UI tests, TypeScript check, production build and Playwright/Chromium browser checks. Only after all checks pass, and only after `NEXUS_STAGING_DEPLOY_ENABLED=true`, does the workflow rsync the static build to the existing Nginx document root and verify the HTTPS endpoint.
+- **Security design:** Dedicated unprivileged `nexus-deploy` account; SSH key stored as a GitHub Actions secret; pinned ECDSA host key stored as a repository variable; strict host-key checking; deployment account receives no sudo. No root SSH credential is used.
+- **Trigger boundaries:** Pull-request events, `main` pushes and documentation-only changes do not deploy. Concurrency prevents an older in-progress branch run from deploying after a newer one.
+- **Commits:** Workflow `dea324c4f345d1cd38ba979a6538829bb7016951`; deployment runbook `d93aff23b98a38dd4bc84b22d32899c79f3d72e1`; subsequent README/task/approval/open-question records follow on the same branch.
+- **Pending:** Owner must complete the one-time VPS setup in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md), verify the host fingerprint, add the repository secret/variables and enable the workflow. The first automated deployment has not yet been tested. Until then, current staging continues serving the already deployed build and the manual Tabby recovery procedure remains available.
+- **Governance:** Owner authorization is limited to the existing public frontend-only staging preview. It does not merge or accept PR #6, authorize backend work, bypass the three-AI/implementation gates, or authorize production deployment.
