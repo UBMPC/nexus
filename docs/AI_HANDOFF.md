@@ -171,7 +171,7 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 
 - Owner approved automatic publication to the existing public frontend-only staging site, to avoid repeated manual Tabby deployment.
 - Workflow: `.github/workflows/frontend.yml`, on `feat/p11-13-frontend-shell`.
-- A push that changes `frontend/**` runs the existing frontend CI suite. Deployment is a later step in the same successful job, after locked install, UI tests, TypeScript check, production build and Playwright/Chromium browser checks.
+- A push that changes `frontend/**` runs the existing frontend CI suite. After locked install, UI tests, TypeScript check, production build and Playwright/Chromium browser checks pass, the build job uploads only the static build as a short-lived artifact. A separate deployment job downloads that artifact and receives the SSH key; build/test steps never receive deployment credentials.
 - Deployment remains disabled unless repository variable `NEXUS_STAGING_DEPLOY_ENABLED` is exactly `true`.
 - One-time setup requires an unprivileged `nexus-deploy` VPS account with no sudo, a dedicated SSH key, out-of-band verification/pinning of the VPS ECDSA host key, GitHub repository secret `NEXUS_STAGING_SSH_PRIVATE_KEY`, and variables `NEXUS_STAGING_HOST`, `NEXUS_STAGING_USER`, `NEXUS_STAGING_KNOWN_HOSTS` and `NEXUS_STAGING_DEPLOY_ENABLED`. Exact commands and verification are in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
 - Pull-request events, `main` pushes and documentation-only changes do not deploy. A concurrency group cancels older runs on the same ref. Deployment writes only the static frontend directory; no backend, database, production environment or trading component is touched.
