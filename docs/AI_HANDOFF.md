@@ -126,3 +126,12 @@ The owner wants to move quickly to connecting the Contabo VPS and seeing the Nex
 
 ## 11. Frontend-only private VPS preview — prepared, not deployed
 See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner direction is to accelerate toward seeing the frontend on the Contabo VPS. The intended first preview binds the static site to VPS loopback and uses SSH local port forwarding, so it is not publicly exposed and does not require `nexus.ubmpc.com` DNS. The owner must initiate the first SSH connection using their locally held credentials; never request a password in chat. No VPS changes have yet been made. No backend, production deployment or PR merge is authorized by this preview plan.
+
+
+## 12. VPS access milestone — 2026-12-09
+- Owner installed Tabby on an M2 Mac and configured the saved Nexus VPS SSH profile using credentials entered locally (never shared in chat).
+- Initial SSH host-key prompt identified the key type as `ecdsa-sha2-nistp256`. The owner used the Contabo-provided VNC access to log into Ubuntu and ran `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub -E sha256`. The resulting fingerprint was compared with Tabby's ECDSA fingerprint; the owner then selected **Accept and Remember**.
+- Tabby now shows a green connected status. This records initial SSH access and host-key verification; it does not mean the server has been hardened or accepted for production.
+- Immediate next action: perform the read-only VPS baseline inspection using the command block in the current conversation. Review output before any installation, update, firewall, SSH, or service changes.
+- VNC was used only for independent host-key verification. Normal VPS administration will use Tabby. Keep credentials local; never add passwords, private keys or sensitive infrastructure details to this public repository.
+- No package installation, upgrade, firewall modification, SSH configuration change, DNS change, frontend deployment or production deployment has yet been performed.
