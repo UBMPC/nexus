@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode
 
 from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot
@@ -18,9 +18,10 @@ class BinanceFallbackAdapter:
         self.symbol, self.timeout = symbol, timeout
 
     async def fetch_snapshot(self, limit: int = 300) -> MarketSnapshot:
+        now = datetime.now(UTC)
         candles_query = urlencode({"symbol": self.symbol, "interval": "1m", "limit": limit})
-        ticker_query = urlencode({"symbol": self.symbol})
-        rows, ticker = await asyncio.gather(
+        depth_query = urlencode({"symbol": self.symbol, "limit": 20})
+        rows, book = await asyncio.gather(
             asyncio.to_thread(
                 request_json,
                 f"{self.endpoint}/fapi/v1/klines?{candles_query}",
@@ -28,12 +29,18 @@ class BinanceFallbackAdapter:
             ),
             asyncio.to_thread(
                 request_json,
-                f"{self.endpoint}/fapi/v1/ticker/price?{ticker_query}",
+                f"{self.endpoint}/fapi/v1/depth?{depth_query}",
                 timeout=self.timeout,
             ),
         )
-        if not isinstance(rows, list) or not isinstance(ticker, dict):
+        if not isinstance(rows, list) or not isinstance(book, dict):
             raise TypeError("Unexpected Binance BTCUSDC response")
+        bids, asks = book.get("bids"), book.get("asks")
+        if not isinstance(bids, list) or not isinstance(asks, list) or not bids or not asks:
+            raise ValueError("Binance BTCUSDC order book is empty or malformed")
+        best_bid, best_ask = float(bids[0][0]), float(asks[0][0])
+        bid_depth = sum(float(level[1]) for level in bids[:5])
+        ask_depth = sum(float(level[1]) for level in asks[:5])
         candles = tuple(
             Candle(
                 datetime.fromtimestamp(int(row[0]) / 1000, UTC),
@@ -45,8 +52,10 @@ class BinanceFallbackAdapter:
             )
             for row in rows
         )
+        completed = tuple(c for c in candles if c.timestamp + timedelta(minutes=1) <= now)
         snapshot = MarketSnapshot(
-            "binance", INSTRUMENT, datetime.now(UTC), float(ticker["price"]), candles
+            "binance", INSTRUMENT, now, (best_bid + best_ask) / 2,
+            completed, best_bid, best_ask, bid_depth, ask_depth,
         )
-        snapshot.validate()
+        snapshot.validate(now)
         return snapshot
