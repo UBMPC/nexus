@@ -69,7 +69,9 @@ def test_binance_is_used_only_after_primary_failure() -> None:
 def test_analysis_failure_does_not_trigger_exchange_failover(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def fail_analysis(_candles: tuple[Candle, ...]) -> NoReturn:
+    def fail_analysis(
+        _candles: tuple[Candle, ...], _book_imbalance: float | None = None
+    ) -> NoReturn:
         raise ValueError("synthetic analysis failure")
 
     monkeypatch.setattr("nexus.application.market_service.calculate_indicators", fail_analysis)
