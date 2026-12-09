@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -12,7 +12,7 @@ def snapshot(source: str, now: datetime) -> MarketSnapshot:
 
 
 def test_primary_is_selected_and_fallback_is_explicit() -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     manager = SourceManager(recovery_confirmations=3)
     manager.accept_primary(snapshot("hyperliquid", now), now)
     assert manager.status(now).active_source == "hyperliquid"
@@ -21,7 +21,7 @@ def test_primary_is_selected_and_fallback_is_explicit() -> None:
 
 
 def test_failback_requires_three_consecutive_primary_checks() -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     manager = SourceManager(recovery_confirmations=3)
     manager.accept_fallback(snapshot("binance", now), now)
     assert not manager.accept_primary(snapshot("hyperliquid", now), now)
@@ -34,6 +34,6 @@ def test_failback_requires_three_consecutive_primary_checks() -> None:
 
 
 def test_rejects_stale_candles() -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with pytest.raises(ValueError):
         SourceManager().accept_primary(snapshot("hyperliquid", now-timedelta(minutes=5)), now)
