@@ -52,7 +52,7 @@ class HyperliquidAdapter:
     async def run_stream(self, limit: int = 500) -> None:
         try:
             await self._fetch_rest_snapshot(limit)
-        except (OSError, TimeoutError, asyncio.TimeoutError, ValueError, TypeError) as error:
+        except (OSError, TimeoutError, ValueError, TypeError) as error:
             self._stream_error = f"Initial REST history unavailable: {error}"
             LOGGER.warning(self._stream_error)
 
@@ -95,7 +95,7 @@ class HyperliquidAdapter:
             except asyncio.CancelledError:
                 self._stream_connected = False
                 raise
-            except (OSError, TimeoutError, asyncio.TimeoutError, WebSocketException, ValueError, TypeError, KeyError) as error:
+            except (OSError, TimeoutError, WebSocketException, ValueError, TypeError, KeyError) as error:
                 self._stream_connected = False
                 self._stream_error = str(error)
                 LOGGER.warning(
