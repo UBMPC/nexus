@@ -103,7 +103,10 @@ class MarketService:
         if key == self._last_analysis_key:
             return
         self._last_analysis_key = key
-        self.latest_signal = generate_signal(snapshot, calculate_indicators(snapshot.candles))
+        self.latest_signal = generate_signal(
+            snapshot,
+            calculate_indicators(snapshot.candles, snapshot.book_imbalance),
+        )
         self.latest_risk = evaluate_risk(self.latest_signal, self.risk_config)
 
     async def _persist_if_new(self, snapshot: MarketSnapshot) -> None:
