@@ -1,5 +1,8 @@
 import asyncio
 from datetime import UTC, datetime, timedelta
+from typing import NoReturn
+
+import pytest
 
 from nexus.application.market_service import MarketService
 from nexus.domain.market_data import Candle, MarketSnapshot
@@ -63,8 +66,10 @@ def test_binance_is_used_only_after_primary_failure() -> None:
     assert "Hyperliquid" in (service.feed_status().last_error or "")
 
 
-def test_analysis_failure_does_not_trigger_exchange_failover(monkeypatch) -> None:
-    def fail_analysis(_candles):
+def test_analysis_failure_does_not_trigger_exchange_failover(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_analysis(_candles: tuple[Candle, ...]) -> NoReturn:
         raise ValueError("synthetic analysis failure")
 
     monkeypatch.setattr("nexus.application.market_service.calculate_indicators", fail_analysis)
