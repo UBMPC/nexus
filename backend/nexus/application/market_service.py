@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Protocol
 
 from nexus.domain.indicators import calculate_indicators
@@ -39,7 +39,7 @@ class MarketService:
 
     async def poll_once(self) -> MarketSnapshot | None:
         async with self._lock:
-            self.last_poll_at = datetime.now(timezone.utc)
+            self.last_poll_at = datetime.now(UTC)
             try:
                 primary_snapshot = await self.primary.fetch_snapshot(self.candle_limit)
                 if self.sources.accept_primary(primary_snapshot):
@@ -47,7 +47,7 @@ class MarketService:
                     self._recalculate()
                     await self._persist_if_new(primary_snapshot)
                     return primary_snapshot
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 self.sources.record_primary_error(exc)
                 self.last_poll_error = self.sources.last_error
             try:
