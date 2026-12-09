@@ -8,7 +8,9 @@ from typing import Literal
 
 from nexus.domain.market_data import Candle
 
-MarketRegime = Literal["TRENDING_UP", "TRENDING_DOWN", "RANGING", "TRANSITIONAL", "INSUFFICIENT_DATA"]
+MarketRegime = Literal[
+    "TRENDING_UP", "TRENDING_DOWN", "RANGING", "TRANSITIONAL", "INSUFFICIENT_DATA"
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,7 +147,17 @@ def calculate_indicators(
         else:
             market_regime = "TRANSITIONAL"
     volatility_pct = volatility / price
-    values: tuple[float, ...] = (fast, slow, momentum, volatility, volume_ratio, support, resistance, range_position, volatility_pct)
+    values: tuple[float, ...] = (
+        fast,
+        slow,
+        momentum,
+        volatility,
+        volume_ratio,
+        support,
+        resistance,
+        range_position,
+        volatility_pct,
+    )
     if book_imbalance is not None:
         values += (book_imbalance,)
     higher_timeframes = tuple(
