@@ -476,3 +476,12 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Current state:** No SSH session has been opened; no server command, hardening, package installation, file deployment, firewall change, DNS change or application deployment has occurred.
 - **Next dependency:** Owner establishes the initial SSH session through an SSH client using credentials held locally. Passwords must not be shared in chat or committed to GitHub. Once connected, perform baseline inspection and hardening before installing the static preview.
 - **Governance:** This owner direction authorizes preparation to connect, not production deployment, backend implementation, P11-06, PR merge or acceptance of P11-13. PR #6 remains draft/unmerged.
+
+
+### HIST-20261209-042 — Reconciled live PR #6 head and CI evidence
+- **Type/status:** Repository verification / Verified.
+- **Finding:** The handoff and README contained an older PR #6 head/CI snapshot. A live pull-request fetch showed the current head is `0ed91abb2481c4cfd57e07f722cb8b1eaa021ece`.
+- **Verification:** The current head passed [Frontend CI #125](https://github.com/UBMPC/nexus/actions/runs/48330159053) and [Python CI #191](https://github.com/UBMPC/nexus/actions/runs/48330159263). Both workflows completed successfully.
+- **Documentation:** README, Task Board and AI Handoff now point to the current head and run evidence.
+- **Boundary:** PR #6 remains open and draft. Automated CI does not replace manual browser/device acceptance, independent review or owner acceptance. No merge, production deployment, DNS or VPS changes occurred.
+- **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md), [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md).
