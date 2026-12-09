@@ -1,11 +1,11 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from nexus.domain.risk import RiskConfig, evaluate_risk
 from nexus.domain.signals import TradingSignal
 
 
 def sample_signal() -> TradingSignal:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return TradingSignal("BTC-USDC-PERP", "hyperliquid", "LONG", now, 100.0, 100.0,
                          95.0, 105.0, 110.0, ("test",), 80, now, "stop", "REQUIRES_RISK_APPROVAL")
 
