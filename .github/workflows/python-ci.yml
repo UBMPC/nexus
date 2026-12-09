@@ -45,7 +45,7 @@ jobs:
         run: uv run --locked ruff format --check .
 
       - name: Strict type check
-        run: uv run --locked mypy --strict tests
+        run: uv run --locked mypy --strict backend/nexus tests
 
       - name: Environment smoke tests
         run: uv run --locked pytest -q
