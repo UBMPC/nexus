@@ -13,6 +13,7 @@ Nexus is UBMPC's cloud-first market-intelligence platform. The product interface
 - **Not operational:** No connected backend, live BTC feed, signals, trading, database or production deployment.
 - **VPS/staging:** Contabo VPS is connected through Tabby. Ubuntu 24.04.5 LTS baseline was inspected; Nginx is installed and active. The React/Vite frontend was built on the VPS and is served as static files from `/opt/nexus/frontend/dist`.
 - **Public staging URL:** `https://nexus.ubmpc.com` is configured in Spaceship DNS and served by Nginx with a Let's Encrypt certificate. HTTPS, JavaScript and CSS endpoints returned HTTP 200; `certbot renew --dry-run` succeeded. This is a public **frontend-only staging preview**, not production.
+- **Staging publication:** GitHub Actions automation is prepared on `feat/p11-13-frontend-shell`. After one-time dedicated SSH deploy-account/key and repository settings are configured, each frontend change is published automatically only after the complete frontend CI/browser checks pass. The deployment remains disabled until that setup is verified; see [VPS staging deployment](docs/VPS_STAGING_DEPLOYMENT.md).
 - **Not operational:** Backend/API, live BTC feed, signals, database, paper trading and live trading are not connected. PR #6 remains separately governed; staging deployment does not merge or accept it.
 - **Governance:** P11-06 backend structure proposal remains separately gated; do not treat PR #6 as approval to implement it.
 
