@@ -246,7 +246,9 @@ class HyperliquidAdapter:
             )
             for row in candle_payload[-limit:]
         )
-        completed = tuple(candle for candle in candles if candle.timestamp + timedelta(minutes=1) <= now)
+        completed = tuple(
+            candle for candle in candles if candle.timestamp + timedelta(minutes=1) <= now
+        )
         snapshot = MarketSnapshot(
             "hyperliquid",
             INSTRUMENT,
