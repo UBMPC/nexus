@@ -60,15 +60,30 @@ class MarketRepository:
         if not 1 <= limit <= 200:
             raise ValueError("Signal limit must be between 1 and 200")
         with self.sessions() as session:
-            rows = session.scalars(select(SignalRecord).where(
-                SignalRecord.instrument == instrument
-            ).order_by(desc(SignalRecord.generated_at)).limit(limit)).all()
-        return [{
-            "id": row.id, "source": row.source, "direction": row.direction,
-            "generated_at": row.generated_at.isoformat(), "observed_price": row.observed_price,
-            "entry": row.entry, "stop": row.stop, "target_1": row.target_1,
-            "target_2": row.target_2, "rationale": row.rationale,
-            "quality_score": row.quality_score, "expires_at": row.expires_at.isoformat(),
-            "actionability": row.actionability, "risk_approved": row.risk_approved,
-            "risk_reason": row.risk_reason, "position_size": row.position_size,
-        } for row in rows]
+            rows = session.scalars(
+                select(SignalRecord)
+                .where(SignalRecord.instrument == instrument)
+                .order_by(desc(SignalRecord.generated_at))
+                .limit(limit)
+            ).all()
+        return [
+            {
+                "id": row.id,
+                "source": row.source,
+                "direction": row.direction,
+                "generated_at": row.generated_at.isoformat(),
+                "observed_price": row.observed_price,
+                "entry": row.entry,
+                "stop": row.stop,
+                "target_1": row.target_1,
+                "target_2": row.target_2,
+                "rationale": row.rationale,
+                "quality_score": row.quality_score,
+                "expires_at": row.expires_at.isoformat(),
+                "actionability": row.actionability,
+                "risk_approved": row.risk_approved,
+                "risk_reason": row.risk_reason,
+                "position_size": row.position_size,
+            }
+            for row in rows
+        ]
