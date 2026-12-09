@@ -2,7 +2,7 @@
 
 **Review snapshot:** 2026-12-09  
 **Scope:** P11-13 frontend shell only (`frontend/`).  
-**Status:** Source-level, jsdom and baseline Chromium responsive/keyboard automation completed. Expanded zoom-equivalent reflow and computed-contrast checks have been added; their latest CI run is pending. Manual browser/device and assistive-technology acceptance remains pending.
+**Status:** Source-level, jsdom, baseline Chromium responsive/keyboard automation and expanded reflow/targeted computed-contrast automation passed. Manual browser/device and assistive-technology acceptance remains pending.
 
 ## 1. Verification baseline
 
@@ -11,7 +11,7 @@
 - Latest baseline fully verified browser-test commit: `ebb5f4676b997b1eabe7f687f4fa39abeb1601db`.
 - [Frontend CI #100](https://github.com/UBMPC/nexus/actions/runs/48221038663) passed: locked `npm ci`, seventeen UI tests, TypeScript check, Vite production build and Chromium responsive/keyboard script.
 - [Python CI #166](https://github.com/UBMPC/nexus/actions/runs/48221038619) passed.
-- Expanded reflow/contrast script is on the current PR branch; [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and Python CI #174 were pending at this documentation update. Earlier Frontend CI #106 failed because the test queried `.placeholder-foot` on the Overview page; the run log confirmed the focus outline itself passed. The test now navigates to Settings before sampling placeholder text. Do not claim expanded checks pass until #108 completes successfully.
+- Expanded reflow/contrast script passed [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and [Python CI #174](https://github.com/UBMPC/nexus/actions/runs/48222524951) on corrected test commit `c02eafa980296b1c39fc36adf69c93fcfc934643`. Earlier Frontend CI #106 failed because the test queried `.placeholder-foot` on the Overview page; its log confirmed the focus outline itself passed. The test was corrected to navigate to Settings before sampling placeholder text.
 - Earlier source/test baseline `cd3413fb76730554a44c203e5afd30f8215cceb8` passed Frontend CI #87 and Python CI #153.
 - The tests are DOM-level regression checks. They do not replace real-browser layout, screen-reader, touch or device testing.
 
@@ -51,7 +51,7 @@ These are CSS breakpoint/source observations, not manual rendered screenshots at
 
 ## 5. Targeted text-contrast calculations
 
-WCAG AA normal-text reference target: 4.5:1. The ratios below are source-color calculations for the stated solid color pairings. Gradients, opacity, hover/focus/selected/disabled/status states and actual rendered pixel colors require separate inspection. The expanded Chromium script samples computed contrast for the sidebar version, WIP placeholder footer, active navigation and Notifications empty-state label; this is a targeted regression sample, not a comprehensive rendered-state WCAG audit. Its CI result is pending.
+WCAG AA normal-text reference target: 4.5:1. The ratios below are source-color calculations for the stated solid color pairings. Gradients, opacity, hover/focus/selected/disabled/status states and actual rendered pixel colors require separate inspection. The expanded Chromium script samples computed contrast for the sidebar version, WIP placeholder footer, active navigation and Notifications empty-state label; these targeted regression samples passed Frontend CI #108. They are not a comprehensive rendered-state WCAG audit.
 
 | Foreground | Background | Approx. ratio | Result for normal text |
 |---|---|---:|---|
@@ -78,7 +78,7 @@ The existing frontend pull-request workflow now runs `frontend/scripts/responsiv
 - Mobile and desktop sidebar-footer reachability on a short-height viewport.
 - Keyboard focus-visible outline styling.
 
-The initial Chromium run exposed a zero-width focus outline even though the focused button matched `:focus-visible`. The root cause was the quick-action card's blanket 180ms transition delaying the outline. Focus-visible controls now disable transitions, and Frontend CI #100 confirmed an immediate 2px outline with zero transition duration. A later expanded-test run failed because the harness queried `.placeholder-foot` while Overview was displayed; the log confirmed the focus outline passed. The script was corrected to navigate to Settings before sampling placeholder text. [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) is pending; expanded reflow and contrast assertions must not be marked passed until it succeeds.
+The initial Chromium run exposed a zero-width focus outline even though the focused button matched `:focus-visible`. The root cause was the quick-action card's blanket 180ms transition delaying the outline. Focus-visible controls now disable transitions, and Frontend CI #100 confirmed an immediate 2px outline with zero transition duration. A later expanded-test run failed because the harness queried `.placeholder-foot` while Overview was displayed; the log confirmed the focus outline passed. The script was corrected to navigate to Settings before sampling placeholder text. [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and Python CI #174 passed; the expanded reflow-width and targeted computed-contrast assertions are verified.
 
 ## 7. Outstanding review and acceptance
 
@@ -88,7 +88,7 @@ The initial Chromium run exposed a zero-width focus outline even though the focu
 - [x] Short-height desktop/mobile sidebar and footer reachability.
 - [x] Immediate 2px keyboard focus-visible outline; zero transition duration.
 - [x] Seventeen Vitest/React Testing Library UI regression tests, TypeScript check and Vite production build (Frontend CI #100).
-- [ ] Expanded 640px/320px reflow-width checks and targeted computed contrast samples (Frontend CI #108 pending).
+- [x] Expanded 640px/320px reflow-width checks and targeted computed contrast samples (Frontend CI #108 and Python CI #174 passed).
 
 ### Real-world/manual testing still required
 - [ ] Manual browser zoom UI at 200% and 400%, plus text resizing and reflow review.
