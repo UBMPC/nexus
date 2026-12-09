@@ -497,3 +497,16 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Next step:** Run the prepared read-only baseline inspection (OS, identity, resources, storage, listening ports, firewall and installed runtime tools). Review results before making any changes.
 - **Not done:** No package installation or upgrade, server hardening, account/SSH policy change, firewall modification, DNS change, frontend deployment or production deployment has occurred.
 - **Governance:** This milestone enables inspection only. Any server changes will be planned from the observed baseline and documented before execution. Public project records must not contain passwords, private keys or sensitive infrastructure details.
+
+
+### HIST-20261209-046 — Read-only Contabo VPS baseline captured
+- **Date:** 2026-12-09.
+- **Type/status:** Infrastructure inspection / Observed; no configuration changed.
+- **OS:** Ubuntu 24.04.5 LTS, x86-64, kernel 6.8.0-155-generic.
+- **Resources:** 11 GiB RAM; no swap; root filesystem 96 GiB total with 94 GiB available; boot and EFI partitions present; load average 0.00 at inspection.
+- **Installed tools:** Python 3.12.3, Git 2.43.0; Docker absent.
+- **Listeners:** Captured output showed systemd-resolved DNS sockets on loopback and SSH TCP 22 listening on all IPv4 and IPv6 interfaces.
+- **Firewall:** UFW inactive.
+- **Assessment:** Server appears minimally used. SSH is exposed on all interfaces and host firewall is inactive, so hardening is required before deploying the preview. This observation alone does not indicate compromise.
+- **Next:** Read-only review of effective SSH authentication settings, available package updates, time synchronization, unattended-upgrades, fail2ban and network routes/addresses. Plan firewall and SSH changes only after confirming the existing access path and a recovery method.
+- **No changes:** No packages installed/upgraded, no firewall/SSH/account changes, no DNS and no deployment.
