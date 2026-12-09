@@ -89,7 +89,6 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
     )
 
-
     op.create_table(
         "system_settings",
         sa.Column("key", sa.String(length=100), primary_key=True),
