@@ -578,3 +578,14 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Frontend CI:** [Run 48427409857](https://github.com/UBMPC/nexus/actions/runs/48427409857) passed frontend tests, TypeScript, production build, test-only browser build, Chromium responsive/keyboard checks and production authentication-screen verification.
 - **Not yet verified:** No VPS backend/PostgreSQL deployment, real exchange response, confirmed spot/perpetual instrument mapping, live feed, WebSocket streaming, source failover against real exchange outages, sustained staging operation or manual owner browser acceptance. Current adapters use provisional perpetual mappings and must not be activated until Q-005 is answered.
 - **Next:** Confirm exact instrument type; build WebSocket/reconnect/recovery, market structure/range/regime analysis, supported derivatives context, news/catalysts and paper trading; deploy backend/PostgreSQL and API proxy to existing staging; run end-to-end source, persistence, signal, risk, UI and soak verification. No live order execution.
+
+
+### HIST-20261210-007 — Automatic frontend-only staging deployment completed
+
+- **Date:** 2026-12-10.
+- **Type/status:** Deployment setup completion and verification.
+- **Owner action:** The owner completed the one-time `nexus-deploy` account/key setup in Tabby, verified the VPS SSH host key and configured the GitHub repository secret and variables. The temporary root-side private-key copies were subsequently deleted; the GitHub Actions secret and deploy account's authorized public key remain in place.
+- **Automation:** Repository variable `NEXUS_STAGING_DEPLOY_ENABLED=true`. Automatic deployment is restricted to pushes affecting `frontend/**` on `feat/p11-13-frontend-shell`, after full frontend CI/browser checks, with a current-branch-head guard and a separate deploy job.
+- **Verification:** [Frontend run #160](https://github.com/UBMPC/nexus/actions/runs/48417575656) completed successfully. The `build` job passed locked install, UI tests, TypeScript, production build, Playwright/Chromium responsive/keyboard checks and artifact upload. The separate `deploy-staging` job passed branch-head validation, artifact download, strict SSH preparation, rsync publication and HTTPS verification.
+- **Result:** Static frontend-only staging remains available at [https://nexus.ubmpc.com](https://nexus.ubmpc.com). This does not deploy the BTC backend, PostgreSQL, API or exchange feed; it does not merge/accept PR #6 or authorize production.
+- **Remaining:** Backend/API and PostgreSQL staging deployment, API reverse-proxy configuration, live feed verification, end-to-end BTC system soak testing and manual frontend acceptance remain outstanding. See [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
