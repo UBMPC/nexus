@@ -485,3 +485,15 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Documentation:** README, Task Board and AI Handoff now point to the current head and run evidence.
 - **Boundary:** PR #6 remains open and draft. Automated CI does not replace manual browser/device acceptance, independent review or owner acceptance. No merge, production deployment, DNS or VPS changes occurred.
 - **Related:** [PR #6](https://github.com/UBMPC/nexus/pull/6), [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md), [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md).
+
+
+
+### HIST-20261209-045 — Initial Contabo SSH access established and host identity checked
+- **Date:** 2026-12-09.
+- **Type/status:** Infrastructure access milestone / Established.
+- **Client:** Tabby on the owner's M2 Mac; Tabby is the intended ongoing SSH client. Termius is not required.
+- **Verification path:** Tabby identified the presented host key as ECDSA (`ecdsa-sha2-nistp256`). The owner independently accessed the Ubuntu VPS through Contabo VNC and ran `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub -E sha256`. The resulting ECDSA fingerprint was compared with Tabby's displayed fingerprint; the owner then selected **Accept and Remember**. Tabby subsequently showed a green connected status.
+- **Outcome:** Initial SSH access is established and the ECDSA host key has been accepted after out-of-band comparison. VNC was used only for this verification; Tabby is the normal management client.
+- **Next step:** Run the prepared read-only baseline inspection (OS, identity, resources, storage, listening ports, firewall and installed runtime tools). Review results before making any changes.
+- **Not done:** No package installation or upgrade, server hardening, account/SSH policy change, firewall modification, DNS change, frontend deployment or production deployment has occurred.
+- **Governance:** This milestone enables inspection only. Any server changes will be planned from the observed baseline and documented before execution. Public project records must not contain passwords, private keys or sensitive infrastructure details.
