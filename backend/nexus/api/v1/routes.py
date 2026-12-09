@@ -190,6 +190,7 @@ def put_risk_config(
         max_notional_fraction=payload.max_notional_fraction,
     )
     repository.save_risk_config(config)
+    repository.save_setting("active_account_id", account_id)
     service.configure_risk(config)
     request.app.state.active_account_id = account_id
     return {"status": "saved", "account_id": account_id, "risk_veto": "recalculated"}
