@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from websockets.asyncio.client import connect
+from websockets.exceptions import WebSocketException
 
 from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot
 from nexus.infrastructure.market_data.http_json import request_json
@@ -51,7 +52,7 @@ class HyperliquidAdapter:
     async def run_stream(self, limit: int = 500) -> None:
         try:
             await self._fetch_rest_snapshot(limit)
-        except Exception as error:
+        except (OSError, TimeoutError, asyncio.TimeoutError, ValueError, TypeError) as error:
             self._stream_error = f"Initial REST history unavailable: {error}"
             LOGGER.warning(self._stream_error)
 
@@ -94,7 +95,7 @@ class HyperliquidAdapter:
             except asyncio.CancelledError:
                 self._stream_connected = False
                 raise
-            except Exception as error:
+            except (OSError, TimeoutError, asyncio.TimeoutError, WebSocketException, ValueError, TypeError, KeyError) as error:
                 self._stream_connected = False
                 self._stream_error = str(error)
                 LOGGER.warning(
