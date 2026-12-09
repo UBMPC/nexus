@@ -2,15 +2,16 @@
 
 **Review snapshot:** 2026-12-09  
 **Scope:** P11-13 frontend shell only (`frontend/`).  
-**Status:** Source-level review and automated regression coverage expanded; full browser/device acceptance is still pending.
+**Status:** Source-level and jsdom review expanded; Chromium/Playwright automation has been added. The latest browser run is pending confirmation of a keyboard focus-outline correction; manual browser/device acceptance remains pending.
 
 ## 1. Verification baseline
 
 - Framework: React 18 + TypeScript + Vite.
 - Test stack: Vitest, jsdom and React Testing Library.
-- Latest source/test commit: `cd3413fb76730554a44c203e5afd30f8215cceb8`.
-- [Frontend CI #87](https://github.com/UBMPC/nexus/actions/runs/48219073418) passed: locked `npm ci`, seventeen UI tests, TypeScript check and Vite production build.
-- [Python CI #153](https://github.com/UBMPC/nexus/actions/runs/48219073399) passed.
+- Latest source/test commit: `21e8ba59ba9bd77c6e26bffd80fd14937db8607c`.
+- [Frontend CI #95](https://github.com/UBMPC/nexus/actions/runs/48220434120): locked `npm ci`, seventeen UI tests, TypeScript check and Vite production build passed; Chromium browser stage is still running.
+- [Python CI #161](https://github.com/UBMPC/nexus/actions/runs/48220434076) is still running.
+- Earlier source/test baseline `cd3413fb76730554a44c203e5afd30f8215cceb8` passed Frontend CI #87 and Python CI #153.
 - The tests are DOM-level regression checks. They do not replace real-browser layout, screen-reader, touch or device testing.
 
 ## 2. Semantic structure and accessible names
@@ -67,7 +68,18 @@ WCAG AA normal-text reference target: 4.5:1. The ratios below are source-color c
 
 Two below-target small-text pairings were corrected by changing the text foreground to `#7b8998`. The footer/version color remains `#71808e`, which measures 4.64:1 against the sidebar and 4.81:1 against the base background.
 
-## 6. Outstanding review and acceptance
+## 6. Chromium automated responsive and keyboard checks
+
+The existing frontend pull-request workflow now runs `frontend/scripts/responsive-browser-check.mjs` using pinned Playwright 1.56.1 and Chromium. It checks:
+
+- Horizontal overflow and main-area bounds at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS pixels.
+- Mobile modal isolation, hidden skip link/backdrop, keyboard focus cycling, scroll locking/restoration and header/drawer separation.
+- Mobile and desktop sidebar-footer reachability on a short-height viewport.
+- Keyboard focus-visible outline styling.
+
+The first Chromium runs passed the viewport, modal, scroll and sidebar reachability assertions, then exposed a zero-width focus outline even though the focused button matched `:focus-visible`. CSS corrections and an expanded diagnostic are committed, but the current browser run must confirm the correction. Do not mark this check complete until that run passes.
+
+## 7. Outstanding review and acceptance
 
 - [ ] Real-browser visual review at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS pixels.
 - [ ] Short-height viewport review, including drawer/footer reachability and sticky-header behavior.
@@ -78,7 +90,7 @@ Two below-target small-text pairings were corrected by changing the text foregro
 - [ ] Independent technical review.
 - [ ] Explicit owner acceptance.
 
-## 7. Governance boundary
+## 8. Governance boundary
 
 P11-13 remains **In Progress**. This audit does not constitute independent technical review, owner acceptance, merge authorization, VPS access, DNS setup or deployment authorization. PR #6 remains draft until the outstanding acceptance work is completed.
 
