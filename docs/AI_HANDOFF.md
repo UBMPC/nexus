@@ -23,8 +23,9 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 
 - Project: UBMPC Nexus Terminal; repository: `UBMPC/nexus`; intentionally public for independent collaborator review.
 - Phase: 1.1 foundation.
-- Active frontend work: branch `feat/p11-13-frontend-shell`, draft PR [#6](https://github.com/UBMPC/nexus/pull/6). Verify live branch/PR state before acting.
-- P11-13 status: **In Progress**, not Verified or Owner Accepted. PR #6 is still being refined; no merge, VPS access, DNS setup or deployment is authorized by the work recorded here.
+- Active frontend-shell work: branch `feat/p11-13-frontend-shell`, draft PR [#6](https://github.com/UBMPC/nexus/pull/6), still unmerged.
+- Active BTC intelligence implementation: branch `feat/btc-intelligence-core`, draft PR [#7](https://github.com/UBMPC/nexus/pull/7), targeting the frontend-shell branch. Verify live branch/PR/CI state before acting.
+- P11-13 status: **In Progress**, not Verified or Owner Accepted. PR #6 remains draft/unmerged; frontend-only public staging and automatic static deployment are separately owner-authorized and verified. This does not merge/accept PR #6 or authorize production.
 - Frontend: React + TypeScript + Vite; nine main navigation sections; persistent header bell opens a separate Notifications page; unfinished sections are explicit WIP placeholders; BTC empty states do not fabricate market prices, analysis, signals or performance. The Overview correctly says the terminal shell is in place, not that the application is already deployed or online.
 - Latest live PR head checked: `0ed91abb2481c4cfd57e07f722cb8b1eaa021ece`; [Frontend CI #125](https://github.com/UBMPC/nexus/actions/runs/48330159053) and [Python CI #191](https://github.com/UBMPC/nexus/actions/runs/48330159263) both passed. Frontend run completed all seventeen UI tests, TypeScript check, Vite production build, Playwright/Chromium installation and responsive/keyboard browser checks. Python run completed lock verification, Ruff lint/format, strict typing, environment smoke tests and dependency audit. Chromium confirmed no horizontal overflow at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px; mobile modal isolation, focus cycling, scroll lock/restoration, drawer/header separation, short-height sidebar/footer reachability, and immediate 2px focus outline.
 - Current expanded browser-test work: the script now adds 640px and 320px CSS reflow-width checks (equivalent layout widths for 200% and 400% zoom at a 1280px reference width) and computed contrast samples for the sidebar version, WIP placeholder footer, active navigation and Notifications empty state. These are narrow-layout equivalents, not browser-zoom UI automation, and the contrast samples are not a full rendered contrast audit.
@@ -34,7 +35,7 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 - Consolidated source-level findings and automated evidence are in [FRONTEND_ACCESSIBILITY_AUDIT.md](FRONTEND_ACCESSIBILITY_AUDIT.md). The repeatable manual procedure is in [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md); it is prepared, not yet executed. This is not a full rendered-state contrast audit or manual browser/device review.
 - Remaining P11-13 acceptance is manual: browser zoom UI at 200%/400% and text resizing; visual review at desktop/tablet/mobile and short heights; desktop and mobile screen-reader review; real-device touch target/gesture review; comprehensive rendered contrast across gradients, transparency and interactive/status states; cross-browser/device checks. Independent technical review and explicit owner acceptance are also pending. Automated CI does not replace these checks.
 - Exact frontend dependencies are pinned in `frontend/package.json`; `frontend/package-lock.json` is committed and frontend CI uses `npm ci`.
-- No connected backend, live BTC feed, operational signals, trading, database or production deployment exists yet.
+- BTC backend/API and intelligence code foundation exists in draft PR #7 and passes CI, including PostgreSQL integration tests. It is not deployed or connected to a VPS database or real exchange feed; no operational live signals, paper trading or production deployment exists yet.
 - VPS: Contabo VPS connected through Tabby; Ubuntu 24.04.5 baseline inspected; Nginx installed/active; public frontend-only staging served at `https://nexus.ubmpc.com` with Let's Encrypt HTTPS. Automatic static frontend deployment is enabled and first verified in run #160. Backend/PostgreSQL runtime is not yet deployed.
 - Domain: `nexus.ubmpc.com` is configured in Spaceship DNS and points to the VPS. The existing `ubmpc.com` company website remains separate and unchanged.
 - P11-06 backend modular-structure proposal is separate and remains gated pending required technical review and implementation authorization. Do not implement it as part of P11-13.
@@ -87,19 +88,18 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 
 ## 7. Immediate next work
 
-1. Latest PR #6 head `4762be3f7db2cabc151df260ced185a3e7467f27` is green in Frontend CI #123 and Python CI #189. Continue only focused P11-13 review/fixes; avoid low-value cosmetic churn.
-2. Verify latest PR #6 CI after each relevant commit.
-3. Keep the committed `frontend/package-lock.json` and locked `npm ci` workflow reproducible; do not require the owner's Mac.
-4. Keep the passing Chromium/Playwright checks intact. The focus-outline assertion is resolved and passed in Frontend CI #100 and #108; move the remaining effort to manual browser zoom/reflow, visual review, screen-reader/device testing and comprehensive rendered contrast review.
-5. Keep all non-BTC and unimplemented pages as honest WIP placeholders.
-6. Update Task Board, Project History and relevant records with real commit/run evidence.
-7. Latest PR head `4762be3f7db2cabc151df260ced185a3e7467f27` passed Frontend CI #123 and Python CI #189. Historical Frontend failures #104–#107 were test-harness selector/page-state issues; see HIST-041. Manual acceptance procedure is prepared in FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md. Functional Chromium evidence remains #108/#174 on `c02eafa980296b1c39fc36adf69c93fcfc934643`. Recent Frontend failures #104–#107 were test-harness selector/page-state issues; #107 logs show the focus-outline assertion passed before a contrast sample failed because its quick-card target was absent. The corrected later run #108 passed. See HIST-20261209-041. Keep PR #6 draft until remaining real-browser/device review, required technical review and explicit owner acceptance are complete.
+1. Resolve Q-005: confirm whether the owner's Hyperliquid BTC-USDC instrument is spot or perpetual, and match Binance BTCUSDC fallback to the same market type. Do not activate a provisional market mapping.
+2. Continue PR #7 toward the complete BTC system: WebSocket-first ingestion/reconnect and REST recovery; market structure/support-resistance/range/regime analysis; funding/mark/oracle/open-interest context where the confirmed instrument supports it; news/catalyst ingestion; paper-trading workflow; durable signal and risk audit.
+3. Keep CI green on every material commit. Current verified baseline: Python CI run [48427409824](https://github.com/UBMPC/nexus/actions/runs/48427409824) and Frontend CI run [48427409857](https://github.com/UBMPC/nexus/actions/runs/48427409857).
+4. Deploy the backend/API and PostgreSQL to the existing VPS staging host, configure the API reverse proxy and secure environment, then verify real Hyperliquid data, Binance-only failover, Hyperliquid recovery, persistence, signal lifecycle, manual risk veto and browser UI end-to-end under a sustained soak.
+5. Keep PR #7 draft until the complete staging BTC workflow is operational and tested. Keep PR #6 separate and unmerged. Manual accessibility/device acceptance remains required before P11-13 owner acceptance; no live exchange order execution.
+6. Update Task Board, Project History and relevant records after each material implementation/verification result.
 
 ## 8. When to involve the owner
 
 Tell the owner explicitly when:
-- VPS SSH access is genuinely required for a defined server task (first access should be used for access hardening and baseline work, not ad hoc deployment).
-- The `nexus.ubmpc.com` DNS record is needed for a prepared application deployment.
+- A concrete backend/PostgreSQL deployment step requires Tabby. The owner already established access and the initial server baseline; do not restart a disproportionate hardening exercise absent a material risk.
+- Backend deployment requires the existing nexus.ubmpc.com host to proxy API requests to the local backend; DNS is already configured.
 - A decision, purchase, paid service, extra host/provider, production secret, deployment credential or production deployment requires their authorization.
 
 Do not ask for VPS access and DNS setup as one premature bundle. They are separate triggers and may occur at different stages.
