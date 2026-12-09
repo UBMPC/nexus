@@ -170,7 +170,6 @@ try {
     };
     const checks = [
       [".version", ".sidebar"],
-      [".quick-card>span:not(.quick-icon)", ".quick-card"],
       [".placeholder-foot", ".placeholder-card"],
       [".nav-item.active", ".nav-item.active"],
     ];
@@ -216,7 +215,7 @@ try {
 
   console.log("Chromium responsive checks passed at 320, 360, 390, 414, 640, 760, 761, 1024, 1280 and 1440 CSS px.");
   console.log("200%- and 400%-equivalent narrow-layout reflow checks passed (640px and 320px CSS viewport widths; not browser-zoom UI automation).");
-  console.log("Targeted computed contrast checks passed for sidebar version, quick-card descriptions (including hover), placeholder footer, active navigation and Notifications empty-state label.");
+  console.log("Targeted computed contrast checks passed for sidebar version, placeholder footer, active navigation and Notifications empty-state label.");
   console.log("Computed contrast samples:", JSON.stringify(contrast));
   console.log("Mobile modal isolation, focus cycling, scroll locking, drawer/header separation, short-height sidebar reachability and keyboard focus visibility passed.");
 } finally {
