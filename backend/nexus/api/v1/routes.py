@@ -24,13 +24,20 @@ def get_service(request: Request) -> MarketService:
 
 def require_token(request: Request, authorization: Annotated[str | None, Header()] = None) -> None:
     settings: Settings | None = getattr(request.app.state, "settings", None)
-    if settings is None or not authorization or not authorization.startswith("Bearer "):
+    if settings is None:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Bearer authentication required"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication unavailable"
         )
-    if not hmac.compare_digest(authorization[7:], settings.api_token):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
-
+    bearer_valid = bool(
+        authorization
+        and authorization.startswith("Bearer ")
+        and hmac.compare_digest(authorization[7:], settings.api_token)
+    )
+    cookie_valid = verify_session(settings.api_token, request.cookies.get("nexus_session"))
+    if not bearer_valid and not cookie_valid:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required"
+        )
 
 def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
     return {
