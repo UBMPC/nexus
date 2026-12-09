@@ -60,7 +60,7 @@ jobs:
 
       - name: Verify PostgreSQL schema
         run: |
-          uv run --locked python -c 'import os; from sqlalchemy import create_engine; from nexus.infrastructure.persistence.database import verify_database; engine = create_engine(os.environ["NEXUS_DATABASE_URL"]); verify_database(engine); engine.dispose()'
+          PYTHONPATH=backend uv run --locked python -c 'import os; from sqlalchemy import create_engine; from nexus.infrastructure.persistence.database import verify_database; engine = create_engine(os.environ["NEXUS_DATABASE_URL"]); verify_database(engine); engine.dispose()'
 
       - name: Ruff lint
         run: uv run --locked ruff check .
