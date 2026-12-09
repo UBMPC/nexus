@@ -27,7 +27,7 @@ Once the one-time setup below is complete:
 
 1. A push to `feat/p11-13-frontend-shell` that changes `frontend/**` or the frontend workflow starts the existing frontend CI.
 2. Locked dependency installation, seventeen UI tests, TypeScript/build, and Playwright/Chromium responsive and keyboard checks must all pass.
-3. Only then does the workflow deploy the generated `frontend/dist` to `/opt/nexus/frontend/dist` over SSH.
+3. The build job uploads the verified static files as a short-lived artifact. A separate deployment job downloads only that artifact and deploys it to `/opt/nexus/frontend/dist` over SSH; the SSH key is never exposed to npm, tests or the browser-check job.
 4. It verifies the deployed index file and checks the public HTTPS endpoint.
 5. Pushes to pull requests do not deploy. Pushes to `main` do not deploy through this staging workflow. Documentation-only changes do not trigger a frontend deploy.
 6. A concurrency group cancels an older in-progress run for the same branch so an outdated build cannot finish after a newer one.
@@ -95,7 +95,7 @@ Do not create a GitHub secret for the host fingerprint or put any private key in
 
 - The `nexus-deploy` account has no sudo privilege. Its SSH key is dedicated to staging publication; it is not a root/server-administration credential.
 - The workflow uses strict SSH host-key checking; it does not trust an unverified `ssh-keyscan` result at runtime. The VPS must have `rsync` installed for the static-file transfer.
-- The workflow has read-only GitHub repository permissions. It receives the deploy key only in the gated staging steps on pushes to the named frontend branch.
+- The workflow has read-only GitHub repository permissions. The build/test job receives no deployment credentials. A separate gated deployment job receives the deploy key only on pushes to the named frontend branch, after the build job succeeds; it downloads the static artifact and does not check out or execute project scripts.
 - The deployment target is only the existing static directory. No backend service, database, application secret, production host or live trading component is touched.
 - Automatic deployment does not merge PR #6 or mark P11-13 accepted. It only publishes the current frontend branch to the already-approved public staging preview.
 
