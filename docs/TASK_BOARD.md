@@ -161,7 +161,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 
 ## P11-03 automatic staging deployment preparation — 2026-12-10
 - Owner approved automatic publication to the existing public frontend-only staging site, to avoid repeated manual Tabby deployment steps.
-- Added a gated deploy step to `.github/workflows/frontend.yml`. It runs only on pushes to `feat/p11-13-frontend-shell`, only after the existing full frontend test/build/Playwright checks pass, and only when `NEXUS_STAGING_DEPLOY_ENABLED=true`.
+- Added a gated, separate deployment job to `.github/workflows/frontend.yml`. It runs only on pushes to `feat/p11-13-frontend-shell`, only after the existing full frontend test/build/Playwright checks pass, and only when `NEXUS_STAGING_DEPLOY_ENABLED=true`. The deploy job is serialized and checks that its commit is still the branch head before publication.
 - Deployment uses a dedicated unprivileged `nexus-deploy` SSH account, strict pinned host-key verification and a write-only target directory for static frontend files; no root SSH or sudo is granted to the deployment account. Build/test and deploy are separate jobs: the deployment key is never exposed to npm, UI tests or Playwright, and the deploy job downloads only the built static artifact.
 - PR events, `main` pushes and documentation-only changes do not deploy. This does not merge PR #6 or authorize production deployment.
 - **Current state:** workflow and runbook committed; automatic deployment remains disabled until the owner completes the one-time VPS account/key setup, verifies the SSH host-key fingerprint, and adds the required GitHub repository secret/variables. First automated deployment and rollback/recovery verification remain outstanding.
