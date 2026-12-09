@@ -1,3 +1,5 @@
+> **Superseded on 2026-12-10:** The owner subsequently directed that the frontend be made available directly at `https://nexus.ubmpc.com`, rather than through a private SSH tunnel. The public frontend-only staging deployment has now been completed and verified. This document is retained as the historical plan that was replaced; do not follow its loopback-only/tunnel instructions as the current deployment procedure. See [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md) for the actual configuration, verification and redeployment steps.
+
 # Frontend-only VPS Preview Plan
 
 **Status:** Prepared; not executed.  
