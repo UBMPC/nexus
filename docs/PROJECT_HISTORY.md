@@ -409,3 +409,14 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Manual testing still required:** Browser zoom UI at 200%/400%; text resizing/reflow; manual visual review at desktop/tablet/mobile and short heights; desktop and mobile screen-reader testing; real-device touch target/gesture testing; comprehensive rendered contrast across gradients, transparency and interactive/status states; cross-browser checks including iOS Safari and Android where available.
 - **Governance:** Independent technical review and explicit owner acceptance remain pending. P11-13 remains In Progress; PR #6 remains draft and unmerged. No VPS access, DNS setup or deployment is authorized by this work.
 - **Documentation updated:** Repository README, Task Board, AI Handoff and Frontend Accessibility and Responsive Review now distinguish baseline automated evidence, expanded checks awaiting CI, and manual real-world acceptance.
+
+
+### HIST-20261209-039 — Expanded reflow and targeted contrast automation passes
+- **Date:** 2026-12-09.
+- **Type/status:** Verification result / Passed.
+- **Evidence:** [Frontend CI #108](https://github.com/UBMPC/nexus/actions/runs/48222524715) and [Python CI #174](https://github.com/UBMPC/nexus/actions/runs/48222524951) both passed on corrected browser-test commit `c02eafa980296b1c39fc36adf69c93fcfc934643`.
+- **Coverage added and passed:** Chromium viewport/reflow checks at 640px and 320px CSS widths, equivalent to 200% and 400% layout widths from a 1280px reference viewport; computed contrast samples for the sidebar version, WIP placeholder footer, active navigation and Notifications empty-state label. Existing responsive, modal, keyboard, focus-outline and scroll checks also remained green.
+- **Correction context:** The earlier Frontend CI #106 failure was a test-harness selector issue: the script queried the WIP placeholder footer while the Overview page was open. The script now navigates to Settings before sampling it. The failed run's diagnostic confirmed the keyboard focus outline was 2px with zero transition duration.
+- **Verification boundary:** These reflow widths do not operate the browser's zoom UI. Targeted computed-color samples are not a comprehensive rendered WCAG audit. Manual browser zoom/text resize, visual cross-device review, desktop/mobile screen-reader testing, physical-device touch testing and comprehensive rendered contrast review remain outstanding.
+- **Governance:** P11-13 remains In Progress; PR #6 remains draft and unmerged. Independent technical review and explicit owner acceptance remain pending. No VPS access, DNS setup or deployment is authorized.
+- **Documentation:** README, Task Board, AI Handoff and Frontend Accessibility and Responsive Review were reconciled to record the successful run and remaining manual acceptance work.
