@@ -67,7 +67,7 @@ class MarketService:
                 and self.sources.active_source == "hyperliquid"
             ):
                 self.last_poll_error = None
-                self._process_snapshot(primary_snapshot)
+                await self._process_snapshot(primary_snapshot)
                 return primary_snapshot
 
             try:
@@ -79,10 +79,10 @@ class MarketService:
                 )[:500]
                 return self.current_snapshot()
 
-            self._process_snapshot(fallback_snapshot)
+            await self._process_snapshot(fallback_snapshot)
             return fallback_snapshot
 
-    def _process_snapshot(self, snapshot: MarketSnapshot) -> None:
+    async def _process_snapshot(self, snapshot: MarketSnapshot) -> None:
         try:
             self._recalculate()
         except (ValueError, ArithmeticError) as exc:
@@ -90,8 +90,8 @@ class MarketService:
             return
         self.last_analysis_error = None
         # Quotes are recorded every poll; candles and signal revisions only once per closed bar.
-        asyncio.create_task(self._persist_quote(snapshot))
-        asyncio.create_task(self._persist_if_new(snapshot))
+        await self._persist_quote(snapshot)
+        await self._persist_if_new(snapshot)
 
     def _recalculate(self) -> None:
         snapshot = self.current_snapshot()
