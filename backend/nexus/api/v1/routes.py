@@ -4,9 +4,11 @@ import hmac
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from pydantic import BaseModel, Field
 
 from nexus.application.market_service import MarketService
 from nexus.core.config import Settings
+from nexus.domain.risk import RiskConfig
 
 router = APIRouter(prefix="/api/v1")
 
@@ -139,6 +141,58 @@ def signal_history(
         "instrument": "BTC-USDC-PERP",
         "signals": repository.recent_signals("BTC-USDC-PERP", limit),
     }
+
+
+
+class RiskConfigPayload(BaseModel):
+    account_id: str = Field(min_length=1, max_length=64)
+    configured_capital: float = Field(gt=0)
+    risk_fraction: float = Field(gt=0, lt=1)
+    max_notional_fraction: float = Field(gt=0, le=1)
+
+
+@router.get("/risk/config", dependencies=[Depends(require_token)])
+def get_risk_config(request: Request, service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
+    config = service.risk_config
+    return {
+        "account_id": config.account_id,
+        "configured_capital": config.configured_capital,
+        "risk_fraction": config.risk_fraction,
+        "max_notional_fraction": config.max_notional_fraction,
+        "configured": all(
+            value is not None
+            for value in (
+                config.account_id,
+                config.configured_capital,
+                config.risk_fraction,
+                config.max_notional_fraction,
+            )
+        ),
+    }
+
+
+@router.put("/risk/config", dependencies=[Depends(require_token)])
+def put_risk_config(
+    payload: RiskConfigPayload,
+    request: Request,
+    service: Annotated[MarketService, Depends(get_service)],
+) -> dict[str, Any]:
+    account_id = payload.account_id.strip()
+    if not account_id:
+        raise HTTPException(status_code=422, detail="Account ID cannot be blank")
+    repository = getattr(request.app.state, "repository", None)
+    if repository is None:
+        raise HTTPException(status_code=503, detail="Risk configuration storage is unavailable")
+    config = RiskConfig(
+        account_id=account_id,
+        configured_capital=payload.configured_capital,
+        risk_fraction=payload.risk_fraction,
+        max_notional_fraction=payload.max_notional_fraction,
+    )
+    repository.save_risk_config(config)
+    service.configure_risk(config)
+    request.app.state.active_account_id = account_id
+    return {"status": "saved", "account_id": account_id, "risk_veto": "recalculated"}
 
 
 @router.get("/health/live")
