@@ -18,12 +18,22 @@ from nexus.infrastructure.persistence.repository import MarketRepository
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = Settings.from_env()
+    engine, sessions = build_database(settings.database_url)
+    await asyncio.to_thread(verify_database, engine)
+    repository = MarketRepository(sessions)
     app.state.settings = settings
+    app.state.repository = repository
+    app.state.engine = engine
     app.state.market_service = MarketService(
         HyperliquidAdapter(settings.hyperliquid_coin, settings.request_timeout_seconds),
         BinanceFallbackAdapter(settings.binance_symbol, settings.request_timeout_seconds),
-        candle_limit=settings.candle_limit, stale_after_seconds=settings.stale_after_seconds,\n        repository=repository)
-    worker = asyncio.create_task(app.state.market_service.run(settings.poll_seconds), name="nexus-market-poller")
+        candle_limit=settings.candle_limit,
+        stale_after_seconds=settings.stale_after_seconds,
+        repository=repository,
+    )
+    worker = asyncio.create_task(
+        app.state.market_service.run(settings.poll_seconds), name="nexus-market-poller"
+    )
     try:
         yield
     finally:
@@ -32,6 +42,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             await worker
         except asyncio.CancelledError:
             pass
+        await asyncio.to_thread(engine.dispose)
 
 
 app = FastAPI(title="UBMPC Nexus API", version="0.1.0", lifespan=lifespan)
