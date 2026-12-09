@@ -3,7 +3,7 @@ from __future__ import annotations
 import hmac
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 
 from nexus.application.market_service import MarketService
 from nexus.core.config import Settings
@@ -36,7 +36,7 @@ def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
 @router.get("/market/status", dependencies=[Depends(require_token)])
 def market_status(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
     feed, snapshot = service.feed_status(), service.current_snapshot()
-    return {"instrument": "BTC-USDC-PERP", "active_source": feed.active_source,
+    return {"instrument": "BTC-USDC-PERP", "active_source": feed.active_source,\n        "persistence_healthy": service.persistence_healthy, "persistence_error": service.persistence_error,
         "primary_healthy": feed.primary_healthy, "fallback_active": feed.fallback_active,
         "last_success_at": feed.last_success_at.isoformat() if feed.last_success_at else None,
         "last_error": feed.last_error, "recovery_confirmations": feed.recovery_confirmations,
