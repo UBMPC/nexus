@@ -30,3 +30,7 @@ For each question, record:
 - Status and links to the decision/history entry
 
 When resolved, move it to a dated **Resolved questions** section below rather than deleting its history.
+
+
+## MOBE-authorized BTC system execution — 2026-12-10
+The owner has authorized end-to-end implementation within the initial BTC intelligence scope. Do not treat the previous P11-06/P11-09/P11-11/P11-12 review/approval gates as reasons to pause this exact workstream. Technical decisions may be made and documented as implementation proceeds, provided they preserve owner constraints. External dependencies (VPS access, credentials, DNS, provider terms, live account/venue verification) remain genuine operational dependencies and must be surfaced only when they materially block progress. Live exchange order execution remains out of scope.
