@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from nexus.domain.market_data import Candle, INSTRUMENT, MarketSnapshot
+from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot
 from nexus.infrastructure.market_data.http_json import request_json
 
 
@@ -15,7 +15,7 @@ class HyperliquidAdapter:
         self.coin, self.timeout = coin, timeout
 
     async def fetch_snapshot(self, limit: int = 300) -> MarketSnapshot:
-        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        now_ms = int(datetime.now(UTC).timestamp() * 1000)
         payload, mids = await asyncio.gather(
             asyncio.to_thread(
                 request_json, self.endpoint, method="POST",
@@ -33,14 +33,14 @@ class HyperliquidAdapter:
             raise ValueError("Unexpected Hyperliquid BTC response")
         candles = tuple(
             Candle(
-                datetime.fromtimestamp(int(row["t"]) / 1000, timezone.utc),
+                datetime.fromtimestamp(int(row["t"]) / 1000, UTC),
                 float(row["o"]), float(row["h"]), float(row["l"]),
                 float(row["c"]), float(row["v"]),
             )
             for row in payload[-limit:]
         )
         snapshot = MarketSnapshot(
-            "hyperliquid", INSTRUMENT, datetime.now(timezone.utc), float(mids[self.coin]), candles
+            "hyperliquid", INSTRUMENT, datetime.now(UTC), float(mids[self.coin]), candles
         )
         snapshot.validate()
         return snapshot
