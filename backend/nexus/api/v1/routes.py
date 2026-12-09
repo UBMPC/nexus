@@ -84,7 +84,7 @@ def market_snapshot(service: Annotated[MarketService, Depends(get_service)]) -> 
 def market_candles(
     request: Request,
     service: Annotated[MarketService, Depends(get_service)],
-    limit: int = Query(default=300, ge=1, le=500),
+    limit: int = Query(default=500, ge=1, le=500),
 ) -> dict[str, Any]:
     snapshot = service.current_snapshot()
     repository = getattr(request.app.state, "repository", None)
