@@ -80,7 +80,6 @@ def upgrade() -> None:
         ["instrument", "source", "received_at"],
     )
 
-
     op.create_table(
         "risk_configs",
         sa.Column("account_id", sa.String(length=64), primary_key=True),
