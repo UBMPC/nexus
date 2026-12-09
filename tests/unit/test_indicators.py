@@ -32,7 +32,7 @@ def test_ema_rejects_insufficient_history() -> None:
 
 
 def test_resampling_uses_only_complete_five_and_fifteen_minute_bars() -> None:
-    history = make_candles(500)
+    history = candles(500)
     five_minute = resample_candles(history, 5)
     fifteen_minute = resample_candles(history, 15)
 
