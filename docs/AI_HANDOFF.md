@@ -122,3 +122,7 @@ The owner wants to move quickly to connecting the Contabo VPS and seeing the Nex
 - Do not put VPS credentials in chat or GitHub. Obtain secrets through a safe owner-controlled method when SSH access is genuinely required.
 - Tell the owner before the first VPS connection and explain the exact task; DNS for `nexus.ubmpc.com` is a separate later trigger, not bundled prematurely.
 - Keep PR #6 draft until its required manual/independent review and explicit acceptance gates are resolved. A staging preview is not production acceptance or merge authorization.
+
+
+## 11. Frontend-only private VPS preview — prepared, not deployed
+See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner direction is to accelerate toward seeing the frontend on the Contabo VPS. The intended first preview binds the static site to VPS loopback and uses SSH local port forwarding, so it is not publicly exposed and does not require `nexus.ubmpc.com` DNS. The owner must initiate the first SSH connection using their locally held credentials; never request a password in chat. No VPS changes have yet been made. No backend, production deployment or PR merge is authorized by this preview plan.

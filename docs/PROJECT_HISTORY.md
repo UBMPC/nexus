@@ -465,3 +465,14 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Acceptance boundary:** These are automated checks only. Browser zoom UI, manual visual review, screen readers, real-device touch, comprehensive rendered-state contrast and cross-browser acceptance remain outstanding. Independent technical review and explicit owner acceptance also remain outstanding.
 - **Current direction:** Owner has asked to accelerate toward connecting the Contabo VPS and seeing the Nexus interface. Prepare a narrowly scoped, frontend-only staging plan after the remaining review/acceptance gates; do not expose or deploy an unreviewed branch, configure DNS, or treat this direction as authorization for backend implementation, production deployment or merge.
 - **Governance:** PR #6 remains open/draft/unmerged. P11-06 remains separately gated. No VPS credentials, private infrastructure identifiers or secrets are recorded here.
+
+
+### HIST-20261209-044 — Owner prioritizes a visible Nexus preview; private VPS plan prepared
+- **Date:** 2026-12-09.
+- **Type/status:** Owner direction / Recorded; staging plan / Prepared, not executed.
+- **Owner direction:** Accelerate development so the project can move to connecting the Contabo VPS and the owner can see the Nexus interface in a browser.
+- **Plan selected for preparation:** A minimal static frontend preview served only on the VPS loopback interface and viewed through an SSH local port-forward. This avoids exposing an unfinished frontend publicly or creating DNS prematurely. The preview is isolated from backend, database, live feeds, authentication and trading.
+- **Plan document:** [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md).
+- **Current state:** No SSH session has been opened; no server command, hardening, package installation, file deployment, firewall change, DNS change or application deployment has occurred.
+- **Next dependency:** Owner establishes the initial SSH session through an SSH client using credentials held locally. Passwords must not be shared in chat or committed to GitHub. Once connected, perform baseline inspection and hardening before installing the static preview.
+- **Governance:** This owner direction authorizes preparation to connect, not production deployment, backend implementation, P11-06, PR merge or acceptance of P11-13. PR #6 remains draft/unmerged.

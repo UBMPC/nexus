@@ -139,3 +139,10 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - **Python CI #189:** Passed — dependency-lock verification, locked install, Ruff lint/format, strict typing, environment smoke tests and dependency vulnerability audit.
 - **Remaining:** Manual acceptance guide not yet executed; independent technical review and explicit owner acceptance remain required. PR #6 remains draft/unmerged.
 - **Next preparation:** Define a frontend-only, non-production VPS staging task so the owner can inspect the visual interface. VPS access and DNS are separate steps; do not request DNS before a deployment-ready hostname/HTTPS plan. No backend or P11-06 work is authorized by this staging objective.
+
+
+### P11-13 frontend-only VPS preview preparation — 2026-12-09
+- **Owner direction:** Accelerate toward connecting the Contabo VPS and seeing the Nexus interface in a browser.
+- **Plan:** [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md) defines a static-only private preview bound to VPS loopback and viewed through an SSH local port-forward. This avoids exposing an unfinished shell publicly and avoids premature DNS.
+- **Next owner action:** Establish the first SSH session using an SSH client and the Contabo credentials stored locally; do not send passwords in chat. ChatGPT will guide baseline inspection and hardening.
+- **Scope:** No backend, database, live data, authentication, trading, production deployment, public listener or DNS change. PR #6 remains draft; preview does not imply owner acceptance or merge authorization.
