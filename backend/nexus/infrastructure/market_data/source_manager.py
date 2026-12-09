@@ -35,7 +35,6 @@ class SourceManager:
     def accept_fallback(self, snapshot: MarketSnapshot, now: datetime | None = None) -> bool:
         now = now or datetime.now(timezone.utc)
         snapshot.validate(now)
-        self.primary_healthy = False
         self.active_source, self.active_snapshot = "binance", snapshot
         self.last_success_at = snapshot.received_at
         return True
@@ -47,7 +46,12 @@ class SourceManager:
 
     def status(self, now: datetime | None = None) -> FeedStatus:
         now = now or datetime.now(timezone.utc)
-        fresh = self.active_snapshot is not None and (now-self.active_snapshot.received_at).total_seconds() <= self.stale_after_seconds
+        fresh = (
+            self.active_snapshot is not None
+            and (now - self.active_snapshot.received_at).total_seconds() <= self.stale_after_seconds
+        )
         active = self.active_source if fresh else None
-        return FeedStatus(active, self.primary_healthy, active == "binance", self.last_success_at,
-                          self.last_error, self.recovery_count)
+        return FeedStatus(
+            active, self.primary_healthy, active == "binance", self.last_success_at,
+            self.last_error, self.recovery_count,
+        )
