@@ -31,7 +31,7 @@ class HyperliquidAdapter:
 
     @property
     def websocket_connected(self) -> bool:
-        return self._stream_connected
+        return self._stream_is_fresh(datetime.now(UTC))
 
     @property
     def websocket_last_error(self) -> str | None:
