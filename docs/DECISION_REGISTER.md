@@ -24,7 +24,7 @@ This is the human-readable index of decisions. The detailed technical record rem
 | DEC-018 | Every Nexus discussion/outcome must be recorded in readable GitHub documentation | Owner master instruction, 2026-12-07 | This documentation system implements the requirement |
 | DEC-019 | Unanimous three-AI review bypassed for this documentation-system change only | Explicit owner master order, 2026-12-07 | Narrow waiver; all unrelated gates remain unless explicitly changed |
 | DEC-020 | Contabo VPS is the actual purchased server; the cancelled OVH order is not the active host | Owner-confirmed infrastructure fact, 2026-12-07/08 | Known spec: 6 vCPU, 12 GB RAM, 100 GB NVMe, Ubuntu 24.04, 300 Mbit/s, two snapshots; EU region, exact datacenter pending. Purchase does not mean server configured or connected. No new purchase or production authorization implied. See HIST-20261208-002. |
-| DEC-021 | Hyperliquid BTC-USDC is authoritative for Nexus BTC market data and signals; Binance BTCUSDC perpetual is fallback-only | Owner MOBE order, 2026-12-10 | No BTCUSDT substitution, no cross-venue blending, explicit source/failover labels; validate Hyperliquid recovery before failback. MOBE waives unanimous three-AI review for this order's scope only. |
+| DEC-021 | Hyperliquid BTC-USDC is authoritative for Nexus BTC market data and signals; Binance BTCUSDC feed is fallback-only; exact spot/perpetual market type must match Hyperliquid and remains to be confirmed | Owner MOBE order, 2026-12-10 | No BTCUSDT substitution, no cross-venue blending, explicit source/failover labels; validate Hyperliquid recovery before failback. MOBE waives unanimous three-AI review for this order's scope only. |
 
 ## Existing detailed technical decisions
 
