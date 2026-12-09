@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from nexus.domain.indicators import atr, ema, rsi
+from nexus.domain.indicators import atr, calculate_indicators, ema, resample_candles, rsi
 from nexus.domain.market_data import Candle
 
 
@@ -29,3 +29,15 @@ def test_atr_is_positive() -> None:
 def test_ema_rejects_insufficient_history() -> None:
     with pytest.raises(ValueError):
         ema([1.0, 2.0], 3)
+
+
+def test_resampling_uses_only_complete_five_and_fifteen_minute_bars() -> None:
+    history = make_candles(500)
+    five_minute = resample_candles(history, 5)
+    fifteen_minute = resample_candles(history, 15)
+
+    assert len(five_minute) == 100
+    assert len(fifteen_minute) == 33
+    indicators = calculate_indicators(history)
+    assert indicators.ema_5m_fast is not None
+    assert indicators.ema_15m_fast is not None
