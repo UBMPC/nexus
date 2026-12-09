@@ -45,7 +45,7 @@ def test_rejects_mid_price_outside_best_bid_ask() -> None:
         "BTC-USDC-PERP",
         now,
         101.0,
-        sample_candles(),
+        sample_candles(now),
         99.9,
         100.1,
         60.0,
@@ -63,7 +63,7 @@ def test_rejects_partial_order_book_snapshot() -> None:
         "BTC-USDC-PERP",
         now,
         100.0,
-        sample_candles(),
+        sample_candles(now),
         99.9,
         100.1,
     )
