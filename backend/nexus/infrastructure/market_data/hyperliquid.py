@@ -144,6 +144,8 @@ class HyperliquidAdapter:
             float(data["c"]),
             float(data["v"]),
         )
+        if self._history and candle.timestamp < self._history[-1].timestamp - timedelta(minutes=1):
+            return
         self._stream_candles[candle.timestamp] = candle
         if len(self._stream_candles) > limit:
             oldest = min(self._stream_candles)
