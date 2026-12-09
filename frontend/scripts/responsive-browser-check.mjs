@@ -101,13 +101,18 @@ try {
       tag: active?.tagName,
       className: active?.className,
       focusVisible: active?.matches(":focus-visible"),
+      buttonFocusVisible: active?.matches("button:focus-visible"),
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineWidth,
       outlineColor: style.outlineColor,
+      outline: style.outline,
+      inlineStyle: active?.getAttribute("style"),
       accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
       matchingRules: Array.from(document.styleSheets).flatMap((sheet) => {
         try {
-          return Array.from(sheet.cssRules).filter((rule) => rule.cssText.includes("focus-visible")).map((rule) => rule.cssText);
+          return Array.from(sheet.cssRules)
+            .filter((rule) => rule.selectorText && active.matches(rule.selectorText))
+            .map((rule) => rule.cssText);
         } catch {
           return [];
         }
