@@ -52,6 +52,10 @@ class SourceManager:
         )
         active = self.active_source if fresh else None
         return FeedStatus(
-            active, self.primary_healthy, active == "binance", self.last_success_at,
-            self.last_error, self.recovery_count,
+            active,
+            self.primary_healthy,
+            active == "binance",
+            self.last_success_at,
+            self.last_error,
+            self.recovery_count,
         )
