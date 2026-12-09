@@ -8,15 +8,23 @@ from nexus.domain.market_data import Candle, MarketSnapshot
 def make_snapshot(source: str) -> MarketSnapshot:
     now = datetime.now(UTC)
     candles = tuple(
-        Candle(now - timedelta(minutes=39 - index), 100 + index, 102 + index,
-               99 + index, 101 + index, 10 + index)
+        Candle(
+            now - timedelta(minutes=39 - index),
+            100 + index,
+            102 + index,
+            99 + index,
+            101 + index,
+            10 + index,
+        )
         for index in range(40)
     )
     return MarketSnapshot(source, "BTC-USDC-PERP", now, 140.0, candles)  # type: ignore[arg-type]
 
 
 class StubAdapter:
-    def __init__(self, snapshot: MarketSnapshot | None = None, error: Exception | None = None) -> None:
+    def __init__(
+        self, snapshot: MarketSnapshot | None = None, error: Exception | None = None
+    ) -> None:
         self.snapshot, self.error, self.calls = snapshot, error, 0
 
     async def fetch_snapshot(self, limit: int = 300) -> MarketSnapshot:
@@ -36,8 +44,9 @@ def test_healthy_hyperliquid_does_not_query_binance() -> None:
 
     assert primary.calls == 1
     assert fallback.calls == 0
-    assert service.current_snapshot() is not None
-    assert service.current_snapshot().source == "hyperliquid"
+    snapshot = service.current_snapshot()
+    assert snapshot is not None
+    assert snapshot.source == "hyperliquid"
 
 
 def test_binance_is_used_only_after_primary_failure() -> None:
