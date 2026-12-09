@@ -48,9 +48,13 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         and indicators.ema_5m_fast is not None
         and indicators.ema_5m_slow is not None
         and indicators.ema_5m_fast > indicators.ema_5m_slow
+        and indicators.rsi_5m is not None
+        and 48 <= indicators.rsi_5m <= 72
         and indicators.ema_15m_fast is not None
         and indicators.ema_15m_slow is not None
         and indicators.ema_15m_fast > indicators.ema_15m_slow
+        and indicators.rsi_15m is not None
+        and 45 <= indicators.rsi_15m <= 70
         and (indicators.book_imbalance is None or indicators.book_imbalance >= -0.15)
     )
     short_setup = (
@@ -60,9 +64,13 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         and indicators.ema_5m_fast is not None
         and indicators.ema_5m_slow is not None
         and indicators.ema_5m_fast < indicators.ema_5m_slow
+        and indicators.rsi_5m is not None
+        and 28 <= indicators.rsi_5m <= 52
         and indicators.ema_15m_fast is not None
         and indicators.ema_15m_slow is not None
         and indicators.ema_15m_fast < indicators.ema_15m_slow
+        and indicators.rsi_15m is not None
+        and 30 <= indicators.rsi_15m <= 55
         and (indicators.book_imbalance is None or indicators.book_imbalance <= 0.15)
     )
     reasons: list[str] = []
