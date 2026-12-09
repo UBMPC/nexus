@@ -41,6 +41,11 @@ export type TradingSignal = {
   source: "hyperliquid" | "binance";
   direction: "LONG" | "SHORT" | "NO_TRADE";
   status: "ACTIVE" | "NO_TRADE" | "EXPIRED" | "INVALIDATED" | "SUSPENDED" | "SUPERSEDED";
+  market_regime: string;
+  support: number;
+  resistance: number;
+  range_position: number;
+  volatility_pct: number;
   generated_at: string;
   based_on_candle_at: string;
   observed_price: number;
