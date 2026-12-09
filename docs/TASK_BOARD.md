@@ -146,3 +146,14 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - **Plan:** [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md) defines a static-only private preview bound to VPS loopback and viewed through an SSH local port-forward. This avoids exposing an unfinished shell publicly and avoids premature DNS.
 - **Next owner action:** Establish the first SSH session using an SSH client and the Contabo credentials stored locally; do not send passwords in chat. ChatGPT will guide baseline inspection and hardening.
 - **Scope:** No backend, database, live data, authentication, trading, production deployment, public listener or DNS change. PR #6 remains draft; preview does not imply owner acceptance or merge authorization.
+
+
+### P11-04 / P11-05 — Initial VPS baseline inspection — 2026-12-09
+- **Access:** Tabby SSH connected; ECDSA host fingerprint independently verified through Contabo VNC.
+- **Observed OS:** Ubuntu 24.04.5 LTS, x86-64, kernel 6.8.0-155-generic.
+- **Observed capacity:** 11 GiB RAM; no swap; root filesystem 96 GiB total / 94 GiB available; boot and EFI partitions present; system load 0.00 at inspection.
+- **Observed tools:** Python 3.12.3 and Git 2.43.0 present; Docker absent.
+- **Network/security observations:** SSH listens on TCP 22 on all IPv4 and IPv6 interfaces; UFW reports inactive. No other non-loopback listener appeared in the captured `ss -tulpn` output.
+- **Interpretation:** Fresh/lightly used server baseline; exposed SSH plus inactive host firewall requires deliberate hardening. This is not evidence of compromise.
+- **Next:** Read-only inspection of effective SSH authentication policy, pending updates, time synchronization, unattended-upgrades, fail2ban, interface addresses and routing. No firewall, SSH, package or account changes until these results are reviewed and a recovery-safe sequence is prepared.
+- **Not done:** No package installation/upgrade, account creation, firewall activation, SSH configuration change, DNS or deployment.
