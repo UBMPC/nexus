@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/v1")
 
 def get_service(request: Request) -> MarketService:
     service = getattr(request.app.state, "market_service", None)
-    if service is None:
+    if not isinstance(service, MarketService):
         raise HTTPException(status_code=503, detail="Market service is not initialized")
     return service
 
