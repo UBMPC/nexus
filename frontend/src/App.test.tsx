@@ -73,6 +73,8 @@ describe("Nexus Terminal shell", () => {
     expect(document.querySelector(".main-area")).toHaveAttribute("aria-hidden", "true");
     expect(document.querySelector(".nav-backdrop")).toHaveAttribute("aria-hidden", "true");
     expect(document.querySelector(".nav-backdrop")).toHaveAttribute("tabindex", "-1");
+    expect(document.querySelector(".skip-link")).toHaveAttribute("aria-hidden", "true");
+    expect(document.querySelector(".skip-link")).toHaveAttribute("tabindex", "-1");
     expect(screen.getByRole("button", { name: "Close navigation drawer" })).toHaveFocus();
   });
 
