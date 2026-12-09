@@ -27,7 +27,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.active_account_id = await asyncio.to_thread(
         repository.get_setting, "active_account_id", settings.active_account_id
     )
-    primary_adapter = HyperliquidAdapter(settings.hyperliquid_coin, settings.request_timeout_seconds)
+    primary_adapter = HyperliquidAdapter(
+        settings.hyperliquid_coin, settings.request_timeout_seconds
+    )
     app.state.primary_adapter = primary_adapter
     app.state.market_service = MarketService(
         primary_adapter,
