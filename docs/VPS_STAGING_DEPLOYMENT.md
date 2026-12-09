@@ -71,3 +71,8 @@ The staging deployment does not merge PR #6, approve P11-06/backend implementati
 ## Historical plan
 
 [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md) records the earlier private loopback/SSH-tunnel proposal and is explicitly marked superseded. It is retained for history, not as the current operating procedure.
+
+
+## Owner browser confirmation
+
+On 2026-12-10, the owner opened `https://nexus.ubmpc.com` and confirmed that the Nexus dashboard is visible in the browser. This supplements the HTTP/asset/renewal checks above and confirms that the frontend shell renders at the public staging URL. It is not an acceptance of unfinished backend or trading functionality, nor formal phase acceptance.
