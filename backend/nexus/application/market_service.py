@@ -156,6 +156,12 @@ class MarketService:
     def feed_status(self) -> FeedStatus:
         return self.sources.status()
 
+
+    def configure_risk(self, config: RiskConfig) -> None:
+        self.risk_config = config
+        if self.latest_signal is not None:
+            self.latest_risk = evaluate_risk(self.latest_signal, config)
+
     async def run(self, poll_seconds: float) -> None:
         while True:
             await self.poll_once()
