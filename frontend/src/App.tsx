@@ -119,10 +119,10 @@ function App() {
           <div className="version">NEXUS · PHASE 1.1</div>
         </div>
       </aside>
-      {mobileNavOpen && <button className="nav-backdrop" aria-label="Dismiss navigation menu" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} />}
+      {mobileNavOpen && <button className="nav-backdrop" aria-hidden="true" tabIndex={-1} aria-label="Dismiss navigation menu" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} />}
 
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <div className="main-area">
+      <div className="main-area" aria-hidden={mobileNavOpen ? "true" : undefined}>
         <header className="topbar">
           <button ref={mobileMenuButtonRef} className="mobile-menu" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"} aria-controls="main-navigation" aria-expanded={mobileNavOpen}>{mobileNavOpen ? "×" : "☰"}</button>
           <div className="breadcrumb"><span>TERMINAL</span><span className="crumb-sep">/</span><strong>{notificationsOpen ? "Notifications" : active}</strong></div>
