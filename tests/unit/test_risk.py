@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from nexus.domain.risk import RiskConfig, evaluate_risk
@@ -33,3 +34,14 @@ def test_risk_fails_closed_without_manual_account_configuration() -> None:
 def test_position_size_obeys_stop_and_notional_caps() -> None:
     result = evaluate_risk(sample_signal(), RiskConfig("main", 10_000, 0.01, 0.2))
     assert result.approved and result.position_size == 20.0 and result.risk_amount == 100.0
+
+
+def test_inactive_signal_can_never_pass_risk_veto() -> None:
+    inactive = replace(sample_signal(), status="INVALIDATED")
+    config = RiskConfig("main", 10_000.0, 0.01, 0.2)
+
+    result = evaluate_risk(inactive, config)
+
+    assert not result.approved
+    assert result.position_size is None
+    assert "INVALIDATED" in result.reason
