@@ -138,7 +138,7 @@ describe("Nexus Terminal shell", () => {
   it("closes mobile navigation from its backdrop control", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
-    expect(screen.getByRole("button", { name: "Close navigation" })).toHaveAttribute("aria-expanded", "true");
+    expect(document.querySelector(".mobile-menu")).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(document.querySelector(".nav-backdrop") as HTMLButtonElement);
     const menu = screen.getByRole("button", { name: "Open navigation" });
     expect(menu).toHaveAttribute("aria-expanded", "false");
@@ -154,23 +154,28 @@ describe("Nexus Terminal shell", () => {
     expect(menu).toHaveFocus();
   });
 
-  it("closes the mobile drawer from the persistent menu control and restores scrolling", () => {
+  it("restores the header and skip link after the mobile modal closes", () => {
     render(<App />);
     document.body.style.overflow = "auto";
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
-    fireEvent.click(screen.getByRole("button", { name: "Close navigation" }));
+    expect(screen.queryByRole("button", { name: "Close navigation" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Skip to main content" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close navigation drawer" }));
 
     expect(screen.queryByRole("dialog", { name: "Mobile navigation" })).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe("auto");
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("link", { name: "Skip to main content" })).toBeInTheDocument();
   });
 
-  it("allows the persistent Notifications control to switch out of the mobile drawer", () => {
+  it("keeps header controls outside the mobile modal until it closes", () => {
     render(<App />);
     document.body.style.overflow = "auto";
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    expect(screen.queryByRole("button", { name: "Open notifications" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close navigation drawer" }));
     fireEvent.click(screen.getByRole("button", { name: "Open notifications" }));
 
     expect(screen.queryByRole("dialog", { name: "Mobile navigation" })).not.toBeInTheDocument();
