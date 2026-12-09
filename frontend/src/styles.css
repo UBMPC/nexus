@@ -91,7 +91,7 @@ textarea:focus-visible,
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: #101720;
   font-size: 12px;
   font-weight: 750;
   letter-spacing: .05em;
@@ -161,3 +161,6 @@ textarea:focus-visible,
   .chart-frame { padding: 14px; }
   .chart-foot { font-size: 9px; }
 }
+
+.status-dot.green { background: #35b884; box-shadow: 0 0 10px #35b88466; }
+.metric-value { font: 650 22px Arial; color: #e8edf3; font-variant-numeric: tabular-nums; }
