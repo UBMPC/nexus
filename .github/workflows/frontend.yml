@@ -36,6 +36,8 @@ jobs:
         run: npm test
       - name: Type-check and build
         run: npm run build
+      - name: Build test-only browser-check bundle
+        run: npm run build:test
       - name: Install pinned Playwright browser runner
         run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
       - name: Install Chromium

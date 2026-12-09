@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 
 const baseUrl = "http://127.0.0.1:4173";
-const server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
+const server = spawn("npm", ["run", "preview:test", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
   stdio: "inherit",
   shell: process.platform === "win32",
 });
