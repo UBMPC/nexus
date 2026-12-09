@@ -107,7 +107,7 @@ def calculate_indicators(
     ema_15m_fast = ema([c.close for c in fifteen_minute], 9) if len(fifteen_minute) >= 21 else None
     ema_15m_slow = ema([c.close for c in fifteen_minute], 21) if len(fifteen_minute) >= 21 else None
     rsi_15m = rsi([c.close for c in fifteen_minute]) if len(fifteen_minute) >= 15 else None
-    values = (fast, slow, momentum, volatility, volume_ratio)
+    values: tuple[float, ...] = (fast, slow, momentum, volatility, volume_ratio)
     if book_imbalance is not None:
         values += (book_imbalance,)
     higher_timeframes = tuple(
