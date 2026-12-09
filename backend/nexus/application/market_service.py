@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Protocol
 
@@ -17,6 +18,8 @@ class MarketRepositoryPort(Protocol):
     ) -> None: ...
 
     def save_quote(self, snapshot: MarketSnapshot) -> None: ...
+
+    def save_signal_state(self, signal: TradingSignal, risk: RiskDecision) -> None: ...
 
 
 class SnapshotAdapter(Protocol):
@@ -40,6 +43,7 @@ class MarketService:
         self.persistence_error: str | None = None
         self._quote_persistence_healthy = False
         self._candle_persistence_healthy = False
+        self._signal_persistence_healthy = True
         self._last_persisted_key: tuple[str, datetime] | None = None
         self._last_analysis_key: tuple[str, datetime] | None = None
         self.sources = SourceManager(stale_after_seconds=stale_after_seconds)
@@ -77,19 +81,34 @@ class MarketService:
                 self.last_poll_error = (
                     f"{self.last_poll_error or ''}; Binance fallback: {type(exc).__name__}: {exc}"
                 )[:500]
-                return self.current_snapshot()
+                current = self.current_snapshot()
+                await self._refresh_signal_lifecycle(current)
+                return current
 
             await self._process_snapshot(fallback_snapshot)
             return fallback_snapshot
 
     async def _process_snapshot(self, snapshot: MarketSnapshot) -> None:
+        previous_signal = self.latest_signal
         try:
             self._recalculate()
         except Exception as exc:  # noqa: BLE001
             self.last_analysis_error = f"{type(exc).__name__}: {exc}"[:300]
             return
         self.last_analysis_error = None
-        # Quotes are recorded every poll; candles and signal revisions only once per closed bar.
+        current_signal = self.latest_signal
+        if (
+            previous_signal is not None
+            and current_signal is not None
+            and previous_signal is not current_signal
+            and previous_signal.status in ("ACTIVE", "SUSPENDED")
+        ):
+            superseded = replace(
+                previous_signal, status="SUPERSEDED", actionability="NO_TRADE"
+            )
+            superseded_risk = evaluate_risk(superseded, self.risk_config)
+            await self._persist_signal_state(superseded, superseded_risk)
+        await self._refresh_signal_lifecycle(snapshot)
         await self._persist_quote(snapshot)
         await self._persist_if_new(snapshot)
 
@@ -110,14 +129,59 @@ class MarketService:
         )
         self.latest_risk = evaluate_risk(self.latest_signal, self.risk_config)
 
+    async def _refresh_signal_lifecycle(self, snapshot: MarketSnapshot | None) -> None:
+        signal = self.latest_signal
+        if signal is None or signal.status in (
+            "NO_TRADE", "EXPIRED", "INVALIDATED", "SUPERSEDED"
+        ):
+            return
+        now = datetime.now(UTC)
+        if now >= signal.expires_at:
+            next_status = "EXPIRED"
+        elif snapshot is None:
+            next_status = "SUSPENDED"
+        elif (
+            signal.direction == "LONG"
+            and signal.stop is not None
+            and snapshot.mid_price <= signal.stop
+        ):
+            next_status = "INVALIDATED"
+        elif (
+            signal.direction == "SHORT"
+            and signal.stop is not None
+            and snapshot.mid_price >= signal.stop
+        ):
+            next_status = "INVALIDATED"
+        else:
+            next_status = "ACTIVE"
+        if next_status == signal.status:
+            return
+        actionability = "REQUIRES_RISK_APPROVAL" if next_status == "ACTIVE" else next_status
+        updated = replace(signal, status=next_status, actionability=actionability)
+        self.latest_signal = updated
+        self.latest_risk = evaluate_risk(updated, self.risk_config)
+        await self._persist_signal_state(updated, self.latest_risk)
+
+    async def _persist_signal_state(
+        self, signal: TradingSignal, risk: RiskDecision
+    ) -> None:
+        if self.repository is None:
+            return
+        try:
+            await asyncio.to_thread(self.repository.save_signal_state, signal, risk)
+            self._signal_persistence_healthy = True
+            self._update_persistence_health()
+        except Exception as exc:  # noqa: BLE001
+            self._signal_persistence_healthy = False
+            self.persistence_healthy = False
+            self.persistence_error = f"{type(exc).__name__}: {exc}"[:300]
+
     async def _persist_if_new(self, snapshot: MarketSnapshot) -> None:
         if self.repository is None or self.latest_signal is None or self.latest_risk is None:
             return
         key = (snapshot.source, snapshot.candles[-1].timestamp)
         if key == self._last_persisted_key:
-            self.persistence_healthy = (
-                self._quote_persistence_healthy and self._candle_persistence_healthy
-            )
+            self._update_persistence_health()
             return
         try:
             await asyncio.to_thread(
@@ -125,10 +189,7 @@ class MarketService:
             )
             self._last_persisted_key = key
             self._candle_persistence_healthy = True
-            self.persistence_healthy = (
-                self._quote_persistence_healthy and self._candle_persistence_healthy
-            )
-            self.persistence_error = None if self.persistence_healthy else self.persistence_error
+            self._update_persistence_health()
         except Exception as exc:  # noqa: BLE001
             self._candle_persistence_healthy = False
             self.persistence_healthy = False
@@ -140,27 +201,33 @@ class MarketService:
         try:
             await asyncio.to_thread(self.repository.save_quote, snapshot)
             self._quote_persistence_healthy = True
-            self.persistence_healthy = (
-                self._quote_persistence_healthy and self._candle_persistence_healthy
-            )
-            if self.persistence_healthy:
-                self.persistence_error = None
+            self._update_persistence_health()
         except Exception as exc:  # noqa: BLE001
             self._quote_persistence_healthy = False
             self.persistence_healthy = False
             self.persistence_error = f"{type(exc).__name__}: {exc}"[:300]
+
+    def _update_persistence_health(self) -> None:
+        self.persistence_healthy = all(
+            (
+                self._quote_persistence_healthy,
+                self._candle_persistence_healthy,
+                self._signal_persistence_healthy,
+            )
+        )
+        if self.persistence_healthy:
+            self.persistence_error = None
+
+    def configure_risk(self, config: RiskConfig) -> None:
+        self.risk_config = config
+        if self.latest_signal is not None:
+            self.latest_risk = evaluate_risk(self.latest_signal, config)
 
     def current_snapshot(self) -> MarketSnapshot | None:
         return self.sources.active_snapshot if self.sources.status().active_source else None
 
     def feed_status(self) -> FeedStatus:
         return self.sources.status()
-
-
-    def configure_risk(self, config: RiskConfig) -> None:
-        self.risk_config = config
-        if self.latest_signal is not None:
-            self.latest_risk = evaluate_risk(self.latest_signal, config)
 
     async def run(self, poll_seconds: float) -> None:
         while True:
