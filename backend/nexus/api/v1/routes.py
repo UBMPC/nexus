@@ -113,7 +113,17 @@ def market_status(service: Annotated[MarketService, Depends(get_service)]) -> di
         "fallback_active": feed.fallback_active,
         "last_success_at": feed.last_success_at.isoformat() if feed.last_success_at else None,
         "last_error": feed.last_error,
+        "last_poll_error": service.last_poll_error,
         "recovery_confirmations": feed.recovery_confirmations,
+        "risk_configured": all(
+            value is not None
+            for value in (
+                service.risk_config.account_id,
+                service.risk_config.configured_capital,
+                service.risk_config.risk_fraction,
+                service.risk_config.max_notional_fraction,
+            )
+        ),
         "latest_price": snapshot.mid_price if snapshot else None,
         "received_at": snapshot.received_at.isoformat() if snapshot else None,
     }
