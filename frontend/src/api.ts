@@ -31,7 +31,9 @@ export type MarketStatus = {
   latest_price: number | null;
   received_at: string | null;
   last_error: string | null;
+  last_poll_error: string | null;
   recovery_confirmations: number;
+  risk_configured: boolean;
 };
 
 export type TradingSignal = {
