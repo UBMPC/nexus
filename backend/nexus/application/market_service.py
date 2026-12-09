@@ -20,7 +20,7 @@ class MarketRepositoryPort(Protocol):
 
 
 class SnapshotAdapter(Protocol):
-    async def fetch_snapshot(self, limit: int = 300) -> MarketSnapshot: ...
+    async def fetch_snapshot(self, limit: int = 500) -> MarketSnapshot: ...
 
 
 class MarketService:
@@ -29,7 +29,7 @@ class MarketService:
         primary: SnapshotAdapter,
         fallback: SnapshotAdapter,
         *,
-        candle_limit: int = 300,
+        candle_limit: int = 500,
         stale_after_seconds: float = 20.0,
         repository: MarketRepositoryPort | None = None,
     ) -> None:
