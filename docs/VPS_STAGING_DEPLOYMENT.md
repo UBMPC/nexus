@@ -1,41 +1,101 @@
 # Nexus VPS staging deployment
 
-**Status:** Public frontend-only staging deployed and verified on 2026-12-10.  
+**Status:** Public frontend-only staging deployed and verified on 2026-12-10; automatic deployment workflow prepared, awaiting one-time VPS/GitHub setup.  
 **URL:** [https://nexus.ubmpc.com](https://nexus.ubmpc.com)  
 **Environment:** Contabo VPS, Ubuntu 24.04.5 LTS.  
 **Scope:** Static React/Vite frontend only; not production.
 
 ## Owner direction
 
-The owner requested that the Nexus interface be accessible directly at `nexus.ubmpc.com` and that frontend updates be visible at that same URL. The private SSH-tunnel preview plan was superseded. The owner does not want a local Mac preview or port-forward workflow.
+The owner wants the Nexus interface accessible directly at `nexus.ubmpc.com`, with frontend changes published to the same URL without repeatedly using Tabby. The private SSH-tunnel preview plan was superseded. The owner approved automatic deployment to this staging environment only, after frontend CI succeeds.
 
-## Deployment configuration
+## Current deployment configuration
 
-- DNS is managed through Spaceship. The `nexus` host A record points to the Contabo VPS; resolution was confirmed from the VPS.
+- DNS is managed through Spaceship. The `nexus` host A record points to the Contabo VPS.
 - Nginx is installed, enabled and active.
 - Nginx site configuration: `/etc/nginx/sites-available/nexus`, enabled at `/etc/nginx/sites-enabled/nexus`.
-- Nginx serves the static Vite build from `/opt/nexus/frontend/dist` for server name `nexus.ubmpc.com`.
-- The default Nginx site symlink was removed; the Nexus site is enabled.
-- The frontend dependencies were installed with `npm ci`; `npm run build` completed successfully.
+- Nginx serves the static Vite build from `/opt/nexus/frontend/dist` for `nexus.ubmpc.com`.
 - Certbot installed a Let's Encrypt certificate and configured HTTPS with HTTP redirection.
+- The owner confirmed that the dashboard renders at the public staging URL.
+- Initial deployment verification: HTTPS homepage, JavaScript and CSS assets returned HTTP 200; `certbot renew --dry-run` succeeded; `systemctl is-active nginx` returned `active`.
 
-## Verification evidence
+## Automatic staging deployment
 
-The owner ran the following checks on 2026-12-10:
+Workflow: [`.github/workflows/frontend.yml`](../.github/workflows/frontend.yml).
 
-| Check | Result |
-|---|---|
-| `curl -sSI https://nexus.ubmpc.com` | HTTP 200 OK |
-| JavaScript bundle URL | HTTP 200 OK |
-| CSS bundle URL | HTTP 200 OK |
-| `certbot renew --dry-run` | All simulated renewals succeeded |
-| `systemctl is-active nginx` | `active` |
+Once the one-time setup below is complete:
 
-The served HTML contains the title `Nexus Terminal · UBMPC` and references the generated JavaScript and CSS bundles.
+1. A push to `feat/p11-13-frontend-shell` that changes `frontend/**` or the frontend workflow starts the existing frontend CI.
+2. Locked dependency installation, seventeen UI tests, TypeScript/build, and Playwright/Chromium responsive and keyboard checks must all pass.
+3. Only then does the workflow deploy the generated `frontend/dist` to `/opt/nexus/frontend/dist` over SSH.
+4. It verifies the deployed index file and checks the public HTTPS endpoint.
+5. Pushes to pull requests do not deploy. Pushes to `main` do not deploy through this staging workflow. Documentation-only changes do not trigger a frontend deploy.
+6. A concurrency group cancels an older in-progress run for the same branch so an outdated build cannot finish after a newer one.
 
-## Redeploying frontend changes
+Deployment is initially disabled by default. Enable it only after the VPS account, SSH key, host-key pin and GitHub settings have all been configured and verified.
 
-Only deploy the intended reviewed/approved checkout. On the VPS:
+### One-time VPS setup (run in the Tabby VPS terminal)
+
+This creates a dedicated unprivileged deployment account. It does not grant sudo access and does not use the root SSH account for GitHub Actions.
+
+```sh
+# Create a non-root deployment account if it does not already exist.
+id nexus-deploy >/dev/null 2>&1 || sudo useradd --create-home --shell /bin/bash --user-group nexus-deploy
+sudo passwd -l nexus-deploy
+
+# Install a dedicated SSH public key for the account.
+sudo install -d -m 700 -o nexus-deploy -g nexus-deploy /home/nexus-deploy/.ssh
+sudo ssh-keygen -t ed25519 -a 64 -f /root/nexus-staging-deploy -N '' -C github-actions-nexus-staging
+sudo install -m 600 -o nexus-deploy -g nexus-deploy /root/nexus-staging-deploy.pub /home/nexus-deploy/.ssh/authorized_keys
+sudo chown -R nexus-deploy:nexus-deploy /home/nexus-deploy/.ssh
+
+# Give the deploy account write access to the static build, while Nginx (www-data) can read it.
+sudo chown -R nexus-deploy:www-data /opt/nexus/frontend/dist
+sudo find /opt/nexus/frontend/dist -type d -exec chmod 2775 {} +
+sudo find /opt/nexus/frontend/dist -type f -exec chmod 664 {} +
+
+# Show the VPS ECDSA host-key fingerprint for out-of-band verification.
+sudo ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub -E sha256
+
+# Show the public host-key line to pin in GitHub after its fingerprint is verified.
+ssh-keyscan -H -t ecdsa nexus.ubmpc.com 2>/dev/null
+
+# Display the private deployment key locally so it can be copied directly into a GitHub secret.
+# NEVER paste this private key into ChatGPT, a repository file, an issue or a pull request.
+sudo cat /root/nexus-staging-deploy
+```
+
+Important:
+- Compare the fingerprint from the VPS command with the fingerprint of the keyscan result (for example, save the keyscan line to a temporary file and run `ssh-keygen -lf <file> -E sha256`). The fingerprints must match before trusting the host-key line.
+- Copy the private key directly from the Tabby terminal into the GitHub Actions secret described below. Do not send it in chat.
+- After the GitHub secret is saved and the first deployment succeeds, delete the VPS-side temporary private-key copy: `sudo rm -f /root/nexus-staging-deploy`. The public key remains in the deploy account's `authorized_keys`.
+
+### One-time GitHub repository settings
+
+In **UBMPC/nexus → Settings → Secrets and variables → Actions**, create:
+
+Repository secret:
+- `NEXUS_STAGING_SSH_PRIVATE_KEY`: the complete private key generated above, including BEGIN/END lines.
+
+Repository variables:
+- `NEXUS_STAGING_HOST`: `nexus.ubmpc.com`
+- `NEXUS_STAGING_USER`: `nexus-deploy`
+- `NEXUS_STAGING_KNOWN_HOSTS`: the exact `ssh-keyscan -H -t ecdsa nexus.ubmpc.com` output, only after its fingerprint has been verified against the VPS fingerprint.
+- `NEXUS_STAGING_DEPLOY_ENABLED`: set to `true` only after all preceding setup and verification steps are complete. Until then, deployment remains disabled while CI can still run normally.
+
+Do not create a GitHub secret for the host fingerprint or put any private key in the repository. The known-hosts line is public host-key material; it is stored as a repository variable to pin SSH host identity.
+
+### Deployment permissions and limits
+
+- The `nexus-deploy` account has no sudo privilege. Its SSH key is dedicated to staging publication; it is not a root/server-administration credential.
+- The workflow uses strict SSH host-key checking; it does not trust an unverified `ssh-keyscan` result at runtime.
+- The workflow has read-only GitHub repository permissions. It receives the deploy key only in the gated staging steps on pushes to the named frontend branch.
+- The deployment target is only the existing static directory. No backend service, database, application secret, production host or live trading component is touched.
+- Automatic deployment does not merge PR #6 or mark P11-13 accepted. It only publishes the current frontend branch to the already-approved public staging preview.
+
+## Manual recovery deployment
+
+If the GitHub deployment workflow is unavailable, use Tabby to deploy a specifically intended checkout after verifying its branch and commit:
 
 ```sh
 cd /opt/nexus
@@ -46,17 +106,17 @@ npm ci
 npm run build
 ```
 
-Then verify the live page and assets:
+Then verify:
 
 ```sh
 curl -sSI https://nexus.ubmpc.com
 ```
 
-The current Nginx document root points directly to the build output, so a successful Vite build replaces the static files served at the staging URL. Do not pull an unreviewed branch or commit. If the intended deployment ref changes, explicitly check it before pulling.
+Do not pull an unreviewed branch or deploy a checkout that has not passed the required review/verification gates.
 
 ## Product and governance boundaries
 
-This deployment is a public staging preview of the frontend shell. It does not mean the application is production-ready.
+This is a public staging preview of the frontend shell, not production.
 
 Not connected or operational:
 - Backend/API services.
@@ -66,13 +126,8 @@ Not connected or operational:
 - Paper trading or live order execution.
 - Exchange or wallet integrations.
 
-The staging deployment does not merge PR #6, approve P11-06/backend implementation, waive required three-AI review, complete manual accessibility/device acceptance, or constitute P11-13 owner acceptance. Those gates remain separate.
+The staging deployment does not merge PR #6, approve P11-06/backend implementation, waive required three-AI review, complete manual accessibility/device acceptance, or constitute P11-13 owner acceptance.
 
 ## Historical plan
 
-[FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md) records the earlier private loopback/SSH-tunnel proposal and is explicitly marked superseded. It is retained for history, not as the current operating procedure.
-
-
-## Owner browser confirmation
-
-On 2026-12-10, the owner opened `https://nexus.ubmpc.com` and confirmed that the Nexus dashboard is visible in the browser. This supplements the HTTP/asset/renewal checks above and confirms that the frontend shell renders at the public staging URL. It is not an acceptance of unfinished backend or trading functionality, nor formal phase acceptance.
+[`FRONTEND_VPS_PREVIEW_PLAN.md`](FRONTEND_VPS_PREVIEW_PLAN.md) records the earlier private loopback/SSH-tunnel proposal and is explicitly marked superseded. It is retained for history, not as the current operating procedure.
