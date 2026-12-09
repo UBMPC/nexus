@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from nexus.domain.market_data import FeedStatus, MarketSnapshot, Source
 
@@ -19,7 +19,7 @@ class SourceManager:
         self.last_success_at: datetime | None = None
 
     def accept_primary(self, snapshot: MarketSnapshot, now: datetime | None = None) -> bool:
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         snapshot.validate(now)
         self.primary_healthy = True
         self.last_error = None
@@ -33,7 +33,7 @@ class SourceManager:
         return True
 
     def accept_fallback(self, snapshot: MarketSnapshot, now: datetime | None = None) -> bool:
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         snapshot.validate(now)
         self.active_source, self.active_snapshot = "binance", snapshot
         self.last_success_at = snapshot.received_at
@@ -45,7 +45,7 @@ class SourceManager:
         self.last_error = f"Hyperliquid: {type(error).__name__}: {error}"[:300]
 
     def status(self, now: datetime | None = None) -> FeedStatus:
-        now = now or datetime.now(timezone.utc)
+        now = now or datetime.now(UTC)
         fresh = (
             self.active_snapshot is not None
             and (now - self.active_snapshot.received_at).total_seconds() <= self.stale_after_seconds
