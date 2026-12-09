@@ -42,8 +42,14 @@ def rsi(values: list[float], period: int = 14) -> float:
 def atr(candles: tuple[Candle, ...], period: int = 14) -> float:
     if len(candles) <= period:
         raise ValueError("Insufficient candles for ATR")
-    ranges = [max(current.high-current.low, abs(current.high-previous.close),
-                   abs(current.low-previous.close)) for previous, current in pairwise(candles)]
+    ranges = [
+        max(
+            current.high - current.low,
+            abs(current.high - previous.close),
+            abs(current.low - previous.close),
+        )
+        for previous, current in pairwise(candles)
+    ]
     return sum(ranges[-period:]) / period
 
 
