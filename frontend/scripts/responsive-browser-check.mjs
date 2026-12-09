@@ -27,7 +27,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(baseUrl, { waitUntil: "networkidle" });
 
-  for (const width of [320, 360, 390, 414, 760, 761, 1024, 1280, 1440]) {
+  for (const width of [320, 360, 390, 414, 640, 760, 761, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.waitForTimeout(30);
     const layout = await page.evaluate(() => ({
@@ -126,7 +126,72 @@ try {
   assert.ok(parseFloat(focusStyle.outlineWidth) >= 2, `Keyboard focus outline too thin: ${JSON.stringify(focusStyle)}`);
   assert.equal(focusStyle.transitionDuration, "0s", `Keyboard focus indicator is transition-delayed: ${JSON.stringify(focusStyle)}`);
 
-  console.log("Chromium responsive checks passed at 320, 360, 390, 414, 760, 761, 1024, 1280 and 1440 CSS px.");
+  // At a 1280px device width, 640px and 320px CSS viewports are the
+  // equivalent layout widths expected at 200% and 400% browser zoom.
+  // This deliberately tests reflow widths; it does not claim to control
+  // Chromium's browser-zoom UI or replace a manual zoom inspection.
+  await page.setViewportSize({ width: 640, height: 800 });
+  await page.reload({ waitUntil: "networkidle" });
+  const reflow200 = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    mainRight: document.querySelector(".main-area").getBoundingClientRect().right,
+  }));
+  assert.ok(reflow200.document <= 640 && reflow200.body <= 640 && reflow200.mainRight <= 641,
+    `200%-equivalent 640px reflow failed: ${JSON.stringify(reflow200)}`);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.reload({ waitUntil: "networkidle" });
+  const reflow400 = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    mainRight: document.querySelector(".main-area").getBoundingClientRect().right,
+  }));
+  assert.ok(reflow400.document <= 320 && reflow400.body <= 320 && reflow400.mainRight <= 321,
+    `400%-equivalent 320px reflow failed: ${JSON.stringify(reflow400)}`);
+
+  const contrast = await page.evaluate(() => {
+    const luminance = (hex) => {
+      const rgb = hex.match(/[0-9a-f]{2}/gi).map((part) => parseInt(part, 16) / 255)
+        .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    };
+    const toHex = (value) => {
+      const match = value.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/);
+      return match ? match.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("") : null;
+    };
+    const ratio = (foreground, background) => {
+      const a = luminance(foreground), b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const checks = [
+      [".version", ".sidebar"],
+      [".quick-card>span:not(.quick-icon)", ".quick-card"],
+      [".empty-state-label", ".empty-notifications"],
+      [".placeholder-foot", ".placeholder-card"],
+      [".nav-item.active", ".nav-item.active"],
+    ];
+    return checks.map(([textSelector, surfaceSelector]) => {
+      const textNode = document.querySelector(textSelector);
+      const surface = textNode?.matches(surfaceSelector) ? textNode : textNode?.closest(surfaceSelector);
+      if (!textNode || !surface) return { textSelector, missing: true };
+      const foreground = toHex(getComputedStyle(textNode).color);
+      const background = toHex(getComputedStyle(surface).backgroundColor);
+      if (!foreground || !background) return { textSelector, foreground, background, skipped: true };
+      return { textSelector, foreground, background, ratio: ratio(foreground, background) };
+    });
+  });
+  for (const item of contrast) {
+    assert.ok(!item.missing && !item.skipped, `Contrast sample unavailable: ${JSON.stringify(item)}`);
+    assert.ok(item.ratio >= 4.5, `Text contrast below 4.5:1: ${JSON.stringify(item)}`);
+  }
+
+  console.log("Chromium responsive checks passed at 320, 360, 390, 414, 640, 760, 761, 1024, 1280 and 1440 CSS px.");
+  console.log("200%- and 400%-equivalent narrow-layout reflow checks passed (640px and 320px CSS viewport widths; not browser-zoom UI automation).");
+  console.log("Targeted computed contrast checks passed for sidebar version, quick-card descriptions, Notifications empty-state label, placeholder footer and active navigation.");
+  console.log("Computed contrast samples:", JSON.stringify(contrast));
   console.log("Mobile modal isolation, focus cycling, scroll locking, drawer/header separation, short-height sidebar reachability and keyboard focus visibility passed.");
 } finally {
   await browser.close();
