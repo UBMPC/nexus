@@ -37,3 +37,6 @@ line-length = 100
 python_version = "3.13"
 mypy_path = "backend"
 strict = true
+
+[tool.ruff.lint.isort]
+known-first-party = ["nexus"]
