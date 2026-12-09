@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from nexus.domain.risk import RiskConfig, evaluate_risk
 from nexus.domain.signals import TradingSignal
@@ -7,22 +7,23 @@ from nexus.domain.signals import TradingSignal
 def sample_signal() -> TradingSignal:
     now = datetime.now(UTC)
     return TradingSignal(
-        "BTC-USDC-PERP",
-        "hyperliquid",
-        "LONG",
-        now,
-        100.0,
-        100.0,
-        95.0,
-        105.0,
-        110.0,
-        ("test",),
-        80,
-        now,
-        "stop",
-        "REQUIRES_RISK_APPROVAL",
+        instrument="BTC-USDC-PERP",
+        source="hyperliquid",
+        direction="LONG",
+        generated_at=now,
+        based_on_candle_at=now,
+        observed_price=100.0,
+        entry=100.0,
+        stop=95.0,
+        target_1=105.0,
+        target_2=110.0,
+        rationale=("test",),
+        quality_score=80,
+        expires_at=now + timedelta(minutes=5),
+        invalidation="stop",
+        actionability="REQUIRES_RISK_APPROVAL",
+        status="ACTIVE",
     )
-
 
 def test_risk_fails_closed_without_manual_account_configuration() -> None:
     result = evaluate_risk(sample_signal(), RiskConfig())
