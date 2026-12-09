@@ -16,6 +16,7 @@ textarea:focus-visible,
   outline-style: solid !important;
   outline-color: #c7f36b !important;
   outline-offset: 3px !important;
+  transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
