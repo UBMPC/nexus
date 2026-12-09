@@ -135,3 +135,14 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 - Immediate next action: perform the read-only VPS baseline inspection using the command block in the current conversation. Review output before any installation, update, firewall, SSH, or service changes.
 - VNC was used only for independent host-key verification. Normal VPS administration will use Tabby. Keep credentials local; never add passwords, private keys or sensitive infrastructure details to this public repository.
 - No package installation, upgrade, firewall modification, SSH configuration change, DNS change, frontend deployment or production deployment has yet been performed.
+
+
+## 13. VPS baseline inspection — 2026-12-09
+- Read-only inspection was run through the established Tabby SSH session.
+- OS: Ubuntu 24.04.5 LTS, x86-64, kernel 6.8.0-155-generic.
+- Capacity: 11 GiB RAM, no swap configured, root filesystem 96 GiB total with 94 GiB available; boot and EFI partitions present. Load was 0.00 at inspection.
+- Tools: Python 3.12.3 and Git 2.43.0 installed; Docker not installed.
+- Listening sockets in captured output: systemd-resolved DNS only on loopback; SSH TCP 22 on all IPv4 and IPv6 interfaces. UFW status: inactive.
+- Assessment: minimal/lightly used initial server. SSH is externally listening while UFW is inactive; this needs a carefully staged firewall and SSH-hardening plan. This alone is not evidence of compromise.
+- Next read-only checks: effective sshd authentication settings, pending apt updates, time synchronization, unattended-upgrades, fail2ban service state, network addresses and routes.
+- No server changes have been made: no package installation/upgrade, firewall activation, user creation, SSH config modification, DNS or application deployment.
