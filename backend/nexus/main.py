@@ -27,8 +27,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.active_account_id = await asyncio.to_thread(
         repository.get_setting, "active_account_id", settings.active_account_id
     )
+    primary_adapter = HyperliquidAdapter(settings.hyperliquid_coin, settings.request_timeout_seconds)
+    app.state.primary_adapter = primary_adapter
     app.state.market_service = MarketService(
-        HyperliquidAdapter(settings.hyperliquid_coin, settings.request_timeout_seconds),
+        primary_adapter,
         BinanceFallbackAdapter(settings.binance_symbol, settings.request_timeout_seconds),
         candle_limit=settings.candle_limit,
         stale_after_seconds=settings.stale_after_seconds,
@@ -36,6 +38,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     active_risk = await asyncio.to_thread(repository.get_risk_config, app.state.active_account_id)
     app.state.market_service.configure_risk(active_risk)
+    stream_worker = asyncio.create_task(
+        primary_adapter.run_stream(settings.candle_limit), name="nexus-hyperliquid-websocket"
+    )
     worker = asyncio.create_task(
         app.state.market_service.run(settings.poll_seconds), name="nexus-market-poller"
     )
@@ -43,10 +48,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         worker.cancel()
-        try:
-            await worker
-        except asyncio.CancelledError:
-            pass
+        stream_worker.cancel()
+        await asyncio.gather(worker, stream_worker, return_exceptions=True)
         await asyncio.to_thread(engine.dispose)
 
 
