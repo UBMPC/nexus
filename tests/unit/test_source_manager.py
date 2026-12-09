@@ -46,6 +46,4 @@ def test_failback_requires_three_consecutive_primary_checks() -> None:
 def test_rejects_stale_candles() -> None:
     now = datetime.now(UTC)
     with pytest.raises(ValueError):
-        SourceManager().accept_primary(
-            snapshot("hyperliquid", now - timedelta(minutes=5)), now
-        )
+        SourceManager().accept_primary(snapshot("hyperliquid", now - timedelta(minutes=5)), now)
