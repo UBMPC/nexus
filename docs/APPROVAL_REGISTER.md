@@ -46,3 +46,5 @@ Records design reviews, owner authorizations and the exact scope of each approva
 - **Explicit exclusions:**
 - **Evidence/links:**
 - **Status:** proposed / approved / implemented / verified / owner-accepted / superseded
+
+| APR-011 | 2026-12-10 | Complete initial BTC intelligence system | Explicit owner MOBE master order in chat | Authorizes end-to-end implementation and staging verification of the initial BTC-only intelligence system without routine milestone pauses or the unanimous ChatGPT/Claude/Gemini review gate within this exact scope. Includes backend, data ingestion, persistence, analysis/signals, risk veto, API, frontend integration, operational health and tests. Retains no-live-order-execution, no production trading, no fabricated data, no new provider/paid service, no unrelated asset classes/scope, portability and all material data/risk integrity safeguards. Hyperliquid BTC-USDC authoritative; Binance BTCUSDC fallback-only; no BTCUSDT substitution or silent blending. See HIST-20261210-004. |
