@@ -420,3 +420,13 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Verification boundary:** These reflow widths do not operate the browser's zoom UI. Targeted computed-color samples are not a comprehensive rendered WCAG audit. Manual browser zoom/text resize, visual cross-device review, desktop/mobile screen-reader testing, physical-device touch testing and comprehensive rendered contrast review remain outstanding.
 - **Governance:** P11-13 remains In Progress; PR #6 remains draft and unmerged. Independent technical review and explicit owner acceptance remain pending. No VPS access, DNS setup or deployment is authorized.
 - **Documentation:** README, Task Board, AI Handoff and Frontend Accessibility and Responsive Review were reconciled to record the successful run and remaining manual acceptance work.
+
+
+### HIST-20261209-040 — Latest P11-13 documentation commit passes both CI workflows
+- **Date:** 2026-12-09.
+- **Type/status:** Documentation-head validation / Passed.
+- **Commit tested:** `da888be31ab92357a5b1b9e4d36186e032a1dbca`.
+- **Evidence:** [Frontend CI #120](https://github.com/UBMPC/nexus/actions/runs/48222854405) and [Python CI #186](https://github.com/UBMPC/nexus/actions/runs/48222855179) both completed successfully.
+- **Scope:** These runs validate the latest documentation-bearing PR head and show that the docs changes did not break either workflow. They are not new functional frontend/browser tests and do not supersede the expanded Chromium evidence in HIST-039.
+- **Current status:** PR #6 remains open and draft. P11-13 remains In Progress. Manual browser zoom/text reflow, visual cross-device review, desktop/mobile screen-reader testing, real-device touch review, comprehensive rendered contrast audit, independent technical review and explicit owner acceptance remain outstanding. No VPS connection, DNS setup, merge or deployment was authorized.
+- **Documentation:** README, Task Board and AI Handoff updated with the latest CI evidence; this history entry records the result chronologically.
