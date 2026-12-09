@@ -143,7 +143,6 @@ def signal_history(
     }
 
 
-
 class RiskConfigPayload(BaseModel):
     account_id: str = Field(min_length=1, max_length=64)
     configured_capital: float = Field(gt=0, allow_inf_nan=False)
@@ -152,7 +151,9 @@ class RiskConfigPayload(BaseModel):
 
 
 @router.get("/risk/config", dependencies=[Depends(require_token)])
-def get_risk_config(request: Request, service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
+def get_risk_config(
+    service: Annotated[MarketService, Depends(get_service)],
+) -> dict[str, Any]:
     config = service.risk_config
     return {
         "account_id": config.account_id,
