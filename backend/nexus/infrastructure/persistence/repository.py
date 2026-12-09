@@ -108,7 +108,7 @@ class MarketRepository:
         with self.sessions() as session:
             row = session.get(RiskConfigRecord, account_id)
         if row is None:
-            return RiskConfig()
+            return RiskConfig(account_id=account_id)
         return RiskConfig(
             account_id=row.account_id,
             configured_capital=row.configured_capital,
