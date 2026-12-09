@@ -70,6 +70,8 @@ class MarketSnapshot:
             bid, ask, bid_size, ask_size = book
             if bid is None or ask is None or bid_size is None or ask_size is None:
                 raise ValueError("Order-book snapshot is incomplete")
+            if not all(isfinite(value) for value in (bid, ask, bid_size, ask_size)):
+                raise ValueError("Order-book values contain a non-finite number")
             if bid <= 0 or ask < bid or bid_size < 0 or ask_size < 0:
                 raise ValueError("Order-book values are invalid")
             if not bid <= self.mid_price <= ask:
@@ -79,8 +81,13 @@ class MarketSnapshot:
         previous: datetime | None = None
         for candle in self.candles:
             candle.validate()
-            if previous is not None and candle.timestamp <= previous:
-                raise ValueError("Candle timestamps are not strictly increasing")
+            if candle.timestamp > now:
+                raise ValueError("Candle timestamp is in the future")
+            if previous is not None:
+                if candle.timestamp <= previous:
+                    raise ValueError("Candle timestamps are not strictly increasing")
+                if (candle.timestamp - previous).total_seconds() > 90:
+                    raise ValueError("Candle history contains a one-minute data gap")
             previous = candle.timestamp
         if (now - self.candles[-1].timestamp).total_seconds() > 120:
             raise ValueError("Latest completed candle is stale")
