@@ -101,8 +101,11 @@ def auth_session() -> dict[str, bool]:
 
 
 @router.get("/market/status", dependencies=[Depends(require_token)])
-def market_status(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
+def market_status(
+    request: Request, service: Annotated[MarketService, Depends(get_service)]
+) -> dict[str, Any]:
     feed, snapshot = service.feed_status(), service.current_snapshot()
+    primary_adapter = request.app.state.primary_adapter
     return {
         "instrument": snapshot.instrument if snapshot else "BTC-USDC-PERP",
         "active_source": feed.active_source,
