@@ -59,10 +59,7 @@ def upgrade() -> None:
         sa.Column("risk_reason", sa.String(length=500), nullable=False),
         sa.Column("position_size", sa.Float()),
     )
-    op.create_index(
-        "ix_signals_instrument_generated", "signals", ["instrument", "generated_at"]
-    )
-
+    op.create_index("ix_signals_instrument_generated", "signals", ["instrument", "generated_at"])
 
     op.create_table(
         "market_quotes",
