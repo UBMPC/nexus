@@ -7,7 +7,12 @@ from nexus.domain.indicators import calculate_indicators
 from nexus.domain.market_data import Candle, MarketSnapshot
 from nexus.domain.risk import RiskConfig, evaluate_risk
 from nexus.domain.signals import generate_signal
-from nexus.infrastructure.persistence.models import Base, CandleRecord, MarketQuoteRecord, SignalRecord
+from nexus.infrastructure.persistence.models import (
+    Base,
+    CandleRecord,
+    MarketQuoteRecord,
+    SignalRecord,
+)
 from nexus.infrastructure.persistence.repository import MarketRepository
 
 
