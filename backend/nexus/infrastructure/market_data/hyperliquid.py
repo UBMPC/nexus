@@ -34,8 +34,11 @@ class HyperliquidAdapter:
         candles = tuple(
             Candle(
                 datetime.fromtimestamp(int(row["t"]) / 1000, UTC),
-                float(row["o"]), float(row["h"]), float(row["l"]),
-                float(row["c"]), float(row["v"]),
+                float(row["o"]),
+                float(row["h"]),
+                float(row["l"]),
+                float(row["c"]),
+                float(row["v"]),
             )
             for row in payload[-limit:]
         )
