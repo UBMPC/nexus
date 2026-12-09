@@ -6,8 +6,22 @@ from nexus.domain.signals import TradingSignal
 
 def sample_signal() -> TradingSignal:
     now = datetime.now(UTC)
-    return TradingSignal("BTC-USDC-PERP", "hyperliquid", "LONG", now, 100.0, 100.0,
-                         95.0, 105.0, 110.0, ("test",), 80, now, "stop", "REQUIRES_RISK_APPROVAL")
+    return TradingSignal(
+        "BTC-USDC-PERP",
+        "hyperliquid",
+        "LONG",
+        now,
+        100.0,
+        100.0,
+        95.0,
+        105.0,
+        110.0,
+        ("test",),
+        80,
+        now,
+        "stop",
+        "REQUIRES_RISK_APPROVAL",
+    )
 
 
 def test_risk_fails_closed_without_manual_account_configuration() -> None:
