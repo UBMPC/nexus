@@ -72,6 +72,6 @@ jobs:
           set -eu
           SSH="ssh -i $HOME/.ssh/nexus_staging -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
           $SSH "$DEPLOY_USER@$DEPLOY_HOST" 'test -d /opt/nexus/frontend/dist && test -w /opt/nexus/frontend/dist'
-          rsync -az --delete --chmod=D2775,F664 -e "$SSH" dist/ "$DEPLOY_USER@$DEPLOY_HOST:/opt/nexus/frontend/dist/"
+          rsync -rltz --delete --chmod=D2775,F664 -e "$SSH" dist/ "$DEPLOY_USER@$DEPLOY_HOST:/opt/nexus/frontend/dist/"
           $SSH "$DEPLOY_USER@$DEPLOY_HOST" 'test -s /opt/nexus/frontend/dist/index.html'
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-connrefused https://nexus.ubmpc.com/ -o /dev/null
