@@ -115,6 +115,8 @@ def market_status(service: Annotated[MarketService, Depends(get_service)]) -> di
         "last_error": feed.last_error,
         "last_poll_error": service.last_poll_error,
         "recovery_confirmations": feed.recovery_confirmations,
+        "websocket_connected": primary_adapter.websocket_connected,
+        "websocket_last_error": primary_adapter.websocket_last_error,
         "risk_configured": all(
             value is not None
             for value in (
