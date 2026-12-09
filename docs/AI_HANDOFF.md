@@ -90,7 +90,7 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 4. Keep the passing Chromium/Playwright checks intact. The focus-outline assertion is resolved and passed in Frontend CI #100 and #108; move the remaining effort to manual browser zoom/reflow, visual review, screen-reader/device testing and comprehensive rendered contrast review.
 5. Keep all non-BTC and unimplemented pages as honest WIP placeholders.
 6. Update Task Board, Project History and relevant records with real commit/run evidence.
-7. Latest documentation-head validation: Frontend CI #120 and Python CI #186 passed on `da888be31ab92357a5b1b9e4d36186e032a1dbca`. These runs validate the documentation commit only; the functional Chromium evidence remains #108/#174 on `c02eafa980296b1c39fc36adf69c93fcfc934643`. Keep PR #6 draft until remaining real-browser/device review, required technical review and explicit owner acceptance are complete.
+7. Latest documentation-head validation: Frontend CI #121 and Python CI #187 passed on `4ba0f567311b81c5ad4b47476c68702d9553fff7`. Functional Chromium evidence remains #108/#174 on `c02eafa980296b1c39fc36adf69c93fcfc934643`. Recent Frontend failures #104–#107 were test-harness selector/page-state issues; #107 logs show the focus-outline assertion passed before a contrast sample failed because its quick-card target was absent. The corrected later run #108 passed. See HIST-20261209-041. Keep PR #6 draft until remaining real-browser/device review, required technical review and explicit owner acceptance are complete.
 
 ## 8. When to involve the owner
 
