@@ -35,3 +35,6 @@ See [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) for TD-001 onward, includin
 - Record whether a decision is owner-selected, technically consolidated, proposed, approved, implemented or verified.
 - If a decision has a limited scope, state the boundary explicitly.
 - If the owner changes a standing governance rule, record the exact scope of the change; do not generalize it.
+
+
+| DEC-020 | Single modular Python backend under backend/nexus, with one-way API → application → domain dependencies and infrastructure adapters implementing application-owned ports; add packages only when active tasks require them | Owner approved; unanimous technical review pending | Owner approval recorded 2026-12-07; see [P11-06 proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md), [PR #5](https://github.com/UBMPC/nexus/pull/5) and APR-008. No implementation until required unanimous review is complete. |

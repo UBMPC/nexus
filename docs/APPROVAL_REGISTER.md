@@ -43,3 +43,18 @@ Records design reviews, owner authorizations and the exact scope of each approva
 - **Explicit exclusions:**
 - **Evidence/links:**
 - **Status:** proposed / approved / implemented / verified / owner-accepted / superseded
+
+
+| APR-008 | 2026-12-07 | P11-06 modular project structure proposal | Owner approved in chat; unanimous technical review still pending | Owner approval applies to the proposal in [PR #5](https://github.com/UBMPC/nexus/pull/5). It does not waive the standing unanimous ChatGPT/Claude/Gemini design-review gate or separately authorize implementation before that gate is satisfied. |
+
+
+### REV-20261209-001 — ChatGPT review of P11-06 modular structure
+- **Date:** 2026-12-09
+- **Reviewer:** ChatGPT
+- **Verdict:** AGREE WITH CONDITIONS
+- **Scope reviewed:** Full proposal in PR #5, existing `pyproject.toml`, architecture document and Python tooling baseline.
+- **Conditions:** Reconcile conceptual feature inventory in ARCHITECTURE.md with the proposal's deliberate deferral of feature packages; explicitly configure and verify backend import/discovery paths across pytest, Ruff and mypy when modules are introduced; preserve `package = false` absent demonstrated need; add enforceable import-boundary checks only when real modules exist.
+- **Unanimous result:** Not established. Claude and Gemini reviews remain outstanding.
+- **Owner authorization:** Owner approval of the proposal is already recorded in APR-008; this review does not grant implementation authorization.
+- **Status:** One reviewer agrees conditionally; P11-06 remains blocked pending the remaining independent reviews and unanimous agreement.
+- **Evidence:** [PR #5](https://github.com/UBMPC/nexus/pull/5); [HIST-20261209-001](PROJECT_HISTORY.md).

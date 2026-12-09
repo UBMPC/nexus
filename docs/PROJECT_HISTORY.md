@@ -65,3 +65,31 @@ These entries summarize confirmed project records and retrievable context. They 
 ## Append-only maintenance rule
 
 Append new dated entries below the newest date. Do not rewrite retrospective entries to make them appear contemporaneous. If an entry is wrong or incomplete, append a correction and link the original.
+
+
+### HIST-20261207-004 — P11-06 modular structure proposal prepared
+- **Type/status:** Technical design proposal / Proposed; not approved or implemented.
+- **Discussion:** The owner asked to continue Phase 1.1 while VPS delivery remains pending. A live repository inspection found the Python/CI and documentation foundation in place, with no application package yet. Existing architecture requires a provider-neutral backend, clear API/application/domain/persistence boundaries, a separate frontend and provider-specific deployment definitions.
+- **Outcome:** Prepared [P11-06 modular structure proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md). It recommends a single backend/nexus package with domain, application, infrastructure, API and cross-cutting boundaries introduced only as active tasks need them; no microservices or empty future packages.
+- **Alternatives considered:** A root-level src/ layout and premature feature-specific packages were considered; the proposal favors backend/nexus to align with the existing documented backend/ portability inspection boundary and to keep feature packages deferred until needed.
+- **Authorization boundary:** Documentation proposal only. No application code, package directories, deployment configuration, infrastructure, secrets or runtime state changed. The standing unanimous design-review and separate owner-approval gates remain applicable.
+- **Related:** [P11-06 proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md), [draft PR #5](https://github.com/UBMPC/nexus/pull/5), [Architecture](ARCHITECTURE.md), [Task Board](TASK_BOARD.md), Q-009.
+
+
+### HIST-20261207-005 — Owner approved the P11-06 structure proposal
+- **Type/status:** Owner approval / Approved at owner-decision stage; technical review gate remains open.
+- **Discussion:** Following preparation of the bounded modular backend proposal in PR #5, the owner explicitly stated: “Owner approved”.
+- **Outcome:** Record owner approval of the proposed P11-06 structure: one modular backend under backend/nexus, clear API/application/domain boundaries, infrastructure adapters behind application-owned ports, provider-specific operations isolated under deployment/, and no speculative empty future modules.
+- **Authorization boundary:** This records the owner's approval of the proposed design. The standing unanimous ChatGPT/Claude/Gemini technical-review requirement remains outstanding. No implementation starts until that review is unanimous; no unrelated scope, production deployment, secrets or infrastructure changes are authorized.
+- **Related:** [PR #5](https://github.com/UBMPC/nexus/pull/5), [proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md), [APR-008](APPROVAL_REGISTER.md).
+
+
+### HIST-20261209-001 — ChatGPT technical review of P11-06 proposal
+- **Type/status:** Independent design review / ChatGPT verdict: **AGREE WITH CONDITIONS**. Claude and Gemini verdicts remain outstanding; no unanimous result and no implementation authorization.
+- **Review scope:** Reviewed the complete P11-06 proposal in draft PR #5, the current `pyproject.toml`, `docs/ARCHITECTURE.md`, and the existing Python tooling baseline. This is a document/design review, not a review of implemented backend code.
+- **Agreement:** The single `backend/nexus` package root; one-way API → application → domain dependencies; application-owned ports implemented by infrastructure; composition-root wiring; provider-specific operations isolated under `deployment/`; no speculative empty feature packages; one root `pyproject.toml`/ `uv.lock`; and extending existing Ruff, strict mypy and pytest coverage are appropriate for this project.
+- **Conditions before implementation:** (1) Reconcile `docs/ARCHITECTURE.md` so its feature/service inventory is explicitly conceptual scope, not a requirement to create feature packages that the P11-06 proposal defers. (2) When backend modules are introduced, make the `backend` import root explicit and verify pytest, Ruff and mypy all discover/check the intended paths in hosted CI; do not assume adding a Python path automatically includes backend files in every tool. (3) Keep package installation behavior unchanged unless a demonstrated need justifies revisiting `[tool.uv] package = false`. (4) Add an import-boundary test or equivalent enforceable check when enough real modules exist; do not add an abstraction or dependency solely to police empty packages.
+- **Alternatives considered:** A root-level `src/` layout was considered. The proposed `backend/nexus` is consistent with the existing backend portability boundary and avoids moving the existing root project/lock configuration. Microservices and speculative feature packages are rejected for this phase.
+- **Outcome:** No blocking architectural defect found in the proposal. Conditions are implementation-time/documentation alignment safeguards, not a rejection of the owner-approved structure.
+- **Authorization boundary:** This review does not waive the required independent Claude and Gemini reviews, unanimous agreement, or any separate implementation gate. No backend code or directories were created.
+- **Related:** [P11-06 proposal](P11-06_MODULAR_STRUCTURE_PROPOSAL.md), [PR #5](https://github.com/UBMPC/nexus/pull/5), [Architecture](ARCHITECTURE.md), Q-009.

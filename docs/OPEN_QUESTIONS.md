@@ -12,7 +12,7 @@ This register tracks unresolved choices and dependencies. A question remains ope
 | Q-006 | What are Better Stack free-plan feature limits for selected monitoring? | Pending verification | Verify current free-tier limits; do not upgrade or add another provider |
 | Q-007 | Which transactional email relay and design should be selected? | Pending review/decision | Free tier preferred; no paid plan without explicit owner approval |
 | Q-008 | Which Chrony/NTP sources and leap policy will be configured? | Pending setup | Verify at server setup; Chrony remains sole clock discipliner |
-| Q-009 | What exact modular project structure is approved for P11-06? | Not started | Prepare bounded structure, review under applicable governance and avoid unnecessary empty/future modules |
+| Q-009 | Has the P11-06 modular structure passed its required technical review? | Owner approved; unanimous review pending | Obtain and reconcile independent Claude and Gemini reviews (with ChatGPT's review); implement only after unanimous agreement. No empty/future modules |
 | Q-010 | When will approved staging be available for restore/portability rehearsal? | Gated | No extra host or paid resource without separate owner approval; do not claim RPO/RTO rehearsal complete without evidence |
 
 ## Closure format
