@@ -103,6 +103,16 @@ try {
       focusVisible: active?.matches(":focus-visible"),
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineWidth,
+      outlineColor: style.outlineColor,
+      accent: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
+      matchingRules: Array.from(document.styleSheets).flatMap((sheet) => {
+        try {
+          return Array.from(sheet.cssRules).filter((rule) => rule.cssText.includes("focus-visible")).map((rule) => rule.cssText);
+        } catch {
+          return [];
+        }
+      }),
+      styleSheets: Array.from(document.styleSheets).map((sheet) => sheet.href),
     };
   });
   console.log("Chromium keyboard focus diagnostic:", JSON.stringify(focusStyle));
