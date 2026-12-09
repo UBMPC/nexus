@@ -8,9 +8,9 @@
 
 - Framework: React 18 + TypeScript + Vite.
 - Test stack: Vitest, jsdom and React Testing Library.
-- Latest source/test commit: `6d082f5ea8a999fcfebe3efe96e641093251f2cb`.
-- [Frontend CI #80](https://github.com/UBMPC/nexus/actions/runs/48168532513) passed: locked `npm ci`, seventeen UI tests, TypeScript check and Vite production build.
-- [Python CI #146](https://github.com/UBMPC/nexus/actions/runs/48168532393) passed.
+- Latest source/test commit: `cd3413fb76730554a44c203e5afd30f8215cceb8`.
+- [Frontend CI #87](https://github.com/UBMPC/nexus/actions/runs/48219073418) passed: locked `npm ci`, seventeen UI tests, TypeScript check and Vite production build.
+- [Python CI #153](https://github.com/UBMPC/nexus/actions/runs/48219073399) passed.
 - The tests are DOM-level regression checks. They do not replace real-browser layout, screen-reader, touch or device testing.
 
 ## 2. Semantic structure and accessible names
@@ -27,9 +27,11 @@
 
 - The drawer begins below the persistent 62px header at the 760px mobile breakpoint.
 - When open, the drawer exposes modal-dialog semantics and has an explicit close button inside the dialog.
+- The main application area (including its header) and skip link are hidden from the accessibility tree while the modal is open; the skip link is also removed from keyboard order.
+- The backdrop remains a pointer dismissal surface but is hidden from assistive technology and removed from keyboard order.
 - Focus moves to the in-dialog close control on open.
-- Tab and Shift+Tab remain within the drawer's available buttons. If focus is moved to a persistent header control while the dialog is open, the next Tab returns focus to the drawer.
-- Escape, backdrop dismissal, the header menu control, the in-dialog close control and section selection close the drawer and restore focus appropriately.
+- Tab and Shift+Tab remain within the drawer's available buttons; focus entering from outside is redirected to the drawer.
+- Escape, backdrop dismissal, the in-dialog close control and section selection close the drawer and restore focus appropriately. Header controls become available again after dismissal.
 - Background document scrolling is locked while open and the previous inline overflow value is restored on close.
 - Crossing above the 760px breakpoint closes the mobile dialog and releases the scroll lock; returning to mobile restores focus to the visible menu control when necessary.
 - The sidebar has contained vertical scrolling so all navigation items and its status/footer remain reachable on short viewports.
