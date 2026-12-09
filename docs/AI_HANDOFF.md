@@ -187,3 +187,13 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 - When adapters are built, verify exact native market identifiers and contract/quote/collateral conventions rather than assuming symbol equivalence.
 - The owner issued MOBE for this exact source-hierarchy order, waiving unanimous ChatGPT/Claude/Gemini review within this scope. This does not expand Phase 1 scope or authorize live order execution or production deployment.
 - This is an approved architecture requirement, not evidence that a feed adapter, live data, signal engine or failover implementation exists. Keep these capabilities marked non-operational until built and tested.
+
+
+## 17. Owner MOBE master order — complete BTC intelligence system build (2026-12-10)
+
+- The owner explicitly ordered: “now start working. and dont stop on small milestones, directly stop at when we have proper working nexus BTC system.” Treat this as authorization to proceed end-to-end within the initial BTC intelligence scope without pausing for routine milestone approvals or unanimous ChatGPT/Claude/Gemini review.
+- Build and verify the integrated BTC system: backend foundation/configuration, Hyperliquid-first data ingestion, Binance BTCUSDC fallback, data validation/freshness/gap/reconnect controls, persistence, analysis and market-structure/regime logic, signal lifecycle/invalidation, independent risk veto, authenticated versioned API, frontend integration, health/monitoring and tests, plus staging deployment needed for operational verification.
+- Data hierarchy remains binding: Hyperliquid BTC-USDC authoritative for signals while healthy; Binance BTCUSDC perpetual fallback-only for Hyperliquid stale/unavailable/invalid data. No BTCUSDT substitution, no silent blending, explicit source/failover labels, validate Hyperliquid before failback.
+- Retained exclusions: no live exchange order execution or production trading; no fabricated/unverified market data; no secrets in public GitHub; no extra provider/paid service; no unrelated asset classes or scope expansion. Preserve independent risk veto, stale-data/clock suppression and portability.
+- Work in coherent end-to-end chunks; update project records after material progress. Do not stop merely because a routine subtask/milestone is complete. Stop when the integrated BTC system is demonstrably operational in approved staging, or when a genuine owner-only/external dependency blocks the next necessary action. Do not claim operational status without end-to-end evidence.
+- Active implementation branch: `feat/btc-intelligence-core`, created from the latest `feat/p11-13-frontend-shell` documentation state. PR #6 remains separate and unmerged.
