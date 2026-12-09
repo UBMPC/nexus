@@ -6,7 +6,7 @@ on:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
   push:
-    branches: ["main"]
+    branches: ["main", "feat/p11-13-frontend-shell"]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
@@ -14,9 +14,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -39,3 +44,34 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run real-browser responsive and keyboard checks
         run: node scripts/responsive-browser-check.mjs
+      - name: Prepare staging SSH
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/p11-13-frontend-shell' && vars.NEXUS_STAGING_DEPLOY_ENABLED == 'true'
+        env:
+          DEPLOY_HOST: ${{ vars.NEXUS_STAGING_HOST }}
+          DEPLOY_USER: ${{ vars.NEXUS_STAGING_USER }}
+          KNOWN_HOSTS: ${{ vars.NEXUS_STAGING_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.NEXUS_STAGING_SSH_PRIVATE_KEY }}
+        run: |
+          set -eu
+          test -n "$DEPLOY_HOST" || { echo "Missing repository variable NEXUS_STAGING_HOST"; exit 1; }
+          test -n "$DEPLOY_USER" || { echo "Missing repository variable NEXUS_STAGING_USER"; exit 1; }
+          test -n "$KNOWN_HOSTS" || { echo "Missing repository variable NEXUS_STAGING_KNOWN_HOSTS"; exit 1; }
+          test -n "$SSH_PRIVATE_KEY" || { echo "Missing repository secret NEXUS_STAGING_SSH_PRIVATE_KEY"; exit 1; }
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/nexus_staging"
+          chmod 600 "$HOME/.ssh/nexus_staging"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          ssh-keygen -y -f "$HOME/.ssh/nexus_staging" >/dev/null
+      - name: Deploy verified frontend to public staging
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/p11-13-frontend-shell' && vars.NEXUS_STAGING_DEPLOY_ENABLED == 'true'
+        env:
+          DEPLOY_HOST: ${{ vars.NEXUS_STAGING_HOST }}
+          DEPLOY_USER: ${{ vars.NEXUS_STAGING_USER }}
+        run: |
+          set -eu
+          SSH="ssh -i $HOME/.ssh/nexus_staging -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          $SSH "$DEPLOY_USER@$DEPLOY_HOST" 'test -d /opt/nexus/frontend/dist && test -w /opt/nexus/frontend/dist'
+          rsync -az --delete --chmod=D2775,F664 -e "$SSH" dist/ "$DEPLOY_USER@$DEPLOY_HOST:/opt/nexus/frontend/dist/"
+          $SSH "$DEPLOY_USER@$DEPLOY_HOST" 'test -s /opt/nexus/frontend/dist/index.html'
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-connrefused https://nexus.ubmpc.com/ -o /dev/null
