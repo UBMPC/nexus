@@ -47,3 +47,22 @@ def test_rejects_stale_candles() -> None:
     now = datetime.now(UTC)
     with pytest.raises(ValueError):
         SourceManager().accept_primary(snapshot("hyperliquid", now - timedelta(minutes=5)), now)
+
+
+def test_primary_rejects_binance_snapshot() -> None:
+    now = datetime.now(UTC)
+    with pytest.raises(ValueError, match="non-Hyperliquid"):
+        SourceManager().accept_primary(snapshot("binance", now), now)
+
+
+def test_fallback_rejects_hyperliquid_snapshot() -> None:
+    now = datetime.now(UTC)
+    with pytest.raises(ValueError, match="non-Binance"):
+        SourceManager().accept_fallback(snapshot("hyperliquid", now), now)
+
+
+def test_rejects_stale_snapshot_receipt_even_with_recent_candles() -> None:
+    now = datetime.now(UTC)
+    stale_snapshot = snapshot("hyperliquid", now - timedelta(seconds=21))
+    with pytest.raises(ValueError, match="receipt is stale"):
+        SourceManager(stale_after_seconds=20).accept_primary(stale_snapshot, now)
