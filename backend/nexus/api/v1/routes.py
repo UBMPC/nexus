@@ -33,8 +33,14 @@ def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
         "received_at": snapshot.received_at.isoformat(),
         "mid_price": snapshot.mid_price,
         "candles": [
-            {"timestamp": c.timestamp.isoformat(), "open": c.open, "high": c.high,
-             "low": c.low, "close": c.close, "volume": c.volume}
+            {
+                "timestamp": c.timestamp.isoformat(),
+                "open": c.open,
+                "high": c.high,
+                "low": c.low,
+                "close": c.close,
+                "volume": c.volume,
+            }
             for c in snapshot.candles
         ],
     }
@@ -67,8 +73,11 @@ def market_snapshot(service: Annotated[MarketService, Depends(get_service)]) -> 
 
 
 @router.get("/market/candles", dependencies=[Depends(require_token)])
-def market_candles(request: Request, service: Annotated[MarketService, Depends(get_service)],
-                   limit: int = Query(default=300, ge=1, le=500)) -> dict[str, Any]:
+def market_candles(
+    request: Request,
+    service: Annotated[MarketService, Depends(get_service)],
+    limit: int = Query(default=300, ge=1, le=500),
+) -> dict[str, Any]:
     snapshot = service.current_snapshot()
     repository = getattr(request.app.state, "repository", None)
     if snapshot is None or repository is None:
@@ -86,13 +95,22 @@ def latest_signal(service: Annotated[MarketService, Depends(get_service)]) -> di
     if signal is None or risk is None:
         raise HTTPException(status_code=503, detail="No fresh signal analysis is available")
     return {
-        "instrument": signal.instrument, "source": signal.source, "direction": signal.direction,
-        "generated_at": signal.generated_at.isoformat(), "observed_price": signal.observed_price,
-        "entry": signal.entry, "stop": signal.stop, "target_1": signal.target_1,
-        "target_2": signal.target_2, "rationale": list(signal.rationale),
-        "quality_score": signal.quality_score, "expires_at": signal.expires_at.isoformat(),
-        "invalidation": signal.invalidation, "actionability": signal.actionability,
-        "risk_approved": risk.approved, "risk_reason": risk.reason,
+        "instrument": signal.instrument,
+        "source": signal.source,
+        "direction": signal.direction,
+        "generated_at": signal.generated_at.isoformat(),
+        "observed_price": signal.observed_price,
+        "entry": signal.entry,
+        "stop": signal.stop,
+        "target_1": signal.target_1,
+        "target_2": signal.target_2,
+        "rationale": list(signal.rationale),
+        "quality_score": signal.quality_score,
+        "expires_at": signal.expires_at.isoformat(),
+        "invalidation": signal.invalidation,
+        "actionability": signal.actionability,
+        "risk_approved": risk.approved,
+        "risk_reason": risk.reason,
         "position_size": risk.position_size,
     }
 
