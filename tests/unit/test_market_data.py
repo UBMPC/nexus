@@ -22,8 +22,15 @@ def sample_candles(now: datetime) -> tuple[Candle, ...]:
 def test_validates_top_of_book_and_computes_imbalance() -> None:
     now = datetime.now(UTC)
     snapshot = MarketSnapshot(
-        "hyperliquid", "BTC-USDC-PERP", now, 100.0, sample_candles(now),
-        99.9, 100.1, 60.0, 40.0,
+        "hyperliquid",
+        "BTC-USDC-PERP",
+        now,
+        100.0,
+        sample_candles(now),
+        99.9,
+        100.1,
+        60.0,
+        40.0,
     )
 
     snapshot.validate(now)
@@ -34,8 +41,15 @@ def test_validates_top_of_book_and_computes_imbalance() -> None:
 def test_rejects_mid_price_outside_best_bid_ask() -> None:
     now = datetime.now(UTC)
     snapshot = MarketSnapshot(
-        "hyperliquid", "BTC-USDC-PERP", now, 101.0, sample_candles(),
-        99.9, 100.1, 60.0, 40.0,
+        "hyperliquid",
+        "BTC-USDC-PERP",
+        now,
+        101.0,
+        sample_candles(),
+        99.9,
+        100.1,
+        60.0,
+        40.0,
     )
 
     with pytest.raises(ValueError, match="outside the best bid/ask"):
@@ -45,8 +59,13 @@ def test_rejects_mid_price_outside_best_bid_ask() -> None:
 def test_rejects_partial_order_book_snapshot() -> None:
     now = datetime.now(UTC)
     snapshot = MarketSnapshot(
-        "hyperliquid", "BTC-USDC-PERP", now, 100.0, sample_candles(),
-        99.9, 100.1,
+        "hyperliquid",
+        "BTC-USDC-PERP",
+        now,
+        100.0,
+        sample_candles(),
+        99.9,
+        100.1,
     )
 
     with pytest.raises(ValueError, match="incomplete"):
