@@ -28,12 +28,12 @@ class TradingSignal:
     expires_at: datetime
     invalidation: str
     actionability: str
+    market_regime: str
+    support: float
+    resistance: float
+    range_position: float
+    volatility_pct: float
     status: SignalStatus = "ACTIVE"
-    market_regime: str = "INSUFFICIENT_DATA"
-    support: float | None = None
-    resistance: float | None = None
-    range_position: float | None = None
-    volatility_pct: float | None = None
 
 
 def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> TradingSignal:
