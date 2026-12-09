@@ -34,6 +34,11 @@ def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
         "source": snapshot.source,
         "received_at": snapshot.received_at.isoformat(),
         "mid_price": snapshot.mid_price,
+        "best_bid": snapshot.best_bid,
+        "best_ask": snapshot.best_ask,
+        "bid_depth": snapshot.bid_depth,
+        "ask_depth": snapshot.ask_depth,
+        "book_imbalance": snapshot.book_imbalance,
         "candles": [
             {
                 "timestamp": c.timestamp.isoformat(),
@@ -52,7 +57,7 @@ def serialize_snapshot(snapshot: Any) -> dict[str, Any]:
 def market_status(service: Annotated[MarketService, Depends(get_service)]) -> dict[str, Any]:
     feed, snapshot = service.feed_status(), service.current_snapshot()
     return {
-        "instrument": "BTC-USDC-PERP",
+        "instrument": snapshot.instrument if snapshot else "BTC-USDC-PERP",
         "active_source": feed.active_source,
         "persistence_healthy": service.persistence_healthy,
         "persistence_error": service.persistence_error,
