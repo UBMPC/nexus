@@ -26,6 +26,7 @@ def sample_signal() -> TradingSignal:
         status="ACTIVE",
     )
 
+
 def test_risk_fails_closed_without_manual_account_configuration() -> None:
     result = evaluate_risk(sample_signal(), RiskConfig())
     assert not result.approved and result.position_size is None
