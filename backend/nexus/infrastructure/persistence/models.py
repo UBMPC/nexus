@@ -55,3 +55,21 @@ class SignalRecord(Base):
     risk_approved: Mapped[bool] = mapped_column(nullable=False)
     risk_reason: Mapped[str] = mapped_column(String(500), nullable=False)
     position_size: Mapped[float | None] = mapped_column(Float)
+
+
+
+class MarketQuoteRecord(Base):
+    __tablename__ = "market_quotes"
+    __table_args__ = (
+        Index("ix_market_quotes_instrument_source_time", "instrument", "source", "received_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    instrument: Mapped[str] = mapped_column(String(64), nullable=False)
+    source: Mapped[str] = mapped_column(String(24), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    mid_price: Mapped[float] = mapped_column(Float, nullable=False)
+    best_bid: Mapped[float] = mapped_column(Float, nullable=False)
+    best_ask: Mapped[float] = mapped_column(Float, nullable=False)
+    bid_depth: Mapped[float] = mapped_column(Float, nullable=False)
+    ask_depth: Mapped[float] = mapped_column(Float, nullable=False)
