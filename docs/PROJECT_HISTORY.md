@@ -442,3 +442,14 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Links:** [Frontend CI #107 failure](https://github.com/UBMPC/nexus/actions/runs/48222476403), [Frontend CI #108 pass](https://github.com/UBMPC/nexus/actions/runs/48222524715), [Python CI #174 pass](https://github.com/UBMPC/nexus/actions/runs/48222524951), [Frontend CI #121 pass](https://github.com/UBMPC/nexus/actions/runs/48223929373), [Python CI #187 pass](https://github.com/UBMPC/nexus/actions/runs/48223929398).
 - **Status/limitations:** This resolves the specific recent CI failures; it does not mean manual accessibility/device acceptance is complete. PR #6 remains draft and unmerged.
 - **Documentation:** AI Handoff and Task Board now explain how to distinguish historical failed runs from the current branch-head status.
+
+
+### HIST-20261209-042 — Latest PR head passes CI; manual acceptance guide prepared
+- **Date:** 2026-12-09.
+- **Type/status:** Automated verification / Passed; manual acceptance preparation / Documented.
+- **Tested commit:** `5fb6f53ec148abe26465d9fb2b04b8cab3df3c57`.
+- **Evidence:** Frontend CI #122 passed ([run](https://github.com/UBMPC/nexus/actions/runs/48327355457)); Python CI #188 passed ([run](https://github.com/UBMPC/nexus/actions/runs/48327355080)).
+- **Frontend coverage:** Seventeen UI tests, TypeScript check, Vite production build and Chromium responsive/keyboard/reflow/targeted computed-contrast checks completed successfully.
+- **Manual acceptance preparation:** Added [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md), a repeatable checklist and evidence template covering actual browser zoom/text resizing, visual/responsive review, keyboard-only operation, desktop/mobile screen readers, physical touch devices, rendered contrast and cross-browser checks.
+- **Limitations:** The guide has not been executed. No physical-device, screen-reader, browser zoom UI or comprehensive rendered-state contrast acceptance is claimed. Independent technical review and explicit owner acceptance remain outstanding.
+- **Governance:** PR #6 remains open/draft/unmerged. No VPS access, DNS, deployment or merge authorization is implied.

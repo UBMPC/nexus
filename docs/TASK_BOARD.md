@@ -124,3 +124,10 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Recent GitHub "run failed" notifications correspond to historical Frontend CI runs #104–#107 during iterative development of the Chromium browser-check script. They failed in the browser-check test step due to test-harness selector/page-state assumptions; inspected #107 log confirms the keyboard focus outline assertion passed before a contrast sample failed because the selected quick-card description was absent from the current page.
 - The browser-check issue was corrected; expanded browser checks passed in Frontend CI #108 and Python CI #174. The latest documentation commit `4ba0f567311b81c5ad4b47476c68702d9553fff7` passed Frontend CI #121 and Python CI #187.
 - These emails do not indicate a production outage or Python/backend failure. GitHub retains and may notify about each historical failed run after later commits turn the branch green. Manual device/accessibility acceptance remains outstanding. See HIST-20261209-041.
+
+
+### P11-13 latest PR-head verification and manual acceptance preparation — 2026-12-09
+- Latest PR head `5fb6f53ec148abe26465d9fb2b04b8cab3df3c57` passed Frontend CI #122 and Python CI #188. Frontend: [#122](https://github.com/UBMPC/nexus/actions/runs/48327355457); Python: [#188](https://github.com/UBMPC/nexus/actions/runs/48327355080).
+- Frontend completed all seventeen UI tests, TypeScript check, Vite production build and Chromium responsive/keyboard/reflow/targeted computed-contrast checks. No failed steps in this run.
+- Added `docs/FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md` with repeatable owner/reviewer procedures and an evidence template for browser zoom, visual review, keyboard, screen readers, touch devices, rendered contrast and cross-browser checks.
+- The guide is preparation only. No manual test, independent review or owner acceptance is claimed complete. P11-13 remains In Progress; PR #6 remains draft/unmerged.

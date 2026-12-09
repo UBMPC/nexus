@@ -102,7 +102,11 @@ The initial Chromium run exposed a zero-width focus outline even though the focu
 
 Automated Chromium reflow-width tests do not operate the browser's zoom UI. Computed-color samples do not prove every rendered state meets WCAG. No manual screen-reader or physical-device testing is claimed by this audit.
 
-## 8. Governance boundary
+## 8. Manual acceptance procedure
+
+The repeatable owner/reviewer procedure is documented in [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md). It covers actual browser zoom UI at 200%/400%, text resizing, visual review, keyboard-only operation, desktop/mobile screen readers, physical-device touch behavior, rendered contrast states and the evidence record. The guide is prepared but has not been executed; all manual checklist items remain outstanding.
+
+## 9. Governance boundary
 
 P11-13 remains **In Progress**. This audit does not constitute independent technical review, owner acceptance, merge authorization, VPS access, DNS setup or deployment authorization. PR #6 remains draft until the outstanding acceptance work is completed.
 
