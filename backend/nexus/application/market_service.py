@@ -98,6 +98,7 @@ class MarketService:
         if snapshot is None:
             self.latest_signal = None
             self.latest_risk = None
+            self._last_analysis_key = None
             return
         key = (snapshot.source, snapshot.candles[-1].timestamp)
         if key == self._last_analysis_key:
