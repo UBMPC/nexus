@@ -89,6 +89,7 @@ The initial Chromium run exposed a zero-width focus outline even though the focu
 - [x] Immediate 2px keyboard focus-visible outline; zero transition duration.
 - [x] Seventeen Vitest/React Testing Library UI regression tests, TypeScript check and Vite production build (Frontend CI #100).
 - [x] Expanded 640px/320px reflow-width checks and targeted computed contrast samples (Frontend CI #108 and Python CI #174 passed).
+- [x] Latest PR-head CI #123: all frontend tests, TypeScript, production build and Playwright/Chromium browser checks passed; Python CI #189: lock verification, Ruff lint/format, strict typing, environment smoke tests and dependency audit passed.
 
 ### Real-world/manual testing still required
 - [ ] Manual browser zoom UI at 200% and 400%, plus text resizing and reflow review.

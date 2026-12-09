@@ -131,3 +131,11 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Frontend completed all seventeen UI tests, TypeScript check, Vite production build and Chromium responsive/keyboard/reflow/targeted computed-contrast checks. No failed steps in this run.
 - Added `docs/FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md` with repeatable owner/reviewer procedures and an evidence template for browser zoom, visual review, keyboard, screen readers, touch devices, rendered contrast and cross-browser checks.
 - The guide is preparation only. No manual test, independent review or owner acceptance is claimed complete. P11-13 remains In Progress; PR #6 remains draft/unmerged.
+
+
+### P11-13 latest branch-head verification — 2026-12-09
+- **Tested PR head:** `4762be3f7db2cabc151df260ced185a3e7467f27`.
+- **Frontend CI #123:** Passed — locked install, seventeen UI tests, TypeScript, Vite production build, pinned Playwright + Chromium installation, responsive and keyboard browser checks.
+- **Python CI #189:** Passed — dependency-lock verification, locked install, Ruff lint/format, strict typing, environment smoke tests and dependency vulnerability audit.
+- **Remaining:** Manual acceptance guide not yet executed; independent technical review and explicit owner acceptance remain required. PR #6 remains draft/unmerged.
+- **Next preparation:** Define a frontend-only, non-production VPS staging task so the owner can inspect the visual interface. VPS access and DNS are separate steps; do not request DNS before a deployment-ready hostname/HTTPS plan. No backend or P11-06 work is authorized by this staging objective.

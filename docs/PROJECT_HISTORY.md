@@ -453,3 +453,15 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Manual acceptance preparation:** Added [FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md), a repeatable checklist and evidence template covering actual browser zoom/text resizing, visual/responsive review, keyboard-only operation, desktop/mobile screen readers, physical touch devices, rendered contrast and cross-browser checks.
 - **Limitations:** The guide has not been executed. No physical-device, screen-reader, browser zoom UI or comprehensive rendered-state contrast acceptance is claimed. Independent technical review and explicit owner acceptance remain outstanding.
 - **Governance:** PR #6 remains open/draft/unmerged. No VPS access, DNS, deployment or merge authorization is implied.
+
+
+### HIST-20261209-043 — Latest PR head passes complete frontend and Python CI
+- **Date:** 2026-12-09.
+- **Type/status:** Automated verification / Passed.
+- **Tested commit:** `4762be3f7db2cabc151df260ced185a3e7467f27` (current PR #6 head at verification).
+- **Evidence:** [Frontend CI #123](https://github.com/UBMPC/nexus/actions/runs/48327842500) and [Python CI #189](https://github.com/UBMPC/nexus/actions/runs/48327842360) both completed successfully.
+- **Frontend workflow:** Locked dependency install, all seventeen UI tests, TypeScript check, Vite production build, pinned Playwright installation, Chromium installation and the real-browser responsive/keyboard checks all passed.
+- **Python workflow:** Dependency-lock verification, locked dependency installation, Ruff lint, Ruff format, strict type checking, environment smoke tests and dependency vulnerability audit all passed.
+- **Acceptance boundary:** These are automated checks only. Browser zoom UI, manual visual review, screen readers, real-device touch, comprehensive rendered-state contrast and cross-browser acceptance remain outstanding. Independent technical review and explicit owner acceptance also remain outstanding.
+- **Current direction:** Owner has asked to accelerate toward connecting the Contabo VPS and seeing the Nexus interface. Prepare a narrowly scoped, frontend-only staging plan after the remaining review/acceptance gates; do not expose or deploy an unreviewed branch, configure DNS, or treat this direction as authorization for backend implementation, production deployment or merge.
+- **Governance:** PR #6 remains open/draft/unmerged. P11-06 remains separately gated. No VPS credentials, private infrastructure identifiers or secrets are recorded here.
