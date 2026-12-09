@@ -26,7 +26,8 @@ This folder is the durable project memory and documentation library. Use this pa
 | [Testing Guide](TESTING_GUIDE.md) | Verification approach and evidence expectations, if present in this branch |
 | [Frontend Accessibility and Responsive Review](FRONTEND_ACCESSIBILITY_AUDIT.md) | P11-13 source-level accessibility, responsive, contrast findings and outstanding browser/device acceptance checks |
 | [Frontend Manual Acceptance Guide](FRONTEND_MANUAL_ACCEPTANCE_GUIDE.md) | Repeatable browser zoom, visual, keyboard, screen-reader, touch-device, rendered-contrast and cross-browser checks |
-| [Frontend VPS Preview Plan](FRONTEND_VPS_PREVIEW_PLAN.md) | Secure, temporary, frontend-only staging preview through an SSH tunnel; no public DNS or production deployment |
+| [Frontend VPS Preview Plan](FRONTEND_VPS_PREVIEW_PLAN.md) | Historical private-preview plan; superseded by the public staging deployment |
+| [VPS Staging Deployment](VPS_STAGING_DEPLOYMENT.md) | Actual public frontend-only staging configuration, verification evidence, boundaries and redeployment procedure |
 | [API Contract](API_CONTRACT.md) | API definitions and conventions, if present in this branch |
 | [Data Dictionary](DATA_DICTIONARY.md) | Data entities and field definitions, if present in this branch |
 
