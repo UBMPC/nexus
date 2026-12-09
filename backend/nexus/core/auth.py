@@ -22,7 +22,5 @@ def verify_session(secret: str, token: str | None, now: int | None = None) -> bo
     current_time = int(time.time()) if now is None else now
     if expiry <= current_time:
         return False
-    expected_signature = hmac.new(
-        secret.encode(), expiry_text.encode(), sha256
-    ).hexdigest()
+    expected_signature = hmac.new(secret.encode(), expiry_text.encode(), sha256).hexdigest()
     return hmac.compare_digest(supplied_signature, expected_signature)
