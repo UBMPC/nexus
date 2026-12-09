@@ -60,3 +60,11 @@ Consolidated owner instructions and non-negotiable constraints. This is an index
 ## Maintenance
 
 When the owner adds, changes or clarifies a requirement, append the event to [PROJECT_HISTORY.md](PROJECT_HISTORY.md), update this file and the relevant decision/specification record, and mark superseded text rather than silently deleting it.
+
+## BTC market-data source hierarchy — owner MOBE order, 2026-12-10
+- Hyperliquid BTC-USDC is the authoritative primary market-data source and the sole source used to calculate Nexus BTC trading signals while healthy.
+- Binance BTCUSDC perpetual is a fallback feed only, activated when Hyperliquid data is stale, unavailable or invalid. It must not compete with or influence signals while Hyperliquid is healthy.
+- Do not substitute Binance BTCUSDT data. Do not silently blend, merge or normalize candles/order-book/trade data across venues as though they were one feed.
+- Expose the active venue/instrument and any failover state clearly. Validate Hyperliquid data before switching back after recovery.
+- During adapter implementation, verify the exact native Hyperliquid market identifier, contract type, quote/collateral conventions and Binance BTCUSDC perpetual instrument; do not infer symbol equivalence from display names.
+- This exact source-hierarchy order uses MOBE to waive unanimous three-AI review within its scope. It does not expand Phase 1 scope, authorize live order execution or production deployment.
