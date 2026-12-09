@@ -24,6 +24,7 @@ class HyperliquidAdapter:
         self._history: tuple[Candle, ...] = ()
         self._stream_candles: dict[datetime, Candle] = {}
         self._stream_book: tuple[float, float, float, float] | None = None
+        self._stream_book_at: datetime | None = None
         self._stream_connected = False
         self._stream_last_message_at: datetime | None = None
         self._stream_error: str | None = None
@@ -110,6 +111,8 @@ class HyperliquidAdapter:
             and self._stream_last_message_at is not None
             and (now - self._stream_last_message_at).total_seconds() <= 10
             and self._stream_book is not None
+            and self._stream_book_at is not None
+            and (now - self._stream_book_at).total_seconds() <= 10
             and len(self._history) >= 30
         )
 
@@ -122,7 +125,7 @@ class HyperliquidAdapter:
         if channel == "candle" and isinstance(data, dict):
             self._accept_stream_candle(data, now, limit)
         elif channel == "l2Book" and isinstance(data, dict):
-            self._accept_stream_book(data)
+            self._accept_stream_book(data, now)
         else:
             return
         self._stream_last_message_at = now
@@ -146,7 +149,7 @@ class HyperliquidAdapter:
             oldest = min(self._stream_candles)
             del self._stream_candles[oldest]
 
-    def _accept_stream_book(self, data: dict[str, Any]) -> None:
+    def _accept_stream_book(self, data: dict[str, Any], now: datetime) -> None:
         levels = data.get("levels")
         if not isinstance(levels, list) or len(levels) != 2:
             return
@@ -157,7 +160,12 @@ class HyperliquidAdapter:
         best_ask = float(asks[0]["px"])
         bid_depth = sum(float(level["sz"]) for level in bids[:5])
         ask_depth = sum(float(level["sz"]) for level in asks[:5])
+        book_time = datetime.fromtimestamp(int(data.get("time", now.timestamp() * 1000)) / 1000, UTC)
+        age_seconds = (now - book_time).total_seconds()
+        if age_seconds < -2 or age_seconds > 10:
+            return
         self._stream_book = best_bid, best_ask, bid_depth, ask_depth
+        self._stream_book_at = book_time
 
     def _build_stream_snapshot(self, now: datetime, limit: int) -> MarketSnapshot:
         if self._stream_book is None:
@@ -241,4 +249,5 @@ class HyperliquidAdapter:
         snapshot.validate(now)
         self._history = completed
         self._stream_book = best_bid, best_ask, bid_depth, ask_depth
+        self._stream_book_at = now
         return snapshot
