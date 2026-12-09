@@ -15,6 +15,7 @@ class IndicatorSet:
     rsi: float
     atr: float
     volume_ratio: float
+    book_imbalance: float | None
     ema_5m_fast: float | None
     ema_5m_slow: float | None
     rsi_5m: float | None
@@ -88,7 +89,9 @@ def resample_candles(candles: tuple[Candle, ...], interval_minutes: int) -> tupl
     return tuple(result)
 
 
-def calculate_indicators(candles: tuple[Candle, ...]) -> IndicatorSet:
+def calculate_indicators(
+    candles: tuple[Candle, ...], book_imbalance: float | None = None
+) -> IndicatorSet:
     closes, volumes = [c.close for c in candles], [c.volume for c in candles]
     fast, slow = ema(closes, 9), ema(closes, 21)
     momentum, volatility = rsi(closes, 14), atr(candles, 14)
@@ -103,6 +106,8 @@ def calculate_indicators(candles: tuple[Candle, ...]) -> IndicatorSet:
     ema_15m_slow = ema([c.close for c in fifteen_minute], 21) if len(fifteen_minute) >= 21 else None
     rsi_15m = rsi([c.close for c in fifteen_minute]) if len(fifteen_minute) >= 15 else None
     values = (fast, slow, momentum, volatility, volume_ratio)
+    if book_imbalance is not None:
+        values += (book_imbalance,)
     higher_timeframes = tuple(
         value for value in (
             ema_5m_fast, ema_5m_slow, rsi_5m,
@@ -112,7 +117,7 @@ def calculate_indicators(candles: tuple[Candle, ...]) -> IndicatorSet:
     if not all(isfinite(value) for value in values + higher_timeframes):
         raise ValueError("Indicator calculation produced a non-finite value")
     return IndicatorSet(
-        fast, slow, momentum, volatility, volume_ratio,
+        fast, slow, momentum, volatility, volume_ratio, book_imbalance,
         ema_5m_fast, ema_5m_slow, rsi_5m,
         ema_15m_fast, ema_15m_slow, rsi_15m,
     )
