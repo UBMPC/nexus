@@ -80,6 +80,16 @@ def upgrade() -> None:
     )
 
 
+    op.create_table(
+        "risk_configs",
+        sa.Column("account_id", sa.String(length=64), primary_key=True),
+        sa.Column("configured_capital", sa.Float(), nullable=False),
+        sa.Column("risk_fraction", sa.Float(), nullable=False),
+        sa.Column("max_notional_fraction", sa.Float(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+    )
+
+
 def downgrade() -> None:
 
     op.drop_index("ix_market_quotes_instrument_source_time", table_name="market_quotes")
