@@ -61,3 +61,20 @@ def test_binance_is_used_only_after_primary_failure() -> None:
     assert snapshot.source == "binance"
     assert service.feed_status().fallback_active
     assert "Hyperliquid" in (service.feed_status().last_error or "")
+
+
+def test_analysis_failure_does_not_trigger_exchange_failover(monkeypatch) -> None:
+    def fail_analysis(_candles):
+        raise ValueError("synthetic analysis failure")
+
+    monkeypatch.setattr("nexus.application.market_service.calculate_indicators", fail_analysis)
+    primary = StubAdapter(make_snapshot("hyperliquid"))
+    fallback = StubAdapter(error=AssertionError("analysis failure must not activate fallback"))
+    service = MarketService(primary, fallback)
+
+    asyncio.run(service.poll_once())
+
+    assert primary.calls == 1
+    assert fallback.calls == 0
+    assert service.feed_status().active_source == "hyperliquid"
+    assert "synthetic analysis failure" in (service.last_analysis_error or "")
