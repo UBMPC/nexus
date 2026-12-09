@@ -12,7 +12,9 @@ from nexus.infrastructure.market_data.source_manager import SourceManager
 
 
 class MarketRepositoryPort(Protocol):
-    def save_snapshot(self, snapshot: MarketSnapshot, signal: TradingSignal, risk: RiskDecision) -> None: ...
+    def save_snapshot(
+        self, snapshot: MarketSnapshot, signal: TradingSignal, risk: RiskDecision
+    ) -> None: ...
 
 
 class SnapshotAdapter(Protocol):
@@ -20,9 +22,15 @@ class SnapshotAdapter(Protocol):
 
 
 class MarketService:
-    def __init__(self, primary: SnapshotAdapter, fallback: SnapshotAdapter, *,
-                 candle_limit: int = 300, stale_after_seconds: float = 20.0,
-                 repository: MarketRepositoryPort | None = None) -> None:
+    def __init__(
+        self,
+        primary: SnapshotAdapter,
+        fallback: SnapshotAdapter,
+        *,
+        candle_limit: int = 300,
+        stale_after_seconds: float = 20.0,
+        repository: MarketRepositoryPort | None = None,
+    ) -> None:
         self.primary, self.fallback = primary, fallback
         self.candle_limit = candle_limit
         self.repository = repository
