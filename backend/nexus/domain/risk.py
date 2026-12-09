@@ -39,6 +39,15 @@ def evaluate_risk(signal: TradingSignal, config: RiskConfig) -> RiskDecision:
             None,
             None,
         )
+    if not all(
+        isfinite(value)
+        for value in (
+            config.configured_capital,
+            config.risk_fraction,
+            config.max_notional_fraction,
+        )
+    ):
+        return RiskDecision(False, "Risk configuration contains a non-finite value", None, None)
     if (
         config.configured_capital <= 0
         or not 0 < config.risk_fraction < 1
