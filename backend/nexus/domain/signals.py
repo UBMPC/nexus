@@ -29,6 +29,11 @@ class TradingSignal:
     invalidation: str
     actionability: str
     status: SignalStatus = "ACTIVE"
+    market_regime: str = "INSUFFICIENT_DATA"
+    support: float | None = None
+    resistance: float | None = None
+    range_position: float | None = None
+    volatility_pct: float | None = None
 
 
 def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> TradingSignal:
@@ -46,6 +51,8 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
     )
     long_setup = (
         mtf_ready
+        and indicators.market_regime == "TRENDING_UP"
+        and indicators.range_position <= 0.85
         and indicators.ema_fast > indicators.ema_slow
         and 52 <= indicators.rsi <= 72
         and indicators.ema_5m_fast is not None
@@ -62,6 +69,8 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
     )
     short_setup = (
         mtf_ready
+        and indicators.market_regime == "TRENDING_DOWN"
+        and indicators.range_position >= 0.15
         and indicators.ema_fast < indicators.ema_slow
         and 28 <= indicators.rsi <= 48
         and indicators.ema_5m_fast is not None
@@ -83,37 +92,57 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
             (
                 "1m EMA 9 above EMA 21 with bullish RSI momentum",
                 "5m and 15m trend direction agree with the 1m setup",
+                f"Market regime TRENDING_UP; range position {indicators.range_position:.0%}",
+                f"Nearest support {indicators.support:.2f}; resistance {indicators.resistance:.2f}",
             )
         )
-        stop = price - 1.5 * indicators.atr
+        stop = max(price - 1.5 * indicators.atr, indicators.support - 0.2 * indicators.atr)
         risk = price - stop
-        target_1, target_2 = price + risk, price + 2.0 * risk
+        target_1 = (
+            indicators.resistance
+            if risk <= indicators.resistance - price <= 2.0 * risk
+            else price + risk
+        )
+        target_2 = price + 2.0 * risk
     elif short_setup:
         direction = "SHORT"
         reasons.extend(
             (
                 "1m EMA 9 below EMA 21 with bearish RSI momentum",
                 "5m and 15m trend direction agree with the 1m setup",
+                f"Market regime TRENDING_DOWN; range position {indicators.range_position:.0%}",
+                f"Nearest support {indicators.support:.2f}; resistance {indicators.resistance:.2f}",
             )
         )
-        stop = price + 1.5 * indicators.atr
+        stop = min(price + 1.5 * indicators.atr, indicators.resistance + 0.2 * indicators.atr)
         risk = stop - price
-        target_1, target_2 = price - risk, price - 2.0 * risk
+        target_1 = (
+            indicators.support
+            if risk <= price - indicators.support <= 2.0 * risk
+            else price - risk
+        )
+        target_2 = price - 2.0 * risk
     else:
         direction, stop, target_1, target_2 = "NO_TRADE", None, None, None
         if not mtf_ready:
             reasons.append("Insufficient completed 5m/15m history for multi-timeframe confirmation")
+        elif indicators.market_regime in ("RANGING", "TRANSITIONAL"):
+            reasons.append(f"Market regime is {indicators.market_regime}; trend-following entry is withheld")
+        elif indicators.market_regime == "INSUFFICIENT_DATA":
+            reasons.append("Insufficient market history to classify the market regime")
+        elif indicators.range_position > 0.85:
+            reasons.append("Price is too close to the upper edge of its recent range for a fresh long")
+        elif indicators.range_position < 0.15:
+            reasons.append("Price is too close to the lower edge of its recent range for a fresh short")
         else:
-            reasons.append(
-                "Trend, momentum, higher-timeframe and order-book conditions are not aligned"
-            )
+            reasons.append("Trend, momentum, higher-timeframe and order-book conditions are not aligned")
     if indicators.volume_ratio < 0.8:
         reasons.append("Volume is below 80% of the recent 20-candle average")
     if indicators.book_imbalance is not None:
         reasons.append(f"Top-five-level order-book imbalance: {indicators.book_imbalance:+.2f}")
     score = 0
     if direction != "NO_TRADE":
-        score = 35
+        score = 30
         score += 15 if indicators.ema_5m_fast != indicators.ema_5m_slow else 0
         score += 15 if indicators.ema_15m_fast != indicators.ema_15m_slow else 0
         score += 15 if 0.8 <= indicators.volume_ratio <= 2.5 else 0
@@ -123,6 +152,7 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
             else 0
         )
         score += 10 if indicators.book_imbalance is not None else 0
+        score += 10 if 0.15 <= indicators.range_position <= 0.85 else 0
     return TradingSignal(
         instrument=snapshot.instrument,
         source=snapshot.source,
@@ -140,4 +170,9 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         invalidation="Invalidate if price crosses the stop or EMA 9/21 trend alignment reverses.",
         actionability="REQUIRES_RISK_APPROVAL" if direction != "NO_TRADE" else "NO_TRADE",
         status="ACTIVE" if direction != "NO_TRADE" else "NO_TRADE",
+        market_regime=indicators.market_regime,
+        support=indicators.support,
+        resistance=indicators.resistance,
+        range_position=indicators.range_position,
+        volatility_pct=indicators.volatility_pct,
     )
