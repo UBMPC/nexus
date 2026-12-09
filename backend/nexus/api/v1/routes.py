@@ -114,6 +114,8 @@ def latest_signal(service: Annotated[MarketService, Depends(get_service)]) -> di
         "source": signal.source,
         "direction": signal.direction,
         "generated_at": signal.generated_at.isoformat(),
+        "based_on_candle_at": signal.based_on_candle_at.isoformat(),
+        "status": signal.status,
         "observed_price": signal.observed_price,
         "entry": signal.entry,
         "stop": signal.stop,
