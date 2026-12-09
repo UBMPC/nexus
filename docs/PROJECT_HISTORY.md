@@ -510,3 +510,16 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Assessment:** Server appears minimally used. SSH is exposed on all interfaces and host firewall is inactive, so hardening is required before deploying the preview. This observation alone does not indicate compromise.
 - **Next:** Read-only review of effective SSH authentication settings, available package updates, time synchronization, unattended-upgrades, fail2ban and network routes/addresses. Plan firewall and SSH changes only after confirming the existing access path and a recovery method.
 - **No changes:** No packages installed/upgraded, no firewall/SSH/account changes, no DNS and no deployment.
+
+
+### HIST-20261210-001 — Public frontend-only staging deployed and HTTPS verified
+- **Date:** 2026-12-10.
+- **Type/status:** Owner-directed staging deployment / Deployed and verified.
+- **Owner direction:** Make the Nexus interface directly accessible at `https://nexus.ubmpc.com`; the owner does not want a local Mac preview or SSH port-forward workflow.
+- **Deployment:** Spaceship DNS host `nexus` points to the Contabo VPS. Nginx serves the Vite production build from `/opt/nexus/frontend/dist`. Certbot installed a Let's Encrypt certificate and configured HTTPS.
+- **Build evidence:** `npm ci` completed and `npm run build` passed on the VPS. The build output contains `index.html`, the JavaScript bundle and CSS bundle.
+- **Verification evidence:** HTTPS homepage returned HTTP 200; JavaScript asset returned HTTP 200; CSS asset returned HTTP 200; `certbot renew --dry-run` succeeded; `systemctl is-active nginx` returned `active`.
+- **Result:** Public frontend-only staging is available at [https://nexus.ubmpc.com](https://nexus.ubmpc.com).
+- **Boundaries:** This is not production. No backend/API, live BTC market feed, signals, database, paper trading or live trading is connected. This does not merge PR #6, authorize P11-06/backend implementation, complete P11-13 manual acceptance or constitute owner acceptance of the frontend.
+- **Next:** Confirm the rendered dashboard in the owner's browser; retain a repeatable, reviewed-branch build/redeploy workflow; continue the separately governed frontend review and implementation work.
+- **Detailed record:** [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
