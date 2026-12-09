@@ -3,7 +3,7 @@
 **Last reconciled:** 2026-12-10  
 **Purpose:** Let ChatGPT, Claude, Gemini or a human collaborator resume the project from GitHub without relying on conversational memory.
 
-> **Current-state correction (2026-12-10):** The later dated sections below supersede earlier snapshot statements that said the VPS, DNS or frontend deployment had not happened. The public frontend-only staging site is live at `https://nexus.ubmpc.com`; the owner confirmed the dashboard renders. GitHub Actions automatic staging deployment is now prepared but remains disabled pending the one-time setup in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md). PR #6 remains draft/unmerged and P11-13 remains In Progress.
+> **Current-state correction (2026-12-10):** The later dated sections below supersede earlier snapshot statements that said the VPS, DNS or frontend deployment had not happened. The public frontend-only staging site is live at `https://nexus.ubmpc.com`; the owner confirmed the dashboard renders. GitHub Actions automatic frontend-only staging deployment is enabled; Frontend run #160 completed both build and deploy-staging successfully. The one-time setup is complete; see [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md). PR #6 remains draft/unmerged and P11-13 remains In Progress.
 
 
 ## 1. Read these first
@@ -35,8 +35,8 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 - Remaining P11-13 acceptance is manual: browser zoom UI at 200%/400% and text resizing; visual review at desktop/tablet/mobile and short heights; desktop and mobile screen-reader review; real-device touch target/gesture review; comprehensive rendered contrast across gradients, transparency and interactive/status states; cross-browser/device checks. Independent technical review and explicit owner acceptance are also pending. Automated CI does not replace these checks.
 - Exact frontend dependencies are pinned in `frontend/package.json`; `frontend/package-lock.json` is committed and frontend CI uses `npm ci`.
 - No connected backend, live BTC feed, operational signals, trading, database or production deployment exists yet.
-- VPS: Contabo VPS purchased and credentials received. No SSH session, server hardening, runtime setup or deployment has occurred.
-- Domain: `nexus.ubmpc.com` has not been created/configured. Wait until deployment preparation requires it and notify the owner before DNS/VPS actions.
+- VPS: Contabo VPS connected through Tabby; Ubuntu 24.04.5 baseline inspected; Nginx installed/active; public frontend-only staging served at `https://nexus.ubmpc.com` with Let's Encrypt HTTPS. Automatic static frontend deployment is enabled and first verified in run #160. Backend/PostgreSQL runtime is not yet deployed.
+- Domain: `nexus.ubmpc.com` is configured in Spaceship DNS and points to the VPS. The existing `ubmpc.com` company website remains separate and unchanged.
 - P11-06 backend modular-structure proposal is separate and remains gated pending required technical review and implementation authorization. Do not implement it as part of P11-13.
 - P11-01 and P11-02 are Owner Accepted; PRs #1 and #2 merged. PR #3 portability merged; PR #4 documentation record system merged. PR #5 backend structure remains separately gated; verify live PR state before relying on this snapshot.
 
@@ -58,7 +58,7 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 - The assistant has no direct SSH shell into this VPS. Be truthful about this; do not claim server access or command execution.
 - Owner does not want Mac Terminal or local development dependencies. Prefer GitHub-hosted CI and browser/cloud workflows.
 - The subdomain `nexus.ubmpc.com` has not been created/configured. The separate company website at `ubmpc.com` must not be changed.
-- **Do not ask the owner to connect the VPS or create the subdomain yet.** Notify the owner when a concrete server task requires their connection, and separately when application deployment preparation requires DNS. Give exact, minimal instructions at that time.
+- The owner already connected the VPS through Tabby and configured the staging subdomain. Ask for Tabby actions only when a concrete backend/PostgreSQL deployment task requires them; give exact, minimal instructions.
 - Before VPS provisioning/deployment, reconcile provider/region/storage facts and verify same-provider object storage, cost and recovery constraints. No extra host/provider/paid service without separate owner approval.
 
 ## 5. Governance — do not bypass
@@ -172,10 +172,10 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 - Owner approved automatic publication to the existing public frontend-only staging site, to avoid repeated manual Tabby deployment.
 - Workflow: `.github/workflows/frontend.yml`, on `feat/p11-13-frontend-shell`.
 - A push that changes `frontend/**` runs the existing frontend CI suite. After locked install, UI tests, TypeScript check, production build and Playwright/Chromium browser checks pass, the build job uploads only the static build as a short-lived artifact. A separate deployment job downloads that artifact and receives the SSH key; build/test steps never receive deployment credentials.
-- Deployment remains disabled unless repository variable `NEXUS_STAGING_DEPLOY_ENABLED` is exactly `true`.
+- Deployment is enabled with repository variable `NEXUS_STAGING_DEPLOY_ENABLED=true`; first successful publication was verified by run #160.
 - One-time setup requires an unprivileged `nexus-deploy` VPS account with no sudo, a dedicated SSH key, out-of-band verification/pinning of the VPS ECDSA host key, GitHub repository secret `NEXUS_STAGING_SSH_PRIVATE_KEY`, and variables `NEXUS_STAGING_HOST`, `NEXUS_STAGING_USER`, `NEXUS_STAGING_KNOWN_HOSTS` and `NEXUS_STAGING_DEPLOY_ENABLED`. Exact commands and verification are in [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
 - Pull-request events, `main` pushes and documentation-only changes do not deploy. The deployment job is serialized and checks the current public branch head before using its artifact, skipping stale builds to prevent out-of-order publication. Deployment writes only the static frontend directory; no backend, database, production environment or trading component is touched.
-- **Not yet complete:** The VPS account/key has not yet been created, GitHub settings have not yet been populated, deployment has not been enabled, and no first automated deployment has been verified. Until then, staging remains on its already deployed version; manual recovery steps remain documented.
+- **Verified complete:** VPS account/key, host-key pinning and GitHub secret/variables are configured; `NEXUS_STAGING_DEPLOY_ENABLED=true`; Frontend run #160 successfully published the static frontend. Backend/API, PostgreSQL, live BTC feed and trading intelligence remain un-deployed. Manual rollback/recovery rehearsal remains outstanding.
 - This does not merge PR #6, constitute P11-13 acceptance, authorize P11-06/backend implementation or approve production deployment.
 
 
