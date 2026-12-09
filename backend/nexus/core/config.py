@@ -12,7 +12,7 @@ class Settings:
     binance_symbol: str = "BTCUSDC"
     poll_seconds: float = 5.0
     stale_after_seconds: float = 20.0
-    candle_limit: int = 300
+    candle_limit: int = 500
     request_timeout_seconds: float = 8.0
 
     @classmethod
@@ -25,7 +25,7 @@ class Settings:
             raise RuntimeError("NEXUS_API_TOKEN must be configured with at least 32 characters")
         poll = float(os.getenv("NEXUS_MARKET_POLL_SECONDS", "5"))
         stale = float(os.getenv("NEXUS_MARKET_STALE_SECONDS", "20"))
-        limit = int(os.getenv("NEXUS_CANDLE_LIMIT", "300"))
+        limit = int(os.getenv("NEXUS_CANDLE_LIMIT", "500"))
         timeout = float(os.getenv("NEXUS_HTTP_TIMEOUT_SECONDS", "8"))
         if poll < 1 or stale <= poll or not 60 <= limit <= 500 or timeout < 1:
             raise RuntimeError("Invalid Nexus market-data runtime settings")
