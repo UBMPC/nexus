@@ -37,4 +37,6 @@ class Settings:
         symbol = os.getenv("NEXUS_BINANCE_SYMBOL", "BTCUSDC").strip().upper()
         if coin != "BTC" or symbol != "BTCUSDC":
             raise RuntimeError("Initial source policy requires Hyperliquid BTC and Binance BTCUSDC")
-        return cls(token, database_url, coin, symbol, poll, stale, limit, timeout, active_account_id)
+        return cls(
+            token, database_url, coin, symbol, poll, stale, limit, timeout, active_account_id
+        )
