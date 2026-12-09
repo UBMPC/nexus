@@ -14,7 +14,7 @@ class HyperliquidAdapter:
     def __init__(self, coin: str = "BTC", timeout: float = 8.0) -> None:
         self.coin, self.timeout = coin, timeout
 
-    async def fetch_snapshot(self, limit: int = 300) -> MarketSnapshot:
+    async def fetch_snapshot(self, limit: int = 500) -> MarketSnapshot:
         now = datetime.now(UTC)
         now_ms = int(now.timestamp() * 1000)
         candle_payload, book_payload = await asyncio.gather(
