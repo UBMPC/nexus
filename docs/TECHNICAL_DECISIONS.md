@@ -34,6 +34,7 @@ This register records settled owner decisions and consolidated technical resolut
 | TD-028 | GitHub-hosted `ubuntu-24.04` runners provide P11-02 cloud build/CI; ephemeral runners do not replace VPS/staging verification | P11-02 baseline; verified by hosted CI |
 | TD-029 | GitHub Actions use full-SHA-pinned third-party actions, minimum `contents: read` permissions and no `pull_request_target` for untrusted test workflows | P11-02 security baseline; verified by workflow inspection |
 | TD-030 | Recovery Time Objective (RTO): maximum 1 hour | Owner-approved target, accepted 2026-12-04; measure through restore drills; not an unconditional guarantee during provider-wide failure |
+| TD-032 | Hyperliquid BTC-USDC authoritative BTC market-data/signal source; Binance BTCUSDC perpetual fallback-only for Hyperliquid data failure; no BTCUSDT substitution or silent venue blending | Owner MOBE order, 2026-12-10; adapter implementation and instrument verification pending |
 | TD-031 | Nexus is infrastructure-independent and portable: provider-neutral application core; provider/host-specific provisioning isolated under deployment definitions; repeatable/idempotent deployment on compatible Linux; standard PostgreSQL/Alembic and portable backup/WAL recovery; stable authenticated versioned API; production data and runtime secrets remain outside GitHub; migration/recovery rehearsed and measured against approved RPO/RTO | Owner-approved 2026-12-05 after design-level technical review. Does not authorize a second provider, additional service, purchase, production deployment, GitHub production deployment credentials, production environment secrets, production deployment workflows, multi-cloud, or later-phase client implementation; each GitHub production deployment item requires separate explicit owner approval. |
 
 ### DMC scope requirements (owner-approved)
@@ -50,5 +51,5 @@ This register records settled owner decisions and consolidated technical resolut
 - Better Stack free-tier exact feature limits.
 - Email relay selection.
 - Chrony/NTP source list and leap policy.
-- Exact exchange/contract market-data source is not yet fixed.
+- Exact BTC source hierarchy is now fixed by TD-032; native symbol/contract conventions and adapter behavior remain to be verified during implementation.
 - Python 3.14 adoption is deferred; do not change the Python 3.13 baseline without a reviewed compatibility decision.
