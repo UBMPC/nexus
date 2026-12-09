@@ -146,3 +146,19 @@ See [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md). Owner directio
 - Assessment: minimal/lightly used initial server. SSH is externally listening while UFW is inactive; this needs a carefully staged firewall and SSH-hardening plan. This alone is not evidence of compromise.
 - Next read-only checks: effective sshd authentication settings, pending apt updates, time synchronization, unattended-upgrades, fail2ban service state, network addresses and routes.
 - No server changes have been made: no package installation/upgrade, firewall activation, user creation, SSH config modification, DNS or application deployment.
+
+
+## 14. Public frontend-only staging deployment — 2026-12-10
+
+**Current status: deployed and verified.** This section supersedes the earlier "not deployed", "DNS not configured", and private loopback/SSH-tunnel statements above, which are retained as historical context.
+
+- Owner directed that Nexus be accessible directly at `https://nexus.ubmpc.com`, with future frontend updates visible at that URL.
+- Spaceship DNS A record for host `nexus` points to the Contabo VPS. DNS resolution was confirmed from the VPS.
+- Nginx is installed, enabled and active. Its site configuration serves `/opt/nexus/frontend/dist` for `nexus.ubmpc.com`; the default site symlink was removed and the Nexus site is enabled.
+- The frontend was installed with `npm ci` and built successfully with `npm run build`. The served HTML title is "Nexus Terminal · UBMPC".
+- Certbot successfully installed a Let's Encrypt certificate and configured HTTPS/HTTP redirection for `nexus.ubmpc.com`.
+- Verification on 2026-12-10: HTTPS homepage returned HTTP 200; the built JavaScript and CSS assets each returned HTTP 200; `certbot renew --dry-run` reported all simulated renewals succeeded; Nginx status was `active`.
+- The deployment is a public **staging frontend only**. It is not production and does not provide a backend, API, live BTC feed, signals, database, paper trading or live trading.
+- The deployment does not merge PR #6, authorize backend implementation, satisfy manual accessibility acceptance, or constitute P11-13 owner acceptance.
+- Redeploy workflow: on the VPS, update the intended approved checkout, then run `cd /opt/nexus && git pull --ff-only && cd frontend && npm ci && npm run build`. Verify the homepage and assets afterward. Do not pull or deploy an unreviewed branch. Detailed record: [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
+- The previous private SSH-tunnel preview plan is retained but marked superseded in [FRONTEND_VPS_PREVIEW_PLAN.md](FRONTEND_VPS_PREVIEW_PLAN.md).
