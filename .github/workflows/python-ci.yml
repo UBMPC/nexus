@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - "phase-1.1/**"
+      - "feat/btc-intelligence-core"
 
 permissions:
   contents: read
