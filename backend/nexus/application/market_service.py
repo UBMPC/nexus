@@ -66,10 +66,7 @@ class MarketService:
                 self.sources.record_primary_error(exc)
                 self.last_poll_error = self.sources.last_error
 
-            if (
-                primary_snapshot is not None
-                and self.sources.active_source == "hyperliquid"
-            ):
+            if primary_snapshot is not None and self.sources.active_source == "hyperliquid":
                 self.last_poll_error = None
                 await self._process_snapshot(primary_snapshot)
                 return primary_snapshot
@@ -103,9 +100,7 @@ class MarketService:
             and previous_signal is not current_signal
             and previous_signal.status in ("ACTIVE", "SUSPENDED")
         ):
-            superseded = replace(
-                previous_signal, status="SUPERSEDED", actionability="NO_TRADE"
-            )
+            superseded = replace(previous_signal, status="SUPERSEDED", actionability="NO_TRADE")
             superseded_risk = evaluate_risk(superseded, self.risk_config)
             await self._persist_signal_state(superseded, superseded_risk)
         await self._refresh_signal_lifecycle(snapshot)
@@ -131,9 +126,7 @@ class MarketService:
 
     async def _refresh_signal_lifecycle(self, snapshot: MarketSnapshot | None) -> None:
         signal = self.latest_signal
-        if signal is None or signal.status in (
-            "NO_TRADE", "EXPIRED", "INVALIDATED", "SUPERSEDED"
-        ):
+        if signal is None or signal.status in ("NO_TRADE", "EXPIRED", "INVALIDATED", "SUPERSEDED"):
             return
         now = datetime.now(UTC)
         next_status: SignalStatus
@@ -156,9 +149,7 @@ class MarketService:
         self.latest_risk = evaluate_risk(updated, self.risk_config)
         await self._persist_signal_state(updated, self.latest_risk)
 
-    async def _persist_signal_state(
-        self, signal: TradingSignal, risk: RiskDecision
-    ) -> None:
+    async def _persist_signal_state(self, signal: TradingSignal, risk: RiskDecision) -> None:
         if self.repository is None:
             return
         try:
