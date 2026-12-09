@@ -24,7 +24,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.settings = settings
     app.state.repository = repository
     app.state.engine = engine
-    app.state.active_account_id = settings.active_account_id
+    app.state.active_account_id = await asyncio.to_thread(
+        repository.get_setting, "active_account_id", settings.active_account_id
+    )
     app.state.market_service = MarketService(
         HyperliquidAdapter(settings.hyperliquid_coin, settings.request_timeout_seconds),
         BinanceFallbackAdapter(settings.binance_symbol, settings.request_timeout_seconds),
@@ -33,7 +35,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         repository=repository,
     )
     active_risk = await asyncio.to_thread(
-        repository.get_risk_config, settings.active_account_id
+        repository.get_risk_config, app.state.active_account_id
     )
     app.state.market_service.configure_risk(active_risk)
     worker = asyncio.create_task(
