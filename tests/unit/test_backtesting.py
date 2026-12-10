@@ -254,3 +254,22 @@ def test_short_entry_is_skipped_when_next_open_has_already_crossed_target() -> N
         ZERO_COST,
     )
     assert result is None
+
+
+
+def test_long_entry_is_skipped_when_next_open_is_below_stop() -> None:
+    result = evaluate_signal_path(
+        signal(),
+        (candle(1, 97.0, 98.0, 96.0, 97.5),),
+        ZERO_COST,
+    )
+    assert result is None
+
+
+def test_short_entry_is_skipped_when_next_open_is_above_stop() -> None:
+    result = evaluate_signal_path(
+        signal("SHORT"),
+        (candle(1, 103.0, 104.0, 102.0, 103.5),),
+        ZERO_COST,
+    )
+    assert result is None
