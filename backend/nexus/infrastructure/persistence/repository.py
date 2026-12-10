@@ -194,8 +194,9 @@ class MarketRepository:
             return
         if signal.entry is None or signal.stop is None or signal.target_1 is None:
             return
-        identity = f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
-        trade_id = hashlib.sha256(identity.encode()).hexdigest()
+        signal_identity = f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
+        signal_id = hashlib.sha256(signal_identity.encode()).hexdigest()
+        trade_id = hashlib.sha256(f"{account_id}|{signal_identity}".encode()).hexdigest()
         with self.sessions() as session:
             if session.get(PaperTradeRecord, trade_id) is not None:
                 return
@@ -213,7 +214,7 @@ class MarketRepository:
                     id=trade_id,
                     instrument=signal.instrument,
                     source=signal.source,
-                    signal_id=trade_id,
+                    signal_id=signal_id,
                     account_id=account_id,
                     direction=signal.direction,
                     status="OPEN",
