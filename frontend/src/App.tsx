@@ -259,7 +259,7 @@ function App() {
   );
 }
 
-function LoginPage({ onLogin, error, onShowChart }: { onLogin: (password: string) => Promise<void>; error: string; onShowChart: () => void }) {
+export function LoginPage({ onLogin, error, onShowChart }: { onLogin: (password: string) => Promise<void>; error: string; onShowChart: () => void }) {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -289,7 +289,7 @@ function LoginPage({ onLogin, error, onShowChart }: { onLogin: (password: string
   );
 }
 
-function PublicChartPreview({ onBack }: { onBack: () => void }) {
+export function PublicChartPreview({ onBack }: { onBack: () => void }) {
   return <main className="public-chart-preview">
     <header className="public-preview-header">
       <div className="brand"><div className="brand-mark">N</div><div><div className="brand-name">NEXUS</div><div className="brand-sub">PUBLIC MARKET PREVIEW</div></div></div>
