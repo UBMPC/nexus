@@ -118,3 +118,10 @@ def test_low_relative_volume_vetoes_an_otherwise_aligned_setup() -> None:
     assert signal.direction == "NO_TRADE"
     assert signal.entry is None
     assert any("Volume is below 80%" in reason and "withheld" in reason for reason in signal.rationale)
+
+
+def test_non_positive_ema_feature_is_rejected() -> None:
+    indicators = replace(indicator_set(), ema_5m_fast=0.0)
+
+    with pytest.raises(ValueError, match="EMA features"):
+        generate_signal(market_snapshot(), indicators)
