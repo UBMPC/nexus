@@ -46,3 +46,6 @@ The repository is intentionally public for collaborator review. Never commit pas
 
 
 > **Staging deployment note (2026-12-10):** The frontend workflow now permits verified static-frontend deployment from `feat/btc-intelligence-core` as well as `feat/p11-13-frontend-shell`. This publishes only the frontend build after all frontend checks pass; it does not deploy or activate the BTC backend. Chart availability on `https://nexus.ubmpc.com` remains unconfirmed until the deployment workflow succeeds and the public page is checked.
+
+
+> **Public chart preview (2026-12-10):** The sign-in screen now includes a read-only **VIEW PUBLIC BTC CHART PREVIEW** route so the Hyperliquid BTC perpetual chart can be inspected without an access key. The private Nexus workspace remains behind authentication; no access key has been issued or configured because the backend auth service is not yet deployed. This does not expose private workspace functions or enable trading. Live chart parity/timing still requires manual comparison against Hyperliquid.
