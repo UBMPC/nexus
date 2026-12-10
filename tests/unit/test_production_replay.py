@@ -95,7 +95,7 @@ def test_production_replay_rejects_cross_venue_book_data() -> None:
 def test_production_replay_preserves_historical_book_observation_timestamp(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from nexus.domain.signals import generate_signal
+    from nexus.domain.signals import TradingSignal, generate_signal
 
     candle_rows = candles(337)
     book_rows = tuple(
@@ -113,7 +113,7 @@ def test_production_replay_preserves_historical_book_observation_timestamp(
 
     def capture_snapshot(
         snapshot: MarketSnapshot, indicators: IndicatorSet
-    ):
+    ) -> TradingSignal:
         observed_snapshots.append(snapshot)
         return generate_signal(snapshot, indicators)
 
