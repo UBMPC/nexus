@@ -313,3 +313,10 @@ The previous generated/approximate logo asset was removed and must not be reused
 - This remains a single-signal evaluator plus descriptive sequence metrics. It has no historical funding schedule/partial fills/market impact/latency/margin model, confidence intervals, Sharpe/Sortino or regime attribution, and does not establish profitability.
 - New tests cover long/short outcomes, entry timing, collision, cost arithmetic, expiry, look-ahead rejection, ordering and invalid costs. CI status must be checked against the current PR head; do not assume a pass.
 - Next: integrate historical data replay with the production signal/risk path, add portfolio/exposure accounting, timestamped exchange fees/funding, sensitivity tests, walk-forward/holdout evaluation and statistical reporting.
+
+
+### Backtesting replay extension
+- Added `replay_signal_series`: signal factory receives only candle history through each decision candle; signal timestamp must match the final candle in that history.
+- Replay evaluates only later candles through expiry and suppresses new signals while a prior simulated position remains open.
+- Entries are skipped if the next open has already crossed the target (missed fill); gap-through-stop is conservatively exited at the opening price.
+- The production feature/snapshot/signal/risk pipeline is not yet wired into this harness. Caller-supplied factory must enforce warm-up and risk approval. CI remains unverified for this commit series.
