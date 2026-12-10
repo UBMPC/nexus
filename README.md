@@ -43,3 +43,6 @@ The repository is intentionally public for collaborator review. Never commit pas
 ## Historical blueprint
 
 [Master Blueprint v1.0](docs/MASTER_BLUEPRINT_V1.0.md) is preserved as an incomplete historical archive and ends mid-sentence in Section 16 at “The mi”. [V1.1](docs/MASTER_BLUEPRINT_V1.1.md) is the operative consolidated specification.
+
+
+> **Staging deployment note (2026-12-10):** The frontend workflow now permits verified static-frontend deployment from `feat/btc-intelligence-core` as well as `feat/p11-13-frontend-shell`. This publishes only the frontend build after all frontend checks pass; it does not deploy or activate the BTC backend. Chart availability on `https://nexus.ubmpc.com` remains unconfirmed until the deployment workflow succeeds and the public page is checked.
