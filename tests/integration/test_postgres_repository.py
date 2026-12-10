@@ -85,7 +85,7 @@ def test_postgres_migrations_and_repository_round_trip() -> None:
             status="ACTIVE",
         )
         paper_risk = RiskDecision(True, "Approved", 2.0, 10.0)
-        repository.create_paper_trade(paper_signal, paper_risk)
+        repository.create_paper_trade(paper_signal, paper_risk, "integration")
         repository.create_paper_trade(paper_signal, paper_risk)
         exit_candle = Candle(now + timedelta(minutes=1), 140.0, 144.0, 139.0, 143.5, 20.0)
         exit_snapshot = MarketSnapshot(
@@ -103,12 +103,13 @@ def test_postgres_migrations_and_repository_round_trip() -> None:
         assert quote_count == 1
         assert signal_count == 1
         assert paper_count == 1
-        trades = repository.recent_paper_trades(10)
+        trades = repository.recent_paper_trades(10, "integration")
         assert len(trades) == 1
+        assert trades[0]["account_id"] == "integration"
         assert trades[0]["status"] == "CLOSED"
         assert trades[0]["exit_reason"] == "TAKE_PROFIT_1"
         assert trades[0]["gross_pnl"] == 6.0
-        assert repository.paper_performance()["closed_trades"] == 1
+        assert repository.paper_performance("integration")["closed_trades"] == 1
         assert len(repository.recent_candles("BTC-USDC-PERP", "hyperliquid", 40)) == 40
         assert len(repository.recent_signals("BTC-USDC-PERP", 10)) == 1
         assert repository.get_risk_config("integration") == risk_config
