@@ -270,3 +270,11 @@ The signal-engine research spec is in `docs/BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md`.
 - Research specification and task board record the change.
 - Commits: implementation `55e995033a9840745f8dcb7d59d2453add4594b4`; tests `c886b6409e197c974b797d397b193c3502e051bf`; spec `7e057709f8c261eef5f7ab0413e70cab6f5b6fbd`; task board/head `378c0cf4a7a5d095fc7710cc3687c3693b248239`.
 - Verification is pending: no workflow run was returned for the latest contents-API commits. Do not describe these changes as CI-passing until a workflow is observed.
+
+ 
+## Latest signal-engine work — 2026-12-10
+- `generate_signal` now validates signal inputs before evaluating setups. Invalid/non-finite feature values, out-of-range RSI/range/book imbalance, non-positive ATR/volatility, naive decision timestamps and support/resistance that fail to bracket price raise explicit `ValueError` rather than emitting a directional signal.
+- New `tests/unit/test_signals.py` exercises LONG and SHORT signal geometry, missing higher-timeframe confirmation, invalid ATR, NaN RSI, out-of-range book imbalance/range position, invalid support and infinite higher-timeframe RSI.
+- The existing additive `quality_score` remains only a heuristic. Frontend labels now say “HEURISTIC SETUP SCORE” and “Uncalibrated evidence score · not a win probability”; API schema remains compatible.
+- Commits: validation `21202480f6c031a55fb9245668dca1ac332b45f1`; tests `84be6c2031852dfada668310c5f84f0af066e4ff`; frontend label `9aedb24f2e1d0243b3a4244af2988e54293375bb`.
+- Latest-head CI verification is pending. Continue next with a causal event-driven backtest and execution-cost model; do not tune thresholds against an eventual holdout.
