@@ -140,12 +140,14 @@ class MarketService:
         key = (snapshot.source, snapshot.candles[-1].timestamp)
         if key == self._last_analysis_key:
             return
-        self._last_analysis_key = key
-        self.latest_signal = generate_signal(
+        signal = generate_signal(
             snapshot,
             calculate_indicators(snapshot.candles, snapshot.book_imbalance),
         )
-        self.latest_risk = evaluate_risk(self.latest_signal, self.risk_config)
+        risk = evaluate_risk(signal, self.risk_config)
+        self.latest_signal = signal
+        self.latest_risk = risk
+        self._last_analysis_key = key
 
     async def _refresh_signal_lifecycle(self, snapshot: MarketSnapshot | None) -> None:
         signal = self.latest_signal
