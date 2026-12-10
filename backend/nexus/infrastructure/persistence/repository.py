@@ -185,7 +185,6 @@ class MarketRepository:
                 row.position_size = risk.position_size
                 session.commit()
 
-
     def create_paper_trade(
         self, signal: TradingSignal, risk: RiskDecision, account_id: str
     ) -> None:
