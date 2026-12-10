@@ -226,3 +226,12 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 **Paper simulation assumptions:** Gross PnL only; fees, funding and slippage are excluded. A completed candle that touches both stop and TP1 is treated as a stop-loss. Simulated positions are not evaluated on a different venue. When no validated feed is available, open simulations are suspended. No automatic or manual live order endpoint exists.
 
 **Verification:** Python CI #745 passed on 18d718a07688f96075b8b80f7d0bfbd3b6504ca6: PostgreSQL migrations/schema, Ruff, strict mypy, 33 tests and pip-audit. Frontend CI #344 passed tests, production build and browser checks. Both were PR checks; current-head staging deployment remains pending.
+
+
+## Quantitative signal-engine standard — 2026-12-10
+
+- Added [BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md) as the required research, mathematical-validation, backtesting and release-acceptance standard for the BTC signal engine.
+- Code inspection found the current `quality_score` is an uncalibrated additive heuristic over EMA/RSI/timeframe/volume/order-book/range conditions. It is **not** a probability of success, calibrated confidence or evidence of profitability. Existing signal-specific automated coverage is notably thin: the current indicator suite checks only a range-extreme NO_TRADE signal case.
+- New required work: explicit signal-family hypotheses and versioning; causal feature definitions; data-quality gates; correlation-aware evidence; realistic fee/spread/slippage/funding models; event-driven chronological backtesting; walk-forward and untouched holdout validation; calibration/uncertainty reporting; per-regime and per-setup attribution; paper-forward comparison; and independent adversarial review.
+- Until these gates pass, signals remain experimental and must not be represented as suitable for real-money decisions. NO TRADE is an acceptable and often correct output. No live order execution is authorized.
+- Status: specification committed; implementation and evidence are still outstanding. This is a quality requirement within the existing MOBE-authorized BTC scope, not a claim that the engine is now validated.
