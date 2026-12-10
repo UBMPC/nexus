@@ -120,6 +120,25 @@ def test_unsorted_future_candles_are_rejected() -> None:
         )
 
 
+def test_backtest_rejects_missing_first_post_decision_candle() -> None:
+    with pytest.raises(ValueError, match="missing first post-decision"):
+        evaluate_signal_path(
+            signal(), (candle(2, 100.0, 101.0, 99.0, 100.0),), ZERO_COST
+        )
+
+
+def test_backtest_rejects_internal_one_minute_history_gap() -> None:
+    with pytest.raises(ValueError, match="missing one-minute candle"):
+        evaluate_signal_path(
+            signal(),
+            (
+                candle(1, 100.0, 101.0, 99.0, 100.0),
+                candle(3, 100.0, 101.0, 99.0, 100.0),
+            ),
+            ZERO_COST,
+        )
+
+
 def test_invalid_execution_costs_are_rejected() -> None:
     with pytest.raises(ValueError, match="cannot be negative"):
         evaluate_signal_path(
