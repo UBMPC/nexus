@@ -1,0 +1,138 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from nexus.domain.backtesting import ExecutionCostModel, evaluate_signal_path
+from nexus.domain.market_data import Candle
+from nexus.domain.signals import TradingSignal
+
+
+def signal(direction: str = "LONG") -> TradingSignal:
+    timestamp = datetime(2026, 1, 1, tzinfo=UTC)
+    long_side = direction == "LONG"
+    return TradingSignal(
+        instrument="BTC-USDC-PERP",
+        source="hyperliquid",
+        direction=direction,  # type: ignore[arg-type]
+        generated_at=timestamp + timedelta(minutes=1),
+        based_on_candle_at=timestamp,
+        observed_price=100.0,
+        entry=100.0,
+        stop=98.0 if long_side else 102.0,
+        target_1=103.0 if long_side else 97.0,
+        target_2=106.0 if long_side else 94.0,
+        rationale=("test fixture",),
+        quality_score=50,
+        expires_at=timestamp + timedelta(minutes=5),
+        invalidation="test",
+        actionability="REQUIRES_RISK_APPROVAL",
+        market_regime="TRENDING_UP" if long_side else "TRENDING_DOWN",
+        support=97.0,
+        resistance=103.0,
+        range_position=0.5,
+        volatility_pct=0.01,
+    )
+
+
+def candle(minute: int, open_: float, high: float, low: float, close: float) -> Candle:
+    return Candle(
+        datetime(2026, 1, 1, tzinfo=UTC) + timedelta(minutes=minute),
+        open_,
+        high,
+        low,
+        close,
+        10.0,
+    )
+
+
+ZERO_COST = ExecutionCostModel(0.0, 0.0, 0.0)
+
+
+def test_entry_uses_next_candle_open_and_target_exit_is_net_of_costs() -> None:
+    costs = ExecutionCostModel(2.0, 1.0, 1.5, funding_bps_long=0.5)
+    result = evaluate_signal_path(
+        signal(),
+        (candle(1, 100.5, 104.0, 100.0, 103.0),),
+        costs,
+    )
+
+    assert result is not None
+    assert result.entry_price == 100.5
+    assert result.exit_price == 103.0
+    assert result.exit_reason == "TARGET_1"
+    assert result.gross_return_bps == pytest.approx((103.0 / 100.5 - 1) * 10_000)
+    assert result.execution_cost_bps == pytest.approx(8.0)
+    assert result.funding_cost_bps == pytest.approx(0.5)
+    assert result.net_return_bps == pytest.approx(result.gross_return_bps - 8.5)
+
+
+def test_stop_wins_when_stop_and_target_are_both_inside_same_candle() -> None:
+    result = evaluate_signal_path(
+        signal(),
+        (candle(1, 100.0, 104.0, 97.0, 101.0),),
+        ZERO_COST,
+    )
+
+    assert result is not None
+    assert result.exit_reason == "STOP"
+    assert result.exit_price == 98.0
+    assert result.net_return_bps == pytest.approx(-200.0)
+
+
+def test_short_trade_uses_directional_pnl_and_funding_sign() -> None:
+    result = evaluate_signal_path(
+        signal("SHORT"),
+        (candle(1, 100.0, 100.5, 96.0, 97.0),),
+        ExecutionCostModel(0.0, 0.0, 0.0, funding_bps_long=2.0),
+    )
+
+    assert result is not None
+    assert result.exit_reason == "TARGET_1"
+    assert result.gross_return_bps == pytest.approx(300.0)
+    assert result.funding_cost_bps == pytest.approx(-2.0)
+    assert result.net_return_bps == pytest.approx(302.0)
+
+
+def test_signal_without_post_decision_candle_is_not_evaluated() -> None:
+    assert evaluate_signal_path(signal(), (), ZERO_COST) is None
+
+
+def test_same_timestamp_candle_is_rejected_to_prevent_lookahead() -> None:
+    with pytest.raises(ValueError, match="strictly after"):
+        evaluate_signal_path(signal(), (candle(0, 100.0, 101.0, 99.0, 100.0),), ZERO_COST)
+
+
+def test_unsorted_future_candles_are_rejected() -> None:
+    with pytest.raises(ValueError, match="chronological"):
+        evaluate_signal_path(
+            signal(),
+            (
+                candle(2, 100.0, 101.0, 99.0, 100.0),
+                candle(1, 100.0, 101.0, 99.0, 100.0),
+            ),
+            ZERO_COST,
+        )
+
+
+def test_invalid_execution_costs_are_rejected() -> None:
+    with pytest.raises(ValueError, match="cannot be negative"):
+        evaluate_signal_path(
+            signal(),
+            (candle(1, 100.0, 101.0, 99.0, 100.0),),
+            ExecutionCostModel(-1.0, 0.0, 0.0),
+        )
+
+
+def test_signal_expiry_limits_evaluation_window() -> None:
+    result = evaluate_signal_path(
+        signal(),
+        (
+            candle(1, 100.0, 101.0, 99.0, 100.0),
+            candle(6, 100.0, 104.0, 99.0, 103.0),
+        ),
+        ZERO_COST,
+    )
+
+    assert result is not None
+    assert result.exit_reason == "EXPIRY"
+    assert result.exit_time == datetime(2026, 1, 1, 0, 1, tzinfo=UTC)
