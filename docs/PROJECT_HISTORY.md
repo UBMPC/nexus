@@ -644,3 +644,11 @@ The previous generated/approximate logo asset was removed and must not be reused
 - Sidebar, sign-in branding, public chart header and browser favicon now reference that exact asset. The prior processed `frontend/public/nexus-logo.png` was removed from the branch.
 - Do not substitute or process this logo. Keep the original uploaded file as the single canonical brand asset.
 - Integration commit: `e3c0394e81abbb054fcd9f90dfbf58c3986042b3`. CI and staging deployment verification pending.
+
+### HIST-20261210-001 — Causal single-signal backtest evaluator
+- **Type/status:** BTC intelligence research foundation / Implemented; CI and independent review pending.
+- **Change:** Added a deterministic single-signal path evaluator. Entry uses the next eligible candle open; input candles must be strictly later than the decision candle and chronologically ordered; stop wins same-candle stop/target collisions; expiry marks at the final eligible close. Explicit fee, spread, slippage and signed funding assumptions produce gross and net basis-point returns.
+- **Tests:** Added long/short outcome tests, next-open entry, conservative collision, cost arithmetic, expiry, no-future-candle, ordering and invalid-cost cases.
+- **Limitations:** Not a portfolio simulator and not yet connected to historical ingestion or production signal replay. No partial fills, variable fee tiers, historical funding events, impact, latency or margin model. No edge/profitability claim.
+- **Commits:** See PR #7 history; verify current branch head and CI before treating as verified.
+- **Related:** [BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
