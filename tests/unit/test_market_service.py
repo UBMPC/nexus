@@ -66,6 +66,44 @@ def test_binance_is_used_only_after_primary_failure() -> None:
     assert "Hyperliquid" in (service.feed_status().last_error or "")
 
 
+
+def test_transient_analysis_failure_retries_same_candle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = __import__(
+        "nexus.application.market_service", fromlist=["calculate_indicators"]
+    ).calculate_indicators
+    calls = 0
+
+    def fail_once(
+        candles: tuple[Candle, ...], book_imbalance: float | None = None
+    ):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise ValueError("temporary indicator failure")
+        return original(candles, book_imbalance)
+
+    monkeypatch.setattr("nexus.application.market_service.calculate_indicators", fail_once)
+    snapshot = make_snapshot("hyperliquid")
+    primary = StubAdapter(snapshot)
+    fallback = StubAdapter(error=AssertionError("analysis failure must not trigger failover"))
+    service = MarketService(primary, fallback)
+
+    asyncio.run(service.poll_once())
+    assert service.latest_signal is None
+    assert "temporary indicator failure" in (service.last_analysis_error or "")
+
+    asyncio.run(service.poll_once())
+
+    assert calls == 2
+    assert service.latest_signal is not None
+    assert service.latest_risk is not None
+    assert service.last_analysis_error is None
+    assert primary.calls == 2
+    assert fallback.calls == 0
+
+
 def test_analysis_failure_does_not_trigger_exchange_failover(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
