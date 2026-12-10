@@ -628,3 +628,10 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 The owner emphasized that signal quality is a critical dependency for eventual real-money decisions and requested independent Claude/Gemini cross-checks after implementation. Added `docs/BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md` defining causal features, signal-family hypotheses, costs, backtest methodology, walk-forward/holdout gates, calibration, uncertainty, immutable signal records, tests and release stages. Recorded the requirement in Owner Requirements, Task Board and AI Handoff.
 
 Code inspection identified that the current 0–100 signal quality score is an arbitrary additive heuristic, not a calibrated probability or demonstrated edge; dedicated signal tests are thin. Corrected RSI and ATR from simple trailing-period averages to Wilder recursive smoothing over the full available history. Added deterministic regression tests for RSI/ATR formulas and edge cases. Relevant commits: `aac36ccc6d92270bd4d0612220bafe1bc7d7b08b` (research spec), `505717b4ff0507dcdda3597244cb8a2886ef2e52` (Wilder RSI/ATR), `f57bf985d3bfc47f08f1ec6156c364e9cf0e63ca` (RSI tests), `6427b45a5c2fbb505cc30ed90025768e3880f40d` (ATR test). Latest CI is queued/in progress; verification is not yet claimed. No live orders are authorized.
+
+
+### Official Nexus logo integration — 2026-12-10
+- Added the owner-supplied transparent Nexus logo as `frontend/public/nexus-logo.webp` (optimized 256×256 WebP, preserving transparency).
+- Replaced the placeholder “N” brand tile with the official mark in the authenticated sidebar, sign-in screen and public Hyperliquid chart header.
+- Updated the browser favicon to use the same logo. No other visual theme or trading functionality was changed.
+- Implementation commits: `f00fbf7cb96f905428b48b2dcd11e128587a1fcf` (asset, app, styles, favicon), `27d9fe41a79a707d04f7aab48cf6478a8ff6c14c` (public chart header). CI and staging deployment verification pending.
