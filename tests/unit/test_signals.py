@@ -99,3 +99,12 @@ def test_non_finite_higher_timeframe_feature_is_rejected() -> None:
 
     with pytest.raises(ValueError, match="Optional signal features"):
         generate_signal(market_snapshot(), indicators)
+
+
+def test_heuristic_score_never_exceeds_its_displayed_scale() -> None:
+    indicators = replace(indicator_set(), volume_ratio=2.0)
+
+    signal = generate_signal(market_snapshot(), indicators)
+
+    assert signal.quality_score == 100
+    assert 0 <= signal.quality_score <= 100
