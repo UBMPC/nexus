@@ -291,3 +291,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Apply the same one-minute continuity requirement to the entire replay input, including periods where no signal is emitted; this prevents silent feature-history gaps.
 - [ ] Verify CI against the latest branch head.
+
+- [x] Resolve CI Ruff lint findings from the continuity guard: use itertools.pairwise for adjacent-candle/trade checks and sort test imports. Latest Python rerun pending.
