@@ -7,6 +7,7 @@ from nexus.domain.backtesting import (
     ExecutionCostModel,
     evaluate_signal_path,
     summarize_sequential_trades,
+    replay_signal_series,
 )
 from nexus.domain.market_data import Candle
 from nexus.domain.signals import TradingSignal
@@ -190,3 +191,43 @@ def test_summary_rejects_overlapping_trades() -> None:
 def test_summary_rejects_out_of_order_trade_sequence() -> None:
     with pytest.raises(ValueError, match="entry-time order"):
         summarize_sequential_trades((trade(2, -5.0), trade(0, 10.0)))
+
+
+
+def test_replay_factory_receives_only_history_available_at_decision_time() -> None:
+    candles = tuple(
+        candle(minute, 100.0, 101.0, 99.0, 100.0)
+        for minute in range(7)
+    )
+    observed_history_lengths: list[int] = []
+
+    def factory(history: tuple[Candle, ...]) -> TradingSignal | None:
+        observed_history_lengths.append(len(history))
+        if len(history) == 1:
+            return signal()
+        return None
+
+    results = replay_signal_series(candles, factory, ZERO_COST)
+
+    assert observed_history_lengths == [1, 2, 3, 4, 5, 6]
+    assert len(results) == 1
+    assert results[0].entry_time == candles[1].timestamp
+
+
+def test_replay_rejects_signal_timestamp_not_matching_decision_candle() -> None:
+    candles = tuple(
+        candle(minute, 100.0, 101.0, 99.0, 100.0)
+        for minute in range(3)
+    )
+
+    def factory(history: tuple[Candle, ...]) -> TradingSignal:
+        return signal()
+
+    with pytest.raises(ValueError, match="decision timestamp"):
+        replay_signal_series(candles, factory, ZERO_COST)
+
+
+def test_replay_rejects_duplicate_or_non_monotonic_candle_timestamps() -> None:
+    duplicate = candle(0, 100.0, 101.0, 99.0, 100.0)
+    with pytest.raises(ValueError, match="strictly increasing"):
+        replay_signal_series((duplicate, duplicate), lambda _: None, ZERO_COST)
