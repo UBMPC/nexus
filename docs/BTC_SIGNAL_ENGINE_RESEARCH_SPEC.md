@@ -120,3 +120,7 @@ Higher-timeframe candles are now emitted only when every expected UTC-aligned on
  
 ### Signal input validation and score semantics — 2026-12-10
 Signal generation now rejects non-finite or out-of-domain feature values, invalid ATR/volatility, timezone-naive decision timestamps and support/resistance levels that do not bracket the reference price. Dedicated unit tests exercise both LONG and SHORT stop/target ordering and malformed/missing feature conditions. The UI explicitly identifies the additive score as an uncalibrated heuristic, not a win probability. This is input-safety and semantic clarity only; it does not establish signal quality or profitability.
+
+
+### Heuristic score scale correction — 2026-12-10
+The additive score's previous maximum could reach 105 despite being displayed on a 0–100 scale. Its baseline was adjusted so the defined maximum is exactly 100, and a regression test asserts the maximum-case score is 100 and the range remains bounded. This remains an uncalibrated evidence heuristic, not a probability or edge estimate. Commit: `d317a8bd2aff112e2a037359fd22ba289e9f153a`; regression test: `e3a8afd6326403929f85ee967122a8425ba45851`.
