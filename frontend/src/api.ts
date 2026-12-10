@@ -76,6 +76,7 @@ export type RiskConfig = {
 
 export type PaperTrade = {
   id: string;
+  account_id: string;
   instrument: string;
   source: "hyperliquid" | "binance";
   direction: "LONG" | "SHORT";
@@ -92,6 +93,7 @@ export type PaperTrade = {
 };
 
 export type PaperTrading = {
+  account_id: string;
   summary: {
     total_trades: number;
     open_trades: number;
