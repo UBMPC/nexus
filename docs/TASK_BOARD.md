@@ -308,3 +308,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Apply the exact Ruff formatter changes reported by CI across the seven flagged Python files and restore the normal format-check workflow command.
 - [ ] Confirm final Python CI reaches mypy, pytest and pip-audit successfully.
+
+- [x] Ruff lint and Ruff format pass on the current replay branch head.
+- [x] PostgreSQL migrations and schema verification pass in CI.
+- [ ] Fix two strict-mypy typing issues in signal test fixtures, then verify full pytest and pip-audit.

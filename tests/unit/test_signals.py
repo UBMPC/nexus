@@ -1,9 +1,10 @@
 from dataclasses import replace
+from typing import Any, cast
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from nexus.domain.indicators import IndicatorSet
+from nexus.domain.indicators import IndicatorSet, MarketRegime
 from nexus.domain.market_data import Candle, MarketSnapshot
 from nexus.domain.signals import generate_signal
 
@@ -28,7 +29,7 @@ def indicator_set(direction: str = "LONG") -> IndicatorSet:
     fast, slow = (102.0, 100.0) if bullish else (100.0, 102.0)
     rsi = 60.0 if bullish else 40.0
     imbalance = 0.20 if bullish else -0.20
-    regime = "TRENDING_UP" if bullish else "TRENDING_DOWN"
+    regime: MarketRegime = "TRENDING_UP" if bullish else "TRENDING_DOWN"
     return IndicatorSet(
         ema_fast=fast,
         ema_slow=slow,
@@ -88,7 +89,7 @@ def test_missing_higher_timeframe_confirmation_withholds_trade() -> None:
     ],
 )
 def test_invalid_feature_values_fail_closed(field: str, value: float, message: str) -> None:
-    indicators = replace(indicator_set(), **{field: value})
+    indicators = replace(indicator_set(), **cast(Any, {field: value}))
 
     with pytest.raises(ValueError, match=message):
         generate_signal(market_snapshot(), indicators)

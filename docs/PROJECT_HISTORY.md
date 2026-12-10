@@ -687,3 +687,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **CI follow-up:** Latest Python run passed dependency lock, installation, PostgreSQL migrations and schema verification, then failed only at Ruff I001 in `production_replay.py`. Adjusted the module import-block spacing; full lint, format, mypy, pytest and audit remain unverified until the next run.
 
 - **Formatter follow-up:** CI lint passed. Ruff formatter identified seven files with canonical layout differences; exact formatter diffs were applied and the temporary `--diff` diagnostic was removed from Python CI. Full verification remains pending.
+
+- **CI progress:** On the current production replay branch, dependency lock/install, PostgreSQL migration/schema checks, Ruff lint and Ruff format passed. Strict mypy reported two test-fixture typing errors in `tests/unit/test_signals.py`; the Literal annotation and typed dynamic override correction are committed. Unit tests and pip-audit have not yet been verified.

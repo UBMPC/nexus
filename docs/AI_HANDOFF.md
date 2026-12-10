@@ -338,3 +338,5 @@ Signal expiry was aligned to the decision candle's one-minute boundary. Backtest
 Latest Python CI reached PostgreSQL migration and schema verification successfully, then stopped at Ruff I001 for the production replay module's import block. The import layout has been adjusted; rerun required before claiming Python CI success.
 
 The formatter diff was obtained from the CI runner. Its exact changes have been applied across backtesting, indicators, production replay and related tests; the temporary CI diff flag has been removed. The next run must confirm format, strict typing, unit tests and dependency audit.
+
+Latest Python CI: dependency lock/install, PostgreSQL migrations/schema, Ruff lint and Ruff format all passed. Strict mypy found two issues in `tests/unit/test_signals.py`: inferred `market_regime` as plain `str`, and a dynamically expanded dictionary passed to `dataclasses.replace`. The test fixture now uses the `MarketRegime` Literal and an explicit `Any` cast for the parameterized invalid-feature override. Full mypy, pytest and pip-audit verification is pending.
