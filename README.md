@@ -53,4 +53,4 @@ The repository is intentionally public for collaborator review. Never commit pas
 
 ### Interactive Hyperliquid chart
 
-The public BTC chart preview now includes native Hyperliquid candle intervals from 1m through 1M, drag-to-pan, wheel-to-zoom, crosshair, UTC time labels, price axis and reset-view controls. The chart remains read-only and Hyperliquid-only. Automated build/browser verification is pending for this revision; visual parity and historical-navigation depth remain to be manually checked.
+The public BTC chart preview now includes native Hyperliquid candle intervals from 1m through 1M, drag-to-pan, wheel-to-zoom, crosshair with candle OHLC readout, UTC time labels, price axis and reset-view controls. The chart remains read-only and Hyperliquid-only. Automated build/browser verification is pending for this revision; visual parity and historical-navigation depth remain to be manually checked.
