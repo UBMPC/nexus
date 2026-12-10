@@ -7,8 +7,8 @@ from typing import Protocol
 from nexus.domain.backtesting import ExecutionCostModel
 from nexus.domain.market_data import Candle, Source
 from nexus.domain.production_replay import (
-    HistoricalOrderBookSnapshot,
     MIN_PRODUCTION_HISTORY_CANDLES,
+    HistoricalOrderBookSnapshot,
     ProductionReplayResult,
     replay_production_signal_series,
 )

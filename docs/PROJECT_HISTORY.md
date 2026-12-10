@@ -713,3 +713,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Application orchestration:** Added `HistoricalBacktestService` to join persisted venue-isolated candles/book observations with the production signal/risk replay. Enforces full interval coverage, warm-up plus expiry horizon, non-empty timestamped book history, explicit execution costs and complete risk configuration. Returns source, requested/actual bounds, dataset row counts and replay result. Tests cover success and key rejection paths. API/UI integration pending.
 
 - **Service refinement:** Execution-cost validation now occurs before database retrieval; complete-interval rejection message is concise and explicit. Authenticated API integration remains pending.
+
+- **CI correction:** Initial service run passed migrations/schema then failed only at Ruff I001 import ordering. Reordered the uppercase warm-up constant before class imports. Full verification pending.

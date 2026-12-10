@@ -346,3 +346,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Finalize the orchestration service's early execution-cost validation and complete-interval error reporting.
 - [ ] Add authenticated API exposure and verify service through API tests.
+
+- [x] Correct the application service's Ruff import ordering; migration and schema checks passed before lint stopped the run.
+- [ ] Verify strict typing, unit tests, environment smoke tests and audit for the new orchestration service.
