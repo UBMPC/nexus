@@ -672,3 +672,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Next:** Build the production-path replay with explicit historical feature availability, risk approval and venue provenance; preserve Hyperliquid primary / Binance BTCUSDC perpetual fallback-only source isolation.
 
 - **Follow-up:** Replay now validates one-minute continuity across the entire input series before invoking the signal factory, including no-signal periods. Added a regression test proving a gap is rejected even when the factory always returns no signal. Commits: implementation 68b4c6ef92954cec9b133a3e7b86b5543326ddd5; test ea93575b26add17d465268053e4302215ccad5fd. Latest-head CI pending.
+
+- **CI finding and correction:** Python run 910 failed at Ruff lint (RUF007 for successive-pair zip usage in backtesting and I001 in test imports). Replaced those adjacent-pair loops with itertools.pairwise and sorted the test imports. PostgreSQL migrations/schema checks passed before lint stopped the job. Fresh CI is required; no full pass is claimed.
