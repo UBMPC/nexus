@@ -256,3 +256,7 @@ textarea:focus-visible,
 /* Official Nexus brand mark supplied by the owner. */
 .brand-mark{width:42px;height:42px;flex:none;display:block;object-fit:contain;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font:inherit;padding:0}
 .login-mark{width:76px;height:76px;margin-bottom:8px}
+
+/* Keep the canonical owner-supplied brand image visible in every brand slot. */
+.brand-mark{display:block!important;visibility:visible!important;opacity:1!important;width:42px;height:42px;min-width:42px;object-fit:contain;flex:none;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.login-mark{width:76px;height:76px;min-width:76px}
