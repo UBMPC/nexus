@@ -93,7 +93,7 @@ def evaluate_signal_path(
     entry_price = entry_candle.open
     if signal.direction == "LONG":
         if entry_price <= signal.stop:
-            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_STOP"
+            return None  # Setup was invalidated before a valid entry was available.
         elif entry_price >= signal.target_1:
             return None  # The target was already passed before a valid entry could occur.
         else:
@@ -111,7 +111,7 @@ def evaluate_signal_path(
                     break
     else:
         if entry_price >= signal.stop:
-            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_STOP"
+            return None  # Setup was invalidated before a valid entry was available.
         elif entry_price <= signal.target_1:
             return None  # The target was already passed before a valid entry could occur.
         else:
