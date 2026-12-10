@@ -364,3 +364,7 @@ The application service validates execution-cost assumptions before loading data
 The first CI run for `HistoricalBacktestService` passed PostgreSQL migration/schema checks but stopped at Ruff I001 because the uppercase warm-up constant must precede imported classes in the import block. Corrected; full verification pending.
 
 The service's repository call was wrapped unnecessarily; CI's formatter requested a single-line call. This is corrected; the next run will verify service tests and the complete Python pipeline.
+
+
+## Authenticated historical backtest API — 2026-12-10
+Added `POST /api/v1/backtesting/run`, protected by the existing bearer/session auth. Request requires a single venue (`hyperliquid` or `binance`), aware start/end timestamps, and explicit fee-per-side, round-trip spread, slippage-per-side and funding assumptions. The service uses the active account's stored manual risk configuration and source-isolated repository history. Response includes requested/actual bounds, candle and book counts, book coverage, no-trade/risk/censored counts, sequential summary metrics and per-trade basis-point outcomes. It explicitly states that the result is not a portfolio equity curve and funding is a supplied per-trade assumption. This endpoint performs historical analysis only; it does not submit live orders. Route tests and CI verification remain pending.

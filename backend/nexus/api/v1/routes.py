@@ -1,15 +1,20 @@
 from __future__ import annotations
 
 import hmac
+from dataclasses import asdict
+from datetime import datetime
 from time import time
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 
+from nexus.application.backtesting_service import HistoricalBacktestService
 from nexus.application.market_service import MarketService
 from nexus.core.auth import issue_session, verify_session
 from nexus.core.config import Settings
+from nexus.domain.backtesting import ExecutionCostModel
+from nexus.domain.market_data import Source
 from nexus.domain.risk import RiskConfig
 
 router = APIRouter(prefix="/api/v1")
@@ -207,6 +212,92 @@ def signal_history(
     return {
         "instrument": "BTC-USDC-PERP",
         "signals": repository.recent_signals("BTC-USDC-PERP", limit),
+    }
+
+
+class HistoricalBacktestPayload(BaseModel):
+    source: Source
+    start_at: datetime
+    end_at: datetime
+    fee_bps_per_side: float = Field(ge=0, le=10_000, allow_inf_nan=False)
+    spread_bps_round_trip: float = Field(ge=0, le=10_000, allow_inf_nan=False)
+    slippage_bps_per_side: float = Field(ge=0, le=10_000, allow_inf_nan=False)
+    funding_bps_long: float = Field(ge=-10_000, le=10_000, allow_inf_nan=False)
+
+
+@router.post("/backtesting/run", dependencies=[Depends(require_token)])
+def run_historical_backtest(
+    payload: HistoricalBacktestPayload,
+    request: Request,
+    service: Annotated[MarketService, Depends(get_service)],
+) -> dict[str, Any]:
+    repository = getattr(request.app.state, "repository", None)
+    if repository is None:
+        raise HTTPException(status_code=503, detail="Historical replay storage is unavailable")
+    costs = ExecutionCostModel(
+        fee_bps_per_side=payload.fee_bps_per_side,
+        spread_bps_round_trip=payload.spread_bps_round_trip,
+        slippage_bps_per_side=payload.slippage_bps_per_side,
+        funding_bps_long=payload.funding_bps_long,
+    )
+    try:
+        run = HistoricalBacktestService(repository).run(
+            source=payload.source,
+            start_at=payload.start_at,
+            end_at=payload.end_at,
+            risk_config=service.risk_config,
+            costs=costs,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    result = run.result
+    return {
+        "mode": "HISTORICAL_REPLAY_ONLY",
+        "source": run.source,
+        "requested_start_at": run.requested_start_at.isoformat(),
+        "requested_end_at": run.requested_end_at.isoformat(),
+        "actual_start_at": run.actual_start_at.isoformat(),
+        "actual_end_at": run.actual_end_at.isoformat(),
+        "candle_count": run.candle_count,
+        "order_book_count": run.order_book_count,
+        "risk_account_id": service.risk_config.account_id,
+        "execution_costs_bps": asdict(costs),
+        "data_quality": {
+            "decisions": result.decisions,
+            "decisions_with_book": result.decisions_with_book,
+            "missing_book": result.missing_book,
+            "book_coverage_pct": (
+                result.decisions_with_book / result.decisions * 100.0
+                if result.decisions
+                else 0.0
+            ),
+            "no_trade": result.no_trade,
+            "risk_rejected": result.risk_rejected,
+            "risk_approved": result.risk_approved,
+            "censored": result.censored,
+        },
+        "summary": asdict(result.summary),
+        "trades": [
+            {
+                "direction": trade.direction,
+                "entry_time": trade.entry_time.isoformat(),
+                "exit_time": trade.exit_time.isoformat(),
+                "entry_price": trade.entry_price,
+                "exit_price": trade.exit_price,
+                "exit_reason": trade.exit_reason,
+                "gross_return_bps": trade.gross_return_bps,
+                "execution_cost_bps": trade.execution_cost_bps,
+                "funding_cost_bps": trade.funding_cost_bps,
+                "net_return_bps": trade.net_return_bps,
+            }
+            for trade in result.trades
+        ],
+        "limitations": [
+            "Sequential trade returns in basis points are not a portfolio equity curve.",
+            "Funding is a caller-supplied per-trade assumption, not reconstructed historical funding events.",
+            "No live orders are submitted by this endpoint.",
+        ],
     }
 
 

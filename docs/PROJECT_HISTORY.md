@@ -717,3 +717,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **CI correction:** Initial service run passed migrations/schema then failed only at Ruff I001 import ordering. Reordered the uppercase warm-up constant before class imports. Full verification pending.
 
 - **Formatter follow-up:** Lint passed; Ruff format flagged one unnecessary multiline repository call in the service. Collapsed to canonical single-line form. Full verification pending.
+
+
+### HIST-20261210-015 — Authenticated historical backtest API
+- **Date:** 2026-12-10.
+- **Endpoint:** `POST /api/v1/backtesting/run` using existing authenticated session/bearer access.
+- **Inputs:** One explicit venue, aware interval, per-side fees, round-trip spread, per-side slippage, supplied long funding assumption; active account risk config is read from the running MarketService.
+- **Outputs:** Source/time provenance, candle/book counts, decision and book coverage, no-trade/risk/censored counters, sequential summary and per-trade bps results.
+- **Safety:** Historical-replay-only; no live orders. Response discloses no portfolio equity curve and no reconstructed historical funding schedule.
+- **Status:** Route tests and CI verification pending.

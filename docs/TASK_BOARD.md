@@ -352,3 +352,11 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Apply the final Ruff formatter correction to the historical backtest repository call.
 - [ ] Verify service tests and complete Python CI.
+
+
+### Authenticated historical replay API — 2026-12-10
+- [x] Add `POST /api/v1/backtesting/run`, protected by the existing session/bearer authentication.
+- [x] Require explicit venue, aware interval, fee, spread, slippage and funding assumptions; use the selected account's existing manual risk configuration.
+- [x] Return source and interval provenance, data coverage, decision/risk/censoring counters, summary metrics and trade outcomes.
+- [x] Label the endpoint historical-replay-only and disclose portfolio/funding limitations; no order endpoint or live execution path added.
+- [ ] Add route tests and verify full CI.
