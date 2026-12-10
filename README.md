@@ -62,3 +62,10 @@ The public BTC chart preview now includes native Hyperliquid candle intervals fr
 - **Database:** Added migration 0002_paper_trading and paper_trades table with account, venue, signal, levels, size, lifecycle and gross-PnL fields.
 - **Verification:** Python CI #745 on commit 18d718a07688f96075b8b80f7d0bfbd3b6504ca6 passed PostgreSQL migrations/schema checks, Ruff lint/format, strict mypy, 33 pytest tests and pip-audit (no known vulnerabilities). Frontend CI #344 passed tests, type-check/build and Playwright browser checks. These were PR checks; staging deployment of the newest chart/performance UI remains pending a current-head push deployment.
 - **Still not operationally accepted:** Backend services have not yet been deployed to staging or soak-tested against live Hyperliquid/Binance feeds. Signal quality, exchange failover/failback, paper-trade behavior under live conditions, and chart price/timestamp parity require live acceptance. No live trading execution is implemented or authorized.
+
+
+### Official Nexus logo integration — 2026-12-10
+- Added the owner-supplied transparent Nexus logo as `frontend/public/nexus-logo.webp` (optimized 256×256 WebP, preserving transparency).
+- Replaced the placeholder “N” brand tile with the official mark in the authenticated sidebar, sign-in screen and public Hyperliquid chart header.
+- Updated the browser favicon to use the same logo. No other visual theme or trading functionality was changed.
+- Implementation commits: `f00fbf7cb96f905428b48b2dcd11e128587a1fcf` (asset, app, styles, favicon), `27d9fe41a79a707d04f7aab48cf6478a8ff6c14c` (public chart header). CI and staging deployment verification pending.
