@@ -197,3 +197,6 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - VPS PostgreSQL/backend deployment, API reverse proxy, service startup/recovery and secure environment configuration.
 - End-to-end staging tests: actual Hyperliquid feed, Binance-only fallback during controlled failure, validated Hyperliquid failback, durable persistence, signal lifecycle, manual risk veto, browser login and sustained operation.
 - Manual frontend accessibility/device acceptance and P11-13 owner acceptance remain separate.
+
+
+> **Staging deployment note (2026-12-10):** The frontend workflow now permits verified static-frontend deployment from `feat/btc-intelligence-core` as well as `feat/p11-13-frontend-shell`. This publishes only the frontend build after all frontend checks pass; it does not deploy or activate the BTC backend. Chart availability on `https://nexus.ubmpc.com` remains unconfirmed until the deployment workflow succeeds and the public page is checked.
