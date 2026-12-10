@@ -97,8 +97,7 @@ def resample_candles(candles: tuple[Candle, ...], interval_minutes: int) -> tupl
     result: list[Candle] = []
     for bucket, rows in sorted(grouped.items()):
         expected_timestamps = tuple(
-            datetime.fromtimestamp(bucket + offset * 60, UTC)
-            for offset in range(interval_minutes)
+            datetime.fromtimestamp(bucket + offset * 60, UTC) for offset in range(interval_minutes)
         )
         actual_timestamps = tuple(row.timestamp.astimezone(UTC) for row in rows)
         if actual_timestamps != expected_timestamps:

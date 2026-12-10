@@ -305,3 +305,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [ ] Verify Python CI after the latest fixes; latest observed failure was Ruff import ordering and a missing UTC import in production replay.
 
 - [ ] Re-run Python CI after resolving the remaining production-replay import-block formatting finding; PostgreSQL migration/schema checks pass, but lint still blocks downstream checks.
+
+- [x] Apply the exact Ruff formatter changes reported by CI across the seven flagged Python files and restore the normal format-check workflow command.
+- [ ] Confirm final Python CI reaches mypy, pytest and pip-audit successfully.

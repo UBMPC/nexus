@@ -82,10 +82,7 @@ def replay_production_signal_series(
         raise ValueError("Historical candle timestamps must be timezone-aware")
     for candle in candles:
         candle.validate()
-    if any(
-        current.timestamp <= previous.timestamp
-        for previous, current in pairwise(candles)
-    ):
+    if any(current.timestamp <= previous.timestamp for previous, current in pairwise(candles)):
         raise ValueError("Historical candles must be strictly increasing")
     if any(
         (current.timestamp - previous.timestamp).total_seconds() != 60
@@ -96,10 +93,7 @@ def replay_production_signal_series(
         book.validate()
         if book.source != source:
             raise ValueError("Historical order-book venue does not match candle dataset venue")
-    if any(
-        current.timestamp <= previous.timestamp
-        for previous, current in pairwise(order_books)
-    ):
+    if any(current.timestamp <= previous.timestamp for previous, current in pairwise(order_books)):
         raise ValueError("Historical order-book timestamps must be strictly increasing")
 
     trades: list[BacktestTrade] = []

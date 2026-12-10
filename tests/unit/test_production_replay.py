@@ -120,9 +120,7 @@ def test_production_replay_applies_manual_risk_configuration(
 
     candle_rows = candles(337)
 
-    def directional_signal(
-        snapshot: MarketSnapshot, _indicators: IndicatorSet
-    ) -> TradingSignal:
+    def directional_signal(snapshot: MarketSnapshot, _indicators: IndicatorSet) -> TradingSignal:
         timestamp = snapshot.candles[-1].timestamp
         return TradingSignal(
             instrument=snapshot.instrument,

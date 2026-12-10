@@ -336,3 +336,5 @@ The first Python CI run for continuity validation failed at Ruff lint only: adja
 Signal expiry was aligned to the decision candle's one-minute boundary. Backtest evaluation now exits at the open of the expiry-boundary candle if no stop/target was hit first; it refuses to label an incomplete end-of-dataset path as EXPIRY. Stop/target exits are timestamped at the completed candle boundary. Python CI previously exposed Ruff import-block formatting and a missing UTC import; corrections are included in the next commit and must be verified by a fresh run.
 
 Latest Python CI reached PostgreSQL migration and schema verification successfully, then stopped at Ruff I001 for the production replay module's import block. The import layout has been adjusted; rerun required before claiming Python CI success.
+
+The formatter diff was obtained from the CI runner. Its exact changes have been applied across backtesting, indicators, production replay and related tests; the temporary CI diff flag has been removed. The next run must confirm format, strict typing, unit tests and dependency audit.

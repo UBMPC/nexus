@@ -94,8 +94,7 @@ def test_atr_uses_wilder_smoothing_across_the_full_history() -> None:
 def test_resampling_rejects_a_full_count_of_misaligned_minutes() -> None:
     start = datetime(2026, 1, 1, 0, 1, tzinfo=UTC)
     misaligned = tuple(
-        Candle(start + timedelta(minutes=i), 100.0, 101.0, 99.0, 100.5, 1.0)
-        for i in range(5)
+        Candle(start + timedelta(minutes=i), 100.0, 101.0, 99.0, 100.5, 1.0) for i in range(5)
     )
 
     assert resample_candles(misaligned, 5) == ()

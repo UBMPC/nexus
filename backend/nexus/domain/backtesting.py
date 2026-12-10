@@ -78,10 +78,7 @@ def evaluate_signal_path(
         raise ValueError("Future candles must be supplied in chronological order")
     if any(candle.timestamp.tzinfo is None for candle in ordered):
         raise ValueError("Candle timestamps must be timezone-aware")
-    if any(
-        current.timestamp <= previous.timestamp
-        for previous, current in pairwise(ordered)
-    ):
+    if any(current.timestamp <= previous.timestamp for previous, current in pairwise(ordered)):
         raise ValueError("Future candle timestamps must be strictly increasing")
     for candle in ordered:
         candle.validate()
@@ -168,11 +165,7 @@ def evaluate_signal_path(
         + costs.spread_bps_round_trip
         + 2.0 * costs.slippage_bps_per_side
     )
-    funding_bps = (
-        costs.funding_bps_long
-        if signal.direction == "LONG"
-        else -costs.funding_bps_long
-    )
+    funding_bps = costs.funding_bps_long if signal.direction == "LONG" else -costs.funding_bps_long
     return BacktestTrade(
         direction=signal.direction,
         entry_time=entry_candle.timestamp,
@@ -185,6 +178,7 @@ def evaluate_signal_path(
         funding_cost_bps=funding_bps,
         net_return_bps=gross_bps - execution_bps - funding_bps,
     )
+
 
 @dataclass(frozen=True, slots=True)
 class BacktestSummary:
@@ -252,10 +246,7 @@ def replay_signal_series(
         return ()
     for candle in candles:
         candle.validate()
-    if any(
-        current.timestamp <= previous.timestamp
-        for previous, current in pairwise(candles)
-    ):
+    if any(current.timestamp <= previous.timestamp for previous, current in pairwise(candles)):
         raise ValueError("Replay candles must be strictly increasing")
     if any(
         (current.timestamp - previous.timestamp).total_seconds() != 60
@@ -273,9 +264,7 @@ def replay_signal_series(
         if signal.based_on_candle_at != history[-1].timestamp:
             raise ValueError("Signal decision timestamp must match the latest available candle")
         future = tuple(
-            candle
-            for candle in candles[index + 1 :]
-            if candle.timestamp <= signal.expires_at
+            candle for candle in candles[index + 1 :] if candle.timestamp <= signal.expires_at
         )
         if not future:
             continue

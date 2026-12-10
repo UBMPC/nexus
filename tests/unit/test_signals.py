@@ -117,7 +117,9 @@ def test_low_relative_volume_vetoes_an_otherwise_aligned_setup() -> None:
 
     assert signal.direction == "NO_TRADE"
     assert signal.entry is None
-    assert any("Volume is below 80%" in reason and "withheld" in reason for reason in signal.rationale)
+    assert any(
+        "Volume is below 80%" in reason and "withheld" in reason for reason in signal.rationale
+    )
 
 
 def test_non_positive_ema_feature_is_rejected() -> None:

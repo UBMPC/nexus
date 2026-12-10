@@ -122,9 +122,7 @@ def test_unsorted_future_candles_are_rejected() -> None:
 
 def test_backtest_rejects_missing_first_post_decision_candle() -> None:
     with pytest.raises(ValueError, match="missing first post-decision"):
-        evaluate_signal_path(
-            signal(), (candle(2, 100.0, 101.0, 99.0, 100.0),), ZERO_COST
-        )
+        evaluate_signal_path(signal(), (candle(2, 100.0, 101.0, 99.0, 100.0),), ZERO_COST)
 
 
 def test_backtest_rejects_internal_one_minute_history_gap() -> None:
@@ -177,7 +175,6 @@ def test_truncated_backtest_path_is_not_mislabelled_as_expiry() -> None:
         )
 
 
-
 def trade(minute: int, net_bps: float, duration: int = 1) -> BacktestTrade:
     start = datetime(2026, 1, 1, tzinfo=UTC) + timedelta(minutes=minute)
     return BacktestTrade(
@@ -225,12 +222,8 @@ def test_summary_rejects_out_of_order_trade_sequence() -> None:
         summarize_sequential_trades((trade(2, -5.0), trade(0, 10.0)))
 
 
-
 def test_replay_factory_receives_only_history_available_at_decision_time() -> None:
-    candles = tuple(
-        candle(minute, 100.0, 101.0, 99.0, 100.0)
-        for minute in range(7)
-    )
+    candles = tuple(candle(minute, 100.0, 101.0, 99.0, 100.0) for minute in range(7))
     observed_history_lengths: list[int] = []
 
     def factory(history: tuple[Candle, ...]) -> TradingSignal | None:
@@ -251,10 +244,7 @@ def test_replay_factory_receives_only_history_available_at_decision_time() -> No
 
 
 def test_replay_rejects_signal_timestamp_not_matching_decision_candle() -> None:
-    candles = tuple(
-        candle(minute, 100.0, 101.0, 99.0, 100.0)
-        for minute in range(3)
-    )
+    candles = tuple(candle(minute, 100.0, 101.0, 99.0, 100.0) for minute in range(3))
 
     def factory(history: tuple[Candle, ...]) -> TradingSignal:
         return signal()
@@ -281,7 +271,6 @@ def test_replay_rejects_duplicate_or_non_monotonic_candle_timestamps() -> None:
         replay_signal_series((duplicate, duplicate), lambda _: None, ZERO_COST)
 
 
-
 def test_long_entry_is_skipped_when_next_open_has_already_crossed_target() -> None:
     result = evaluate_signal_path(
         signal(),
@@ -298,7 +287,6 @@ def test_short_entry_is_skipped_when_next_open_has_already_crossed_target() -> N
         ZERO_COST,
     )
     assert result is None
-
 
 
 def test_long_entry_is_skipped_when_next_open_is_below_stop() -> None:
