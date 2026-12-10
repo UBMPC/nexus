@@ -10,10 +10,14 @@ from sqlalchemy.orm import sessionmaker
 from nexus.domain.indicators import calculate_indicators
 from nexus.domain.market_data import Candle, MarketSnapshot
 from nexus.domain.risk import RiskConfig, RiskDecision, evaluate_risk
-from nexus.domain.signals import TradingSignal
-from nexus.domain.signals import generate_signal
+from nexus.domain.signals import TradingSignal, generate_signal
 from nexus.infrastructure.persistence.database import verify_database
-from nexus.infrastructure.persistence.models import CandleRecord, MarketQuoteRecord, PaperTradeRecord, SignalRecord
+from nexus.infrastructure.persistence.models import (
+    CandleRecord,
+    MarketQuoteRecord,
+    PaperTradeRecord,
+    SignalRecord,
+)
 from nexus.infrastructure.persistence.repository import MarketRepository
 
 DATABASE_URL = os.getenv("NEXUS_DATABASE_URL")
