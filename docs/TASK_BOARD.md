@@ -370,3 +370,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Expose the replay funnel's `suppressed_while_open` and `entry_skipped` counts through the authenticated historical backtest API; document the response semantics.
 - [ ] Verify latest Python CI and frontend CI after the current commits.
+
+- [x] Preserve the actual persisted order-book observation/receipt timestamp in historical replay snapshots; add regression coverage against timestamp substitution.
+- [ ] Model live processing latency and executable quote/market impact explicitly before treating historical next-open fills as execution-realistic.
