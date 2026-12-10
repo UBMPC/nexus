@@ -735,3 +735,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Tests:** Added a risk-approved directional replay case that verifies three sequential stop-first trades, three suppressed opportunities, four actual strategy evaluations and one censored final setup on a controlled fixture.
 - **Commits:** implementation 923941e3dbd21e8815e285c2d0ab7524d8b4e463; tests 442a67d7ce7978e5a6af6d8d0980974de13c2305.
 - **Verification:** CI for this change is pending; test expectations are not represented as executed results.
+
+- **API follow-through:** `POST /api/v1/backtesting/run` now includes `suppressed_while_open` and `entry_skipped` in `data_quality`, preserving separate replay funnel categories for clients. API specification updated. Commits: route 3443ea7118df631fd63d4d0445279b96fbf50b83; API docs 96f05fe00c1ff7cb156faa1395abac271b559c84. Latest CI pending.
