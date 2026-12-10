@@ -127,7 +127,7 @@ def test_signal_expiry_limits_evaluation_window() -> None:
     result = evaluate_signal_path(
         signal(),
         (
-            candle(1, 100.0, 101.0, 99.0, 100.0),
+            candle(1, 100.0, 101.0, 99.0, 101.0),
             candle(6, 100.0, 104.0, 99.0, 103.0),
         ),
         ZERO_COST,
@@ -136,3 +136,4 @@ def test_signal_expiry_limits_evaluation_window() -> None:
     assert result is not None
     assert result.exit_reason == "EXPIRY"
     assert result.exit_time == datetime(2026, 1, 1, 0, 1, tzinfo=UTC)
+    assert result.exit_price == 101.0
