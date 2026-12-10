@@ -652,3 +652,10 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Limitations:** Not a portfolio simulator and not yet connected to historical ingestion or production signal replay. No partial fills, variable fee tiers, historical funding events, impact, latency or margin model. No edge/profitability claim.
 - **Commits:** See PR #7 history; verify current branch head and CI before treating as verified.
 - **Related:** [BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+### HIST-20261210-002 — Sequential backtest summary metrics
+- **Type/status:** BTC intelligence research foundation / Implemented; CI pending.
+- **Change:** Added a sequential non-overlapping trade summary for sample count, win/loss/breakeven counts, win rate, mean net return, profit factor and cumulative-bps drawdown. Overlapping trades are rejected pending proper portfolio accounting; profit factor is undefined when no losses exist.
+- **Tests:** Added summary arithmetic, no-loss profit-factor and ordering/overlap rejection tests.
+- **Limitations:** Descriptive sequential statistics only; no confidence intervals, Sharpe/Sortino, capital/margin/exposure accounting, portfolio equity curve or regime attribution.
+- **Related:** [BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
