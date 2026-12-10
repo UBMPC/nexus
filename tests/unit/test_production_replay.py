@@ -5,11 +5,11 @@ import pytest
 from nexus.domain.backtesting import ExecutionCostModel
 from nexus.domain.indicators import IndicatorSet
 from nexus.domain.market_data import Candle, MarketSnapshot, Source
-from nexus.domain.risk import RiskConfig
 from nexus.domain.production_replay import (
     HistoricalOrderBookSnapshot,
     replay_production_signal_series,
 )
+from nexus.domain.risk import RiskConfig
 
 
 def candles(count: int) -> tuple[Candle, ...]:
@@ -106,9 +106,7 @@ def test_production_replay_does_not_use_future_order_book_observation() -> None:
         (future_book,),
         source="hyperliquid",
         risk_config=RiskConfig(),
-        costs=__import__("nexus.domain.backtesting", fromlist=["ExecutionCostModel"]).ExecutionCostModel(
-            0.0, 0.0, 0.0
-        ),
+        costs=ExecutionCostModel(0.0, 0.0, 0.0),
     )
 
     assert result.missing_book > 0
