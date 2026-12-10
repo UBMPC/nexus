@@ -9,10 +9,11 @@ from sqlalchemy.orm import sessionmaker
 
 from nexus.domain.indicators import calculate_indicators
 from nexus.domain.market_data import Candle, MarketSnapshot
-from nexus.domain.risk import RiskConfig, evaluate_risk
+from nexus.domain.risk import RiskConfig, RiskDecision, evaluate_risk
+from nexus.domain.signals import TradingSignal
 from nexus.domain.signals import generate_signal
 from nexus.infrastructure.persistence.database import verify_database
-from nexus.infrastructure.persistence.models import CandleRecord, MarketQuoteRecord, SignalRecord
+from nexus.infrastructure.persistence.models import CandleRecord, MarketQuoteRecord, PaperTradeRecord, SignalRecord
 from nexus.infrastructure.persistence.repository import MarketRepository
 
 DATABASE_URL = os.getenv("NEXUS_DATABASE_URL")
@@ -60,13 +61,54 @@ def test_postgres_migrations_and_repository_round_trip() -> None:
         repository.save_risk_config(risk_config)
         repository.save_setting("active_account_id", "integration")
 
+        paper_signal = TradingSignal(
+            instrument="BTC-USDC-PERP",
+            source="hyperliquid",
+            direction="LONG",
+            generated_at=now,
+            based_on_candle_at=candles[-1].timestamp,
+            observed_price=140.0,
+            entry=140.0,
+            stop=135.0,
+            target_1=143.0,
+            target_2=150.0,
+            rationale=("integration test",),
+            quality_score=80,
+            expires_at=now + timedelta(minutes=5),
+            invalidation="stop or trend reversal",
+            actionability="REQUIRES_RISK_APPROVAL",
+            market_regime="TRENDING_UP",
+            support=130.0,
+            resistance=150.0,
+            range_position=0.5,
+            volatility_pct=0.5,
+            status="ACTIVE",
+        )
+        paper_risk = RiskDecision(True, "Approved", 2.0, 10.0)
+        repository.create_paper_trade(paper_signal, paper_risk)
+        repository.create_paper_trade(paper_signal, paper_risk)
+        exit_candle = Candle(now + timedelta(minutes=1), 140.0, 144.0, 139.0, 143.5, 20.0)
+        exit_snapshot = MarketSnapshot(
+            "hyperliquid", "BTC-USDC-PERP", now + timedelta(minutes=2), 143.5,
+            (*candles, exit_candle), 143.4, 143.6, 12.0, 9.0,
+        )
+        repository.update_paper_trades(exit_snapshot)
+
         with sessions() as session:
             candle_count = session.scalar(select(func.count()).select_from(CandleRecord))
             quote_count = session.scalar(select(func.count()).select_from(MarketQuoteRecord))
             signal_count = session.scalar(select(func.count()).select_from(SignalRecord))
+            paper_count = session.scalar(select(func.count()).select_from(PaperTradeRecord))
         assert candle_count == len(candles)
         assert quote_count == 1
         assert signal_count == 1
+        assert paper_count == 1
+        trades = repository.recent_paper_trades(10)
+        assert len(trades) == 1
+        assert trades[0]["status"] == "CLOSED"
+        assert trades[0]["exit_reason"] == "TAKE_PROFIT_1"
+        assert trades[0]["gross_pnl"] == 6.0
+        assert repository.paper_performance()["closed_trades"] == 1
         assert len(repository.recent_candles("BTC-USDC-PERP", "hyperliquid", 40)) == 40
         assert len(repository.recent_signals("BTC-USDC-PERP", 10)) == 1
         assert repository.get_risk_config("integration") == risk_config
