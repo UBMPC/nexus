@@ -1,0 +1,159 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from nexus.domain.backtesting import ExecutionCostModel
+from nexus.domain.market_data import Candle
+from nexus.domain.risk import RiskConfig
+from nexus.domain.production_replay import (
+    HistoricalOrderBookSnapshot,
+    replay_production_signal_series,
+)
+
+
+def candles(count: int) -> tuple[Candle, ...]:
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    return tuple(
+        Candle(
+            start + timedelta(minutes=index),
+            100.0,
+            101.0,
+            99.0,
+            100.0,
+            10.0,
+        )
+        for index in range(count)
+    )
+
+
+def books(
+    source: str,
+    candle_rows: tuple[Candle, ...],
+) -> tuple[HistoricalOrderBookSnapshot, ...]:
+    return tuple(
+        HistoricalOrderBookSnapshot(
+            source=source,  # type: ignore[arg-type]
+            timestamp=candle.timestamp + timedelta(minutes=1),
+            best_bid=99.99,
+            best_ask=100.01,
+            bid_depth=10.0,
+            ask_depth=10.0,
+        )
+        for candle in candle_rows
+    )
+
+
+def test_production_replay_uses_real_indicators_and_reports_book_coverage() -> None:
+    candle_rows = candles(337)
+    result = replay_production_signal_series(
+        candle_rows,
+        books("hyperliquid", candle_rows),
+        source="hyperliquid",
+        risk_config=RiskConfig(),
+        costs=ExecutionCostModel(2.0, 1.0, 1.0),
+    )
+
+    assert result.source == "hyperliquid"
+    assert result.decisions == 7
+    assert result.decisions_with_book == 7
+    assert result.missing_book == 0
+    assert result.no_trade == 7
+    assert result.risk_rejected == 0
+    assert result.trades == ()
+
+
+def test_production_replay_fails_closed_on_missing_fresh_order_book() -> None:
+    candle_rows = candles(337)
+    result = replay_production_signal_series(
+        candle_rows,
+        (books("hyperliquid", candle_rows)[0],),
+        source="hyperliquid",
+        risk_config=RiskConfig(),
+        costs=ExecutionCostModel(0.0, 0.0, 0.0),
+    )
+
+    assert result.decisions == 7
+    assert result.decisions_with_book == 0
+    assert result.missing_book == 7
+    assert result.no_trade == 0
+
+
+def test_production_replay_rejects_cross_venue_book_data() -> None:
+    candle_rows = candles(337)
+    with pytest.raises(ValueError, match="does not match candle dataset venue"):
+        replay_production_signal_series(
+            candle_rows,
+            books("binance", candle_rows),
+            source="hyperliquid",
+            risk_config=RiskConfig(),
+            costs=ExecutionCostModel(0.0, 0.0, 0.0),
+        )
+
+
+def test_production_replay_does_not_use_future_order_book_observation() -> None:
+    candle_rows = candles(337)
+    future_book = HistoricalOrderBookSnapshot(
+        source="hyperliquid",
+        timestamp=candle_rows[330].timestamp + timedelta(minutes=1),
+        best_bid=99.99,
+        best_ask=100.01,
+        bid_depth=10.0,
+        ask_depth=10.0,
+    )
+    result = replay_production_signal_series(
+        candle_rows,
+        (future_book,),
+        source="hyperliquid",
+        risk_config=RiskConfig(),
+        costs=__import__("nexus.domain.backtesting", fromlist=["ExecutionCostModel"]).ExecutionCostModel(
+            0.0, 0.0, 0.0
+        ),
+    )
+
+    assert result.missing_book > 0
+    assert result.decisions_with_book < result.decisions
+
+
+def test_production_replay_applies_manual_risk_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
+    from nexus.domain.backtesting import ExecutionCostModel
+    from nexus.domain.signals import TradingSignal
+
+    candle_rows = candles(337)
+
+    def directional_signal(snapshot, _indicators):
+        timestamp = snapshot.candles[-1].timestamp
+        return TradingSignal(
+            instrument=snapshot.instrument,
+            source=snapshot.source,
+            direction="LONG",
+            generated_at=snapshot.received_at,
+            based_on_candle_at=timestamp,
+            observed_price=snapshot.mid_price,
+            entry=snapshot.mid_price,
+            stop=snapshot.mid_price - 1.0,
+            target_1=snapshot.mid_price + 1.0,
+            target_2=snapshot.mid_price + 2.0,
+            rationale=("test directional hypothesis",),
+            quality_score=50,
+            expires_at=timestamp + timedelta(minutes=6),
+            invalidation="test",
+            actionability="REQUIRES_RISK_APPROVAL",
+            market_regime="TRENDING_UP",
+            support=snapshot.mid_price - 2.0,
+            resistance=snapshot.mid_price + 2.0,
+            range_position=0.5,
+            volatility_pct=0.01,
+        )
+
+    monkeypatch.setattr("nexus.domain.production_replay.generate_signal", directional_signal)
+    result = replay_production_signal_series(
+        candle_rows,
+        books("hyperliquid", candle_rows),
+        source="hyperliquid",
+        risk_config=RiskConfig(),
+        costs=ExecutionCostModel(0.0, 0.0, 0.0),
+    )
+
+    assert result.risk_rejected == result.decisions_with_book
+    assert result.risk_approved == 0
+    assert result.trades == ()
