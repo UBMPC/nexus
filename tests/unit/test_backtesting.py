@@ -235,3 +235,22 @@ def test_replay_rejects_duplicate_or_non_monotonic_candle_timestamps() -> None:
     duplicate = candle(0, 100.0, 101.0, 99.0, 100.0)
     with pytest.raises(ValueError, match="strictly increasing"):
         replay_signal_series((duplicate, duplicate), lambda _: None, ZERO_COST)
+
+
+
+def test_long_entry_is_skipped_when_next_open_has_already_crossed_target() -> None:
+    result = evaluate_signal_path(
+        signal(),
+        (candle(1, 104.0, 105.0, 103.5, 104.5),),
+        ZERO_COST,
+    )
+    assert result is None
+
+
+def test_short_entry_is_skipped_when_next_open_has_already_crossed_target() -> None:
+    result = evaluate_signal_path(
+        signal("SHORT"),
+        (candle(1, 96.0, 96.5, 95.0, 95.5),),
+        ZERO_COST,
+    )
+    assert result is None
