@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from math import isfinite
 
 from nexus.domain.market_data import Candle
@@ -88,6 +88,14 @@ def evaluate_signal_path(
     eligible = tuple(candle for candle in ordered if candle.timestamp <= signal.expires_at)
     if not eligible:
         return None
+    expected_first = signal.based_on_candle_at + timedelta(minutes=1)
+    if eligible[0].timestamp != expected_first:
+        raise ValueError("Backtest path has a missing first post-decision one-minute candle")
+    if any(
+        (current.timestamp - previous.timestamp).total_seconds() != 60
+        for previous, current in zip(eligible, eligible[1:], strict=False)
+    ):
+        raise ValueError("Backtest path contains a missing one-minute candle")
 
     entry_candle = eligible[0]
     entry_price = entry_candle.open
