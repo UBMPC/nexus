@@ -659,3 +659,14 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Tests:** Added summary arithmetic, no-loss profit-factor and ordering/overlap rejection tests.
 - **Limitations:** Descriptive sequential statistics only; no confidence intervals, Sharpe/Sortino, capital/margin/exposure accounting, portfolio equity curve or regime attribution.
 - **Related:** [BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+
+### HIST-20261210-011 — Backtest path continuity and production replay constraint
+- **Date:** 2026-12-10.
+- **Type/status:** Quantitative research data-integrity correction; code and regression tests committed; CI pending.
+- **Change:** evaluate_signal_path now requires the first eligible post-decision candle to be exactly one minute after the decision candle and every subsequent eligible candle in the evaluation window to be exactly one minute apart. Missing bars are rejected rather than interpolated or treated as continuous exposure.
+- **Tests added:** Missing first post-decision candle and internal one-minute gap.
+- **Commits:** implementation 43eb8a4629e2ff959f3f37a9a494a916eeb034c7; tests 6e0eb3d1584024503b4b74a4d748b0d6c9f2ab1b; research spec 0626287ed80cba2fe03fe48a5c4133ff2c62238c.
+- **Important integration finding:** The current production generate_signal requires live order-book imbalance for directional setups. Historical OHLCV alone cannot reproduce this gate. A faithful historical replay must use timestamped historical order-book data, or a separately specified/versioned OHLCV-only strategy with its own independent evaluation. Do not fabricate historical book state or claim an OHLCV-only replay is the production strategy.
+- **Verification:** CI for the resulting branch head is not yet verified. No performance or profitability claim follows from this safeguard.
+- **Next:** Build the production-path replay with explicit historical feature availability, risk approval and venue provenance; preserve Hyperliquid primary / Binance BTCUSDC perpetual fallback-only source isolation.
