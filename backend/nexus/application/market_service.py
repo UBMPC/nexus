@@ -91,13 +91,17 @@ class MarketService:
                 await self._refresh_signal_lifecycle(current)
                 if self.repository is not None:
                     try:
-                        await asyncio.to_thread(self.repository.suspend_open_paper_trades, INSTRUMENT)
+                        await asyncio.to_thread(
+                            self.repository.suspend_open_paper_trades, INSTRUMENT
+                        )
                         self._paper_trade_persistence_healthy = True
                         self._update_persistence_health()
                     except Exception as persistence_exc:  # noqa: BLE001
                         self._paper_trade_persistence_healthy = False
                         self.persistence_healthy = False
-                        self.persistence_error = f"Paper-trade suspension: {type(persistence_exc).__name__}: {persistence_exc}"[:300]
+                        self.persistence_error = (
+                            f"Paper-trade suspension: {type(persistence_exc).__name__}: {persistence_exc}"
+                        )[:300]
                 return current
 
             await self._process_snapshot(fallback_snapshot)
