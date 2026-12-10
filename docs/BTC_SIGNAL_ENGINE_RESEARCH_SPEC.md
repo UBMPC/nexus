@@ -112,3 +112,7 @@ The current engine uses EMA/RSI threshold conjunctions and an arbitrary additive
 
 ### Indicator implementation update — 2026-12-10
 The indicator layer now uses Wilder-smoothed RSI and ATR over the full available history, replacing simple trailing-window averages. Regression tests cover hand-calculated examples and RSI edge cases. This improves formula consistency but does not establish a trading edge; signal scoring, causal strategy evaluation, execution-cost modelling, walk-forward and untouched-holdout validation remain outstanding.
+
+
+### Higher-timeframe aggregation integrity — 2026-12-10
+Higher-timeframe candles are now emitted only when every expected UTC-aligned one-minute timestamp is present in the bucket. A bucket with the correct row count but shifted/misaligned timestamps is rejected, and non-positive resampling intervals raise an explicit error. This closes a data-integrity hole where row-count-only aggregation could accept a misaligned set of candles. Regression tests cover both cases. This is a data correctness safeguard, not evidence of predictive performance.
