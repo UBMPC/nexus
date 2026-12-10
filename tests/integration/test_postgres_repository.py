@@ -90,7 +90,7 @@ def test_postgres_migrations_and_repository_round_trip() -> None:
         )
         paper_risk = RiskDecision(True, "Approved", 2.0, 10.0)
         repository.create_paper_trade(paper_signal, paper_risk, "integration")
-        repository.create_paper_trade(paper_signal, paper_risk)
+        repository.create_paper_trade(paper_signal, paper_risk, "integration")
         exit_candle = Candle(now + timedelta(minutes=1), 140.0, 144.0, 139.0, 143.5, 20.0)
         exit_snapshot = MarketSnapshot(
             "hyperliquid",
