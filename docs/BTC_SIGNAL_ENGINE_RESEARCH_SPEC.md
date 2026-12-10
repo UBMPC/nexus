@@ -130,3 +130,19 @@ Directional LONG and SHORT setups now require relative volume of at least 0.8 (8
 
 ### Final signal-input guard and test additions — 2026-12-10
 The signal validator now also rejects zero/negative EMA values across the 1m, 5m and 15m inputs. Dedicated tests cover that guard. Together with the previous low-relative-volume veto, directional setups now require at least 80% of baseline volume; weak-volume conditions return NO_TRADE instead of an active setup with a warning only. These remain provisional research filters and must be evaluated without holdout leakage. Commits: EMA guard `5eac41d1dd34d85fbb86a6e00c7d58706ed9be67`; test `fb7cab4893612506fbbe77f8dd71a52d24bda08b`.
+
+## 9. Implemented evaluator boundary
+
+The first causal single-signal evaluator is in `backend/nexus/domain/backtesting.py`. It is an intentionally narrow foundation, not the complete validation framework specified above.
+
+Current behavior:
+- Uses the first eligible candle strictly after the signal decision candle and enters at that candle's open; it does not fill at the signal's already-observed close.
+- Rejects non-chronological, duplicate-time, naive-time and invalid OHLC candles.
+- Limits evaluation to the signal expiry window.
+- Uses stop-first resolution when stop and target_1 are both touched in one candle.
+- Models one full exit at stop or target_1; if neither is reached, marks the trade at the last eligible candle close.
+- Applies explicit round-trip fee, spread and slippage assumptions in basis points, plus a caller-supplied total funding-cost assumption (positive means paid by a long; short receives the opposite sign).
+
+Known limitations that must remain visible in every report: this is not a portfolio simulator; it does not model partial fills, queue position, maker/taker selection, variable exchange fee tiers, candle-level spread, market impact, latency, liquidation, margin, leverage, position sizing or timestamped funding payments. Funding is currently an explicit total assumption, not reconstructed from historical funding events. No profitability inference is permitted from this evaluator alone.
+
+Next implementation work: historical data adapter and reproducible dataset manifest; chronological strategy replay using the production feature/signal/risk path; portfolio constraints and exposure accounting; timestamped venue fee/funding schedules; slippage sensitivity; walk-forward partitions and untouched holdout; performance statistics with uncertainty and regime attribution.
