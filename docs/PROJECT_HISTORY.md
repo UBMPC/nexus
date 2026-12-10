@@ -674,3 +674,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Follow-up:** Replay now validates one-minute continuity across the entire input series before invoking the signal factory, including no-signal periods. Added a regression test proving a gap is rejected even when the factory always returns no signal. Commits: implementation 68b4c6ef92954cec9b133a3e7b86b5543326ddd5; test ea93575b26add17d465268053e4302215ccad5fd. Latest-head CI pending.
 
 - **CI finding and correction:** Python run 910 failed at Ruff lint (RUF007 for successive-pair zip usage in backtesting and I001 in test imports). Replaced those adjacent-pair loops with itertools.pairwise and sorted the test imports. PostgreSQL migrations/schema checks passed before lint stopped the job. Fresh CI is required; no full pass is claimed.
+
+
+### HIST-20261210-012 — Production-path replay and expiry-boundary correction
+- **Date:** 2026-12-10.
+- **Change:** Added `backend/nexus/domain/production_replay.py` to run the existing indicator, signal and risk functions in causal order. It consumes a single-source candle dataset and timestamped order-book snapshots from the same venue, selects only observations at or before the decision time, enforces a configurable freshness ceiling (10 seconds by default), and never fabricates order-book imbalance. It reports book coverage, no-trade decisions, risk rejects/approvals, censored outcomes, trades and sequential summary statistics.
+- **Tests:** Added coverage for real indicator invocation, missing/stale book coverage, cross-venue rejection, future-book look-ahead prevention and the manual risk-configuration gate.
+- **Expiry correction:** Signals now expire at the decision candle's six-minute boundary (one minute to candle completion plus five-minute signal life). Backtests require a candle at the expiry boundary when no earlier stop/target occurs, use its open as the expiry exit, and refuse to label truncated data as expired. Stop/target exits use the completed candle boundary as their conservative timestamp.
+- **Limitations:** No historical order-book download/ingestion or provenance manifest has yet been implemented. A caller must supply verified single-venue data. No strategy performance or profitability conclusion follows from this engine.
+- **CI:** Latest observed Python run failed at Ruff import-block formatting and an undefined UTC symbol; both corrections are included in this commit. Fresh CI verification pending.

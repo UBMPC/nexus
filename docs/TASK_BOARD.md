@@ -293,3 +293,13 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [ ] Verify CI against the latest branch head.
 
 - [x] Resolve CI Ruff lint findings from the continuity guard: use itertools.pairwise for adjacent-candle/trade checks and sort test imports. Latest Python rerun pending.
+
+
+### Production-path replay and expiry correctness — 2026-12-10
+- [x] Add a production replay runner that invokes the existing indicator calculation, signal generator and risk evaluator in sequence.
+- [x] Require timestamped historical order-book snapshots; use only the latest observation at or before each completed decision candle and enforce a 10-second default freshness limit.
+- [x] Enforce single-venue provenance between the candle dataset and order-book observations; do not synthesize or blend book data.
+- [x] Report decision, order-book coverage, NO_TRADE, risk rejection/approval, censored outcomes and trade statistics separately.
+- [x] Correct signal expiry to a completed-candle boundary and require an actual expiry-boundary candle when no earlier stop/target is reached; truncated outcomes are censored, not marked as expired.
+- [ ] Obtain and validate historical Hyperliquid BTC perpetual candle and order-book datasets with source manifests; historical replay is not yet an end-to-end research result.
+- [ ] Verify Python CI after the latest fixes; latest observed failure was Ruff import ordering and a missing UTC import in production replay.

@@ -9,6 +9,7 @@ from math import isfinite
 from nexus.domain.market_data import Candle
 from nexus.domain.signals import TradingSignal
 
+
 @dataclass(frozen=True, slots=True)
 class ExecutionCostModel:
     """Explicit per-side execution assumptions; rates are expressed in basis points."""
@@ -63,9 +64,9 @@ def evaluate_signal_path(
         raise ValueError("Directional signal is missing entry, stop or target")
     if signal.based_on_candle_at.tzinfo is None or signal.expires_at.tzinfo is None:
         raise ValueError("Signal timestamps must be timezone-aware")
-    if not all(isfinite(value) and value > 0 for value in (
-        signal.entry, signal.stop, signal.target_1
-    )):
+    if not all(
+        isfinite(value) and value > 0 for value in (signal.entry, signal.stop, signal.target_1)
+    ):
         raise ValueError("Signal price levels must be finite and positive")
     if signal.direction == "LONG" and not signal.stop < signal.entry < signal.target_1:
         raise ValueError("Long signal stop/entry/target geometry is invalid")
@@ -115,10 +116,18 @@ def evaluate_signal_path(
             return None  # The target was already passed before a valid entry could occur.
         for candle in eligible:
             if candle.low <= signal.stop:
-                exit_price, exit_time, reason = signal.stop, candle.timestamp + timedelta(minutes=1), "STOP"
+                exit_price, exit_time, reason = (
+                    signal.stop,
+                    candle.timestamp + timedelta(minutes=1),
+                    "STOP",
+                )
                 break
             if candle.high >= signal.target_1:
-                exit_price, exit_time, reason = signal.target_1, candle.timestamp + timedelta(minutes=1), "TARGET_1"
+                exit_price, exit_time, reason = (
+                    signal.target_1,
+                    candle.timestamp + timedelta(minutes=1),
+                    "TARGET_1",
+                )
                 break
     else:
         if entry_price >= signal.stop:
@@ -151,7 +160,11 @@ def evaluate_signal_path(
         + costs.spread_bps_round_trip
         + 2.0 * costs.slippage_bps_per_side
     )
-    funding_bps = costs.funding_bps_long if signal.direction == "LONG" else -costs.funding_bps_long
+    funding_bps = (
+        costs.funding_bps_long
+        if signal.direction == "LONG"
+        else -costs.funding_bps_long
+    )
     return BacktestTrade(
         direction=signal.direction,
         entry_time=entry_candle.timestamp,
