@@ -229,3 +229,23 @@ The original loopback/SSH-tunnel preview was superseded by the owner-approved pu
 ### Market identity clarification — 2026-12-10
 
 Owner explicitly confirmed BTCUSDC perpetual futures (not spot). Q-005 is resolved: Hyperliquid perpetual coin `BTC` primary; Binance USDⓈ-M perpetual `BTCUSDC` fallback. Do not leave the adapter marked provisional on market-type grounds. Real exchange response, failover and failback still require staging verification.
+
+## Current implementation handoff — 2026-12-10
+
+### Interactive chart
+- Public comparison chart now offers 14 Hyperliquid-native timeframes: 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 8h, 12h, 1d, 3d, 1w and 1M.
+- Drag pans; wheel zooms; crosshair displays OHLC; price and UTC time axes plus reset view are present. Browser test selects 1h/1d, dispatches a wheel event and resets.
+- Preview is strictly Hyperliquid BTC perpetual. Do not use Binance fallback in the comparison chart. Loaded history is capped at 500 candles; manual chart parity/timing and deeper history remain open acceptance items.
+
+### Paper trading
+- Added domain/paper_trading.py, SQLAlchemy PaperTradeRecord, migration 0002_paper_trading, repository lifecycle methods and authenticated GET /api/v1/paper-trading.
+- Risk-approved ACTIVE directional signals create simulated positions, scoped to the selected account. One open/suspended position per account/instrument. No live orders.
+- Only completed 1m candles from the original venue can close a trade. Stop-loss has priority over TP1 when both are crossed in one candle. Venue mismatch or total feed loss suspends; the trade resumes only on its original source. Gross PnL excludes fees, funding and slippage.
+- Performance frontend shows gross realised PnL, win rate, trade counts and history with simulation assumptions. It is not live account PnL.
+
+### Verification and deployment
+- Python CI #745 passed on 18d718a07688f96075b8b80f7d0bfbd3b6504ca6: PostgreSQL migrations/schema, Ruff lint/format, strict mypy, 33 pytest tests and pip-audit.
+- Frontend CI #344 passed tests, TypeScript/production build and Playwright browser checks. These PR checks do not mean the newest UI has been deployed. Wait for a current-head push workflow with successful deploy-staging before calling the chart/performance UI live.
+- Backend remains undeployed in staging. Live Hyperliquid primary, Binance USDⓈ-M BTCUSDC perpetual fallback, recovery confirmations, paper trade operation, signal quality and sustained service health still require live staging verification.
+- Q-005 is resolved: owner confirmed BTCUSDC perpetual futures, not spot. Primary Hyperliquid perp coin BTC; fallback Binance USDⓈ-M perpetual BTCUSDC. Never use spot or BTCUSDT.
+- No live trading or exchange order execution is implemented or authorized.
