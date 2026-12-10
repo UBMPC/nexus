@@ -49,3 +49,8 @@ The repository is intentionally public for collaborator review. Never commit pas
 
 
 > **Public chart preview (2026-12-10):** The deployed sign-in screen includes a read-only **VIEW PUBLIC BTC CHART PREVIEW** route so the Hyperliquid BTC perpetual chart can be inspected without an access key. Automated browser verification confirmed that the preview opens and returns to sign-in. The private Nexus workspace remains behind authentication; no access key has been issued or configured because the backend auth service is not yet deployed. This does not expose private workspace functions or enable trading. Live chart parity/timing still requires manual comparison against Hyperliquid.
+
+
+### Interactive Hyperliquid chart
+
+The public BTC chart preview now includes native Hyperliquid candle intervals from 1m through 1M, drag-to-pan, wheel-to-zoom, crosshair, UTC time labels, price axis and reset-view controls. The chart remains read-only and Hyperliquid-only. Automated build/browser verification is pending for this revision; visual parity and historical-navigation depth remain to be manually checked.
