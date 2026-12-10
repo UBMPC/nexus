@@ -148,20 +148,33 @@ def test_invalid_execution_costs_are_rejected() -> None:
         )
 
 
-def test_signal_expiry_limits_evaluation_window() -> None:
+def test_signal_expiry_exits_at_first_open_on_expiry_boundary() -> None:
     result = evaluate_signal_path(
         signal(),
         (
-            candle(1, 100.0, 101.0, 99.0, 101.0),
-            candle(6, 100.0, 104.0, 99.0, 103.0),
+            candle(1, 100.0, 101.0, 99.0, 100.5),
+            candle(2, 100.5, 101.0, 100.0, 100.8),
+            candle(3, 100.8, 101.5, 100.2, 101.0),
+            candle(4, 101.0, 102.0, 100.5, 101.5),
+            candle(5, 102.0, 102.5, 101.5, 102.2),
+            candle(6, 105.0, 106.0, 104.0, 105.5),
         ),
         ZERO_COST,
     )
 
     assert result is not None
     assert result.exit_reason == "EXPIRY"
-    assert result.exit_time == datetime(2026, 1, 1, 0, 1, tzinfo=UTC)
-    assert result.exit_price == 101.0
+    assert result.exit_time == datetime(2026, 1, 1, 0, 5, tzinfo=UTC)
+    assert result.exit_price == 105.0
+
+
+def test_truncated_backtest_path_is_not_mislabelled_as_expiry() -> None:
+    with pytest.raises(ValueError, match="does not contain the signal expiry candle"):
+        evaluate_signal_path(
+            signal(),
+            (candle(1, 100.0, 101.0, 99.0, 100.5),),
+            ZERO_COST,
+        )
 
 
 
