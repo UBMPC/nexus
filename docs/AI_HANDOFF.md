@@ -278,3 +278,7 @@ The signal-engine research spec is in `docs/BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md`.
 - The existing additive `quality_score` remains only a heuristic. Frontend labels now say “HEURISTIC SETUP SCORE” and “Uncalibrated evidence score · not a win probability”; API schema remains compatible.
 - Commits: validation `21202480f6c031a55fb9245668dca1ac332b45f1`; tests `84be6c2031852dfada668310c5f84f0af066e4ff`; frontend label `9aedb24f2e1d0243b3a4244af2988e54293375bb`.
 - Latest-head CI verification is pending. Continue next with a causal event-driven backtest and execution-cost model; do not tune thresholds against an eventual holdout.
+
+
+### Heuristic score scale correction — 2026-12-10
+The additive score's previous maximum could reach 105 despite being displayed on a 0–100 scale. Its baseline was adjusted so the defined maximum is exactly 100, and a regression test asserts the maximum-case score is 100 and the range remains bounded. This remains an uncalibrated evidence heuristic, not a probability or edge estimate. Commit: `d317a8bd2aff112e2a037359fd22ba289e9f153a`; regression test: `e3a8afd6326403929f85ee967122a8425ba45851`.
