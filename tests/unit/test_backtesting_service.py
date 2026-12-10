@@ -1,0 +1,112 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from nexus.application.backtesting_service import HistoricalBacktestService
+from nexus.domain.backtesting import ExecutionCostModel
+from nexus.domain.market_data import Candle, Source
+from nexus.domain.production_replay import HistoricalOrderBookSnapshot
+from nexus.domain.risk import RiskConfig
+
+
+class StubReplayRepository:
+    def __init__(
+        self,
+        candles: tuple[Candle, ...],
+        order_books: tuple[HistoricalOrderBookSnapshot, ...],
+    ) -> None:
+        self.candles = candles
+        self.order_books = order_books
+        self.requested_source: Source | None = None
+
+    def historical_replay_data(
+        self,
+        source: Source,
+        start_at: datetime,
+        end_at: datetime,
+        *,
+        candle_limit: int = 100_000,
+        order_book_limit: int = 500_000,
+    ) -> tuple[tuple[Candle, ...], tuple[HistoricalOrderBookSnapshot, ...]]:
+        self.requested_source = source
+        return self.candles, self.order_books
+
+
+def dataset(
+    count: int,
+) -> tuple[tuple[Candle, ...], tuple[HistoricalOrderBookSnapshot, ...]]:
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    candles = tuple(
+        Candle(
+            start + timedelta(minutes=index),
+            100.0,
+            101.0,
+            99.0,
+            100.0,
+            10.0,
+        )
+        for index in range(count)
+    )
+    books = tuple(
+        HistoricalOrderBookSnapshot(
+            source="hyperliquid",
+            timestamp=candle.timestamp + timedelta(minutes=1),
+            best_bid=99.99,
+            best_ask=100.01,
+            bid_depth=10.0,
+            ask_depth=10.0,
+        )
+        for candle in candles
+    )
+    return candles, books
+
+
+def test_historical_backtest_service_runs_source_isolated_dataset() -> None:
+    candles, books = dataset(336)
+    repository = StubReplayRepository(candles, books)
+    service = HistoricalBacktestService(repository)
+
+    run = service.run(
+        source="hyperliquid",
+        start_at=candles[0].timestamp,
+        end_at=candles[-1].timestamp + timedelta(minutes=1),
+        risk_config=RiskConfig("main", 10_000.0, 0.01, 0.2),
+        costs=ExecutionCostModel(2.0, 1.0, 1.0),
+    )
+
+    assert repository.requested_source == "hyperliquid"
+    assert run.source == "hyperliquid"
+    assert run.candle_count == 336
+    assert run.order_book_count == 336
+    assert run.actual_start_at == candles[0].timestamp
+    assert run.actual_end_at == candles[-1].timestamp + timedelta(minutes=1)
+    assert run.result.decisions == 6
+
+
+def test_historical_backtest_service_rejects_incomplete_candle_interval() -> None:
+    candles, books = dataset(336)
+    repository = StubReplayRepository(candles[:-1], books)
+    service = HistoricalBacktestService(repository)
+
+    with pytest.raises(ValueError, match="complete requested interval"):
+        service.run(
+            source="hyperliquid",
+            start_at=candles[0].timestamp,
+            end_at=candles[-1].timestamp + timedelta(minutes=1),
+            risk_config=RiskConfig("main", 10_000.0, 0.01, 0.2),
+            costs=ExecutionCostModel(2.0, 1.0, 1.0),
+        )
+
+
+def test_historical_backtest_service_requires_risk_configuration() -> None:
+    candles, books = dataset(336)
+    service = HistoricalBacktestService(StubReplayRepository(candles, books))
+
+    with pytest.raises(ValueError, match="complete manual risk configuration"):
+        service.run(
+            source="hyperliquid",
+            start_at=candles[0].timestamp,
+            end_at=candles[-1].timestamp + timedelta(minutes=1),
+            risk_config=RiskConfig(),
+            costs=ExecutionCostModel(2.0, 1.0, 1.0),
+        )
