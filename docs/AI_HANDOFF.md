@@ -249,3 +249,10 @@ Owner explicitly confirmed BTCUSDC perpetual futures (not spot). Q-005 is resolv
 - Backend remains undeployed in staging. Live Hyperliquid primary, Binance USDⓈ-M BTCUSDC perpetual fallback, recovery confirmations, paper trade operation, signal quality and sustained service health still require live staging verification.
 - Q-005 is resolved: owner confirmed BTCUSDC perpetual futures, not spot. Primary Hyperliquid perp coin BTC; fallback Binance USDⓈ-M perpetual BTCUSDC. Never use spot or BTCUSDT.
 - No live trading or exchange order execution is implemented or authorized.
+
+
+## 2026-12-10 — quantitative signal-engine quality requirement
+
+Read [BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md) before modifying signal generation or claiming readiness. Current `quality_score` is a heuristic additive score, not a calibrated probability or demonstrated edge. Existing signal-specific tests are thin (the current indicator test covers a range-extreme NO_TRADE case only). Treat all current directional signals as experimental.
+
+Implementation must progress from deterministic feature/data correctness and dedicated signal tests into setup-family design, causal event-driven backtesting, realistic execution costs/funding, chronological walk-forward plus untouched holdout validation, uncertainty/calibration, per-regime attribution and paper-forward comparison. Do not optimize on the final holdout, count correlated indicators as independent votes, or present backtest win rate as proof of profitability. Preserve immutable signal snapshots, strategy version, provenance and lifecycle/outcome attribution. Independent Claude and Gemini adversarial reviews are planned after a reproducible implementation/report package exists; findings must be triaged, fixed where valid and retested. No live orders or production trading are authorized.
