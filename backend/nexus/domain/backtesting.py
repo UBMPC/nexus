@@ -228,6 +228,11 @@ def replay_signal_series(
         for previous, current in zip(candles, candles[1:], strict=False)
     ):
         raise ValueError("Replay candles must be strictly increasing")
+    if any(
+        (current.timestamp - previous.timestamp).total_seconds() != 60
+        for previous, current in zip(candles, candles[1:], strict=False)
+    ):
+        raise ValueError("Replay history contains a missing one-minute candle")
     results: list[BacktestTrade] = []
     for index in range(len(candles) - 1):
         history = candles[: index + 1]
