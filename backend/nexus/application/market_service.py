@@ -21,6 +21,10 @@ class MarketRepositoryPort(Protocol):
 
     def save_signal_state(self, signal: TradingSignal, risk: RiskDecision) -> None: ...
 
+    def create_paper_trade(self, signal: TradingSignal, risk: RiskDecision) -> None: ...
+
+    def update_paper_trades(self, snapshot: MarketSnapshot) -> None: ...
+
 
 class SnapshotAdapter(Protocol):
     async def fetch_snapshot(self, limit: int = 500) -> MarketSnapshot: ...
@@ -44,6 +48,7 @@ class MarketService:
         self._quote_persistence_healthy = False
         self._candle_persistence_healthy = False
         self._signal_persistence_healthy = True
+        self._paper_trade_persistence_healthy = False
         self._last_persisted_key: tuple[str, datetime] | None = None
         self._last_analysis_key: tuple[str, datetime] | None = None
         self.sources = SourceManager(stale_after_seconds=stale_after_seconds)
@@ -106,6 +111,7 @@ class MarketService:
         await self._refresh_signal_lifecycle(snapshot)
         await self._persist_quote(snapshot)
         await self._persist_if_new(snapshot)
+        await self._process_paper_trades(snapshot)
 
     def _recalculate(self) -> None:
         snapshot = self.current_snapshot()
@@ -148,6 +154,21 @@ class MarketService:
         self.latest_signal = updated
         self.latest_risk = evaluate_risk(updated, self.risk_config)
         await self._persist_signal_state(updated, self.latest_risk)
+
+    async def _process_paper_trades(self, snapshot: MarketSnapshot) -> None:
+        if self.repository is None or self.latest_signal is None or self.latest_risk is None:
+            return
+        try:
+            await asyncio.to_thread(
+                self.repository.create_paper_trade, self.latest_signal, self.latest_risk
+            )
+            await asyncio.to_thread(self.repository.update_paper_trades, snapshot)
+            self._paper_trade_persistence_healthy = True
+            self._update_persistence_health()
+        except Exception as exc:  # noqa: BLE001
+            self._paper_trade_persistence_healthy = False
+            self.persistence_healthy = False
+            self.persistence_error = f"Paper-trade persistence: {type(exc).__name__}: {exc}"[:300]
 
     async def _persist_signal_state(self, signal: TradingSignal, risk: RiskDecision) -> None:
         if self.repository is None:
@@ -198,6 +219,7 @@ class MarketService:
                 self._quote_persistence_healthy,
                 self._candle_persistence_healthy,
                 self._signal_persistence_healthy,
+                self._paper_trade_persistence_healthy,
             )
         )
         if self.persistence_healthy:
