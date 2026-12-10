@@ -264,6 +264,28 @@ def put_risk_config(
     return {"status": "saved", "account_id": account_id, "risk_veto": "recalculated"}
 
 
+@router.get("/paper-trading", dependencies=[Depends(require_token)])
+def paper_trading(
+    request: Request,
+    limit: int = Query(default=100, ge=1, le=500),
+) -> dict[str, Any]:
+    repository = getattr(request.app.state, "repository", None)
+    if repository is None:
+        raise HTTPException(status_code=503, detail="Paper-trading storage is unavailable")
+    return {
+        "summary": repository.paper_performance(),
+        "trades": repository.recent_paper_trades(limit),
+        "execution_mode": "SIMULATED_ONLY",
+        "assumptions": [
+            "One open or suspended paper position at a time.",
+            "Only risk-approved ACTIVE signals create simulated positions.",
+            "Completed one-minute candles determine exits; stop-loss wins if stop and target are both touched in one candle.",
+            "Gross PnL excludes fees, funding and slippage.",
+            "A venue change suspends a trade; prices from different venues are never mixed to close it.",
+        ],
+    }
+
+
 @router.get("/health/live")
 def live() -> dict[str, str]:
     return {"status": "alive"}
