@@ -200,7 +200,7 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         reasons.append(f"Top-five-level order-book imbalance: {indicators.book_imbalance:+.2f}")
     score = 0
     if direction != "NO_TRADE":
-        score = 30
+        score = 25
         score += 15 if indicators.ema_5m_fast != indicators.ema_5m_slow else 0
         score += 15 if indicators.ema_15m_fast != indicators.ema_15m_slow else 0
         score += 15 if 0.8 <= indicators.volume_ratio <= 2.5 else 0
