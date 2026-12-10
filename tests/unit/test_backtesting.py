@@ -203,15 +203,19 @@ def test_replay_factory_receives_only_history_available_at_decision_time() -> No
 
     def factory(history: tuple[Candle, ...]) -> TradingSignal | None:
         observed_history_lengths.append(len(history))
-        if len(history) == 1:
-            return signal()
         return None
 
     results = replay_signal_series(candles, factory, ZERO_COST)
 
     assert observed_history_lengths == [1, 2, 3, 4, 5, 6]
-    assert len(results) == 1
-    assert results[0].entry_time == candles[1].timestamp
+    assert results == ()
+
+    def one_signal(history: tuple[Candle, ...]) -> TradingSignal | None:
+        return signal() if len(history) == 1 else None
+
+    executed = replay_signal_series(candles, one_signal, ZERO_COST)
+    assert len(executed) == 1
+    assert executed[0].entry_time == candles[1].timestamp
 
 
 def test_replay_rejects_signal_timestamp_not_matching_decision_candle() -> None:
