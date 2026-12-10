@@ -224,3 +224,8 @@ The original loopback/SSH-tunnel preview was superseded by the owner-approved pu
 - Commit: `d1fbf390dcc703dfd2b81638e521099cbe0de000` (chart component), followed by CSS commit `c7806e2b0365ec01c12c1da9d1f074f2a55ebfd5`.
 - CI and deployed browser verification for these commits are pending. Manual chart parity against Hyperliquid is not complete.
 - Resume end-to-end BTC backend work after the chart verification; do not treat this chart enhancement as completion of the main objective.
+
+
+### Market identity clarification — 2026-12-10
+
+Owner explicitly confirmed BTCUSDC perpetual futures (not spot). Q-005 is resolved: Hyperliquid perpetual coin `BTC` primary; Binance USDⓈ-M perpetual `BTCUSDC` fallback. Do not leave the adapter marked provisional on market-type grounds. Real exchange response, failover and failback still require staging verification.
