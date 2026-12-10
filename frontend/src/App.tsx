@@ -335,38 +335,6 @@ function OverviewPage({
   </>;
 }
 
-function BtcChart({ snapshot }: { snapshot: MarketSnapshot }) {
-  const candles = snapshot.candles.slice(-120);
-  const width = 900;
-  const height = 260;
-  const padding = 16;
-  const minimum = Math.min(...candles.map((candle) => candle.low));
-  const maximum = Math.max(...candles.map((candle) => candle.high));
-  const range = Math.max(maximum - minimum, 1);
-  const step = (width - padding * 2) / Math.max(candles.length, 1);
-  const y = (price: number) => height - padding - ((price - minimum) / range) * (height - padding * 2);
-  return (
-    <div className="chart-frame">
-      <div className="chart-heading"><div><span className="eyebrow">BTC · 1 MINUTE</span><strong>{formatPrice(snapshot.mid_price)}</strong></div><span className="chart-source">{sourceLabel(snapshot.source)}</span></div>
-      <svg className="btc-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Bitcoin one-minute candlestick chart from ${snapshot.source}`}>
-        {[0, 1, 2, 3].map((line) => <line key={line} x1={padding} x2={width - padding} y1={padding + line * ((height - padding * 2) / 3)} y2={padding + line * ((height - padding * 2) / 3)} className="chart-gridline" />)}
-        {candles.map((candle, index) => {
-          const x = padding + index * step + step / 2;
-          const rising = candle.close >= candle.open;
-          const bodyTop = y(Math.max(candle.open, candle.close));
-          const bodyBottom = y(Math.min(candle.open, candle.close));
-          const bodyHeight = Math.max(bodyBottom - bodyTop, 1.2);
-          return <g key={candle.timestamp} className={rising ? "candle-up" : "candle-down"}>
-            <line x1={x} x2={x} y1={y(candle.high)} y2={y(candle.low)} />
-            <rect x={x - Math.max(step * 0.32, 1)} y={bodyTop} width={Math.max(step * 0.64, 1.2)} height={bodyHeight} rx="0.6" />
-          </g>;
-        })}
-      </svg>
-      <div className="chart-foot"><span>{new Date(candles[0]?.timestamp ?? snapshot.received_at).toLocaleTimeString()}</span><span>{candles.length} completed candles · source: {snapshot.source}</span><span>{new Date(candles[candles.length - 1]?.timestamp ?? snapshot.received_at).toLocaleTimeString()}</span></div>
-    </div>
-  );
-}
-
 function SectionPage({
   section, snapshot, status, signal, riskConfig, onSaveRisk, apiError,
 }: {
@@ -379,8 +347,8 @@ function SectionPage({
   apiError: string;
 }) {
   const item = sections.find((entry) => entry.name === section)!;
-  if (section === "Markets" && snapshot) {
-    return <><PageHeading eyebrow="BTC MARKET DATA" title="Markets" description="Source-labelled BTC market data. Hyperliquid is authoritative; Binance BTCUSDC is used only during a Hyperliquid data issue." /><HyperliquidLiveChart /><div className="market-metrics"><div><span>ACTIVE FEED</span><strong>{sourceLabel(status?.active_source)}</strong></div><div><span>BOOK IMBALANCE</span><strong>{snapshot.book_imbalance?.toFixed(3) ?? "Unavailable"}</strong></div><div><span>FALLBACK STATE</span><strong>{status?.fallback_active ? "ACTIVE" : "STANDBY"}</strong></div></div></>;
+  if (section === "Markets") {
+    return <><PageHeading eyebrow="BTC MARKET DATA" title="Markets" description="Source-labelled BTC market data. Hyperliquid is authoritative; Binance BTCUSDC is used only during a Hyperliquid data issue." /><HyperliquidLiveChart /><div className="market-metrics"><div><span>BACKEND FEED</span><strong>{sourceLabel(status?.active_source)}</strong></div><div><span>BOOK IMBALANCE</span><strong>{snapshot?.book_imbalance?.toFixed(3) ?? "Awaiting backend"}</strong></div><div><span>FALLBACK STATE</span><strong>{status?.fallback_active ? "ACTIVE" : "STANDBY"}</strong></div></div></>;
   }
   if (section === "Signals" && snapshot) {
     return <><PageHeading eyebrow="BTC OPPORTUNITY ENGINE" title="Signals" description="Signals are generated only from the active validated venue. Risk approval is independent and fails closed." />{signal ? <SignalCard signal={signal} /> : <div className="empty-service">{apiError || "No signal analysis is available yet."}</div>}</>;
