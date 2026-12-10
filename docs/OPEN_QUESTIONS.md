@@ -8,7 +8,7 @@ This register tracks unresolved choices and dependencies. A question remains ope
 | Q-002 | What is the approved encryption-key custodian and exact offline recovery-copy location/form? | Owner confirmation required | Resolve before backup implementation under P11-09 |
 | Q-003 | Are GitHub secret scanning and push protection available and enabled for this public repository? | Not yet verified in recorded evidence | Verify before P11-14 acceptance; record equivalent scan if unavailable |
 | Q-004 | Is object-lock available in the selected same-provider storage, and at what cost? | Pending verification | Verify availability/cost; no extra paid service without approval |
-| Q-005 | Which Hyperliquid BTC instrument type does the owner trade (perpetual BTC or spot BTC/USDC), and which matching Binance BTCUSDC market type should be the fallback? | Source hierarchy fixed; exact spot/perpetual identity awaiting owner clarification | Do not activate or deploy the adapter against an assumed contract type. Hyperliquid BTC perpetual uses coin `BTC`; Hyperliquid BTC/USDC spot maps to a distinct spot asset. Match Binance spot/futures feed accordingly. |
+| Q-005 | Which Hyperliquid BTC instrument type does the owner trade, and which matching Binance BTCUSDC market type should be the fallback? | **Resolved — BTC-USDC perpetual futures** (owner confirmed in conversation, 2026-12-10) | Use Hyperliquid BTC perpetual (`BTC`, native perp API) as primary and Binance USDⓈ-M BTCUSDC perpetual (`BTCUSDC`, `/fapi`) as fallback. Spot feeds and BTCUSDT are prohibited. See HIST-20261210-009. |
 | Q-006 | What are Better Stack free-plan feature limits for selected monitoring? | Pending verification | Verify current free-tier limits; do not upgrade or add another provider |
 | Q-007 | Which transactional email relay and design should be selected? | Pending review/decision | Free tier preferred; no paid plan without explicit owner approval |
 | Q-008 | Which Chrony/NTP sources and leap policy will be configured? | Pending setup | Verify at server setup; Chrony remains sole clock discipliner |
@@ -34,3 +34,8 @@ When resolved, move it to a dated **Resolved questions** section below rather th
 
 ## MOBE-authorized BTC system execution — 2026-12-10
 The owner has authorized end-to-end implementation within the initial BTC intelligence scope. Do not treat the previous P11-06/P11-09/P11-11/P11-12 review/approval gates as reasons to pause this exact workstream. Technical decisions may be made and documented as implementation proceeds, provided they preserve owner constraints. External dependencies (VPS access, credentials, DNS, provider terms, live account/venue verification) remain genuine operational dependencies and must be surfaced only when they materially block progress. Live exchange order execution remains out of scope.
+
+
+## Resolved questions
+
+- **Q-005 — BTC market type:** Owner confirmed the traded instrument is the Hyperliquid BTCUSDC perpetual futures market, not spot. The matching fallback is Binance USDⓈ-M BTCUSDC perpetual. The existing `BTC` Hyperliquid perp coin and Binance `/fapi` BTCUSDC mapping therefore match the owner's stated market type. This resolves the former provisional mapping gate; real exchange response and failover verification remain pending. Recorded in HIST-20261210-009.
