@@ -737,3 +737,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Verification:** CI for this change is pending; test expectations are not represented as executed results.
 
 - **API follow-through:** `POST /api/v1/backtesting/run` now includes `suppressed_while_open` and `entry_skipped` in `data_quality`, preserving separate replay funnel categories for clients. API specification updated. Commits: route 3443ea7118df631fd63d4d0445279b96fbf50b83; API docs 96f05fe00c1ff7cb156faa1395abac271b559c84. Latest CI pending.
+
+- **Historical quote provenance:** Production replay now sets `MarketSnapshot.book_received_at` from the selected persisted order-book observation timestamp. Added a regression test verifying a quote received two seconds before the candle decision remains timestamped two seconds earlier. Commits: implementation 69fb6f063e0bcbcea4e66f950bfccafcb98b48ec; test 751146e71f0ad867bfdd034838a27b872a23a464; test typing correction 7e4a97380b509b474a2f30015c07362791bcae81.
+- **Execution realism caveat:** Replay still assumes decision at the candle boundary and next-candle-open fills. This is an idealized latency assumption, not a verified representation of live processing delay or quote-level execution. Model this before claiming execution-realistic performance.
