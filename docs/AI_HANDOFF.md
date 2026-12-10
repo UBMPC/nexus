@@ -303,3 +303,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 - Sidebar, sign-in branding, public chart header and browser favicon now reference that exact asset. The prior processed `frontend/public/nexus-logo.png` was removed from the branch.
 - Do not substitute or process this logo. Keep the original uploaded file as the single canonical brand asset.
 - Integration commit: `e3c0394e81abbb054fcd9f90dfbf58c3986042b3`. CI and staging deployment verification pending.
+
+## BTC backtesting implementation (2026-12-10)
+
+- Added `backend/nexus/domain/backtesting.py` and `tests/unit/test_backtesting.py`.
+- The evaluator enters at the next candle open, uses only strictly post-decision candles, validates OHLC/timestamp order, stops at signal expiry, resolves same-candle stop/target collisions conservatively (stop first), and marks expiry at the last eligible close.
+- Costs are explicit basis-point inputs for round-trip fees, spread, slippage and a signed total funding assumption.
+- This is only a single-signal evaluator. It is not portfolio simulation, has no historical funding schedule/partial fills/market impact/latency/margin model, and does not establish profitability.
+- New tests cover long/short outcomes, entry timing, collision, cost arithmetic, expiry, look-ahead rejection, ordering and invalid costs. CI status must be checked against the current PR head; do not assume a pass.
+- Next: integrate historical data replay with the production signal/risk path, add portfolio/exposure accounting, timestamped exchange fees/funding, sensitivity tests, walk-forward/holdout evaluation and statistical reporting.
