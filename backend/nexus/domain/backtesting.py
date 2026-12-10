@@ -88,11 +88,7 @@ def evaluate_signal_path(
         raise ValueError("Backtest candles must be strictly after the decision candle")
     if signal.expires_at.second != 0 or signal.expires_at.microsecond != 0:
         raise ValueError("Backtest expiry must align to a one-minute candle boundary")
-    expiry_candles = tuple(candle for candle in ordered if candle.timestamp >= signal.expires_at)
-    if not expiry_candles:
-        raise ValueError("Backtest path does not contain the signal expiry candle")
-    expiry_candle = expiry_candles[0]
-    path = tuple(candle for candle in ordered if candle.timestamp <= expiry_candle.timestamp)
+    path = tuple(candle for candle in ordered if candle.timestamp <= signal.expires_at)
     if not path:
         return None
     expected_first = signal.based_on_candle_at + timedelta(minutes=1)
@@ -109,42 +105,41 @@ def evaluate_signal_path(
         return None
     entry_candle = eligible[0]
     entry_price = entry_candle.open
+    exit_price: float | None = None
+    exit_time: datetime | None = None
+    reason: str | None = None
     if signal.direction == "LONG":
         if entry_price <= signal.stop:
             return None  # Setup was invalidated before a valid entry was available.
-        elif entry_price >= signal.target_1:
+        if entry_price >= signal.target_1:
             return None  # The target was already passed before a valid entry could occur.
-        else:
-            exit_price, exit_time, reason = (
-                expiry_candle.open,
-                expiry_candle.timestamp,
-                "EXPIRY",
-            )
-            for candle in eligible:
-                if candle.low <= signal.stop:
-                    exit_price, exit_time, reason = signal.stop, candle.timestamp + timedelta(minutes=1), "STOP"
-                    break
-                if candle.high >= signal.target_1:
-                    exit_price, exit_time, reason = signal.target_1, candle.timestamp + timedelta(minutes=1), "TARGET_1"
-                    break
+        for candle in eligible:
+            if candle.low <= signal.stop:
+                exit_price, exit_time, reason = signal.stop, candle.timestamp + timedelta(minutes=1), "STOP"
+                break
+            if candle.high >= signal.target_1:
+                exit_price, exit_time, reason = signal.target_1, candle.timestamp + timedelta(minutes=1), "TARGET_1"
+                break
     else:
         if entry_price >= signal.stop:
             return None  # Setup was invalidated before a valid entry was available.
-        elif entry_price <= signal.target_1:
+        if entry_price <= signal.target_1:
             return None  # The target was already passed before a valid entry could occur.
-        else:
-            exit_price, exit_time, reason = (
-                expiry_candle.open,
-                expiry_candle.timestamp,
-                "EXPIRY",
-            )
-            for candle in eligible:
-                if candle.high >= signal.stop:
-                    exit_price, exit_time, reason = signal.stop, candle.timestamp + timedelta(minutes=1), "STOP"
-                    break
-                if candle.low <= signal.target_1:
-                    exit_price, exit_time, reason = signal.target_1, candle.timestamp + timedelta(minutes=1), "TARGET_1"
-                    break
+        for candle in eligible:
+            if candle.high >= signal.stop:
+                exit_price, exit_time, reason = signal.stop, candle.timestamp + timedelta(minutes=1), "STOP"
+                break
+            if candle.low <= signal.target_1:
+                exit_price, exit_time, reason = signal.target_1, candle.timestamp + timedelta(minutes=1), "TARGET_1"
+                break
+    if exit_price is None:
+        expiry_candle = next(
+            (candle for candle in ordered if candle.timestamp == signal.expires_at),
+            None,
+        )
+        if expiry_candle is None:
+            raise ValueError("Backtest path does not contain the signal expiry candle")
+        exit_price, exit_time, reason = expiry_candle.open, expiry_candle.timestamp, "EXPIRY"
 
     sign = 1.0 if signal.direction == "LONG" else -1.0
     gross_bps = sign * (exit_price / entry_price - 1.0) * 10_000
