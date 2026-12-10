@@ -5,6 +5,7 @@ from typing import NoReturn
 import pytest
 
 from nexus.application.market_service import MarketService
+from nexus.domain.indicators import IndicatorSet, calculate_indicators
 from nexus.domain.market_data import Candle, MarketSnapshot
 
 
@@ -70,14 +71,12 @@ def test_binance_is_used_only_after_primary_failure() -> None:
 def test_transient_analysis_failure_retries_same_candle(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    original = __import__(
-        "nexus.application.market_service", fromlist=["calculate_indicators"]
-    ).calculate_indicators
+    original = calculate_indicators
     calls = 0
 
     def fail_once(
         candles: tuple[Candle, ...], book_imbalance: float | None = None
-    ):
+    ) -> IndicatorSet:
         nonlocal calls
         calls += 1
         if calls == 1:
