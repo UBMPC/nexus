@@ -589,3 +589,15 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Verification:** [Frontend run #160](https://github.com/UBMPC/nexus/actions/runs/48417575656) completed successfully. The `build` job passed locked install, UI tests, TypeScript, production build, Playwright/Chromium responsive/keyboard checks and artifact upload. The separate `deploy-staging` job passed branch-head validation, artifact download, strict SSH preparation, rsync publication and HTTPS verification.
 - **Result:** Static frontend-only staging remains available at [https://nexus.ubmpc.com](https://nexus.ubmpc.com). This does not deploy the BTC backend, PostgreSQL, API or exchange feed; it does not merge/accept PR #6 or authorize production.
 - **Remaining:** Backend/API and PostgreSQL staging deployment, API reverse-proxy configuration, live feed verification, end-to-end BTC system soak testing and manual frontend acceptance remain outstanding. See [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
+
+
+### HIST-20261210-008 — Interactive Hyperliquid chart controls
+
+- **Date:** 2026-12-10.
+- **Type/status:** Frontend implementation committed; automated verification and manual parity check pending.
+- **Owner feedback:** The initial chart was fast and visually close to Hyperliquid but lacked its interactivity, timeframe choices, panning and zooming. Owner directed that the chart be made interactive before continuing the main BTC intelligence objective.
+- **Implemented:** Expanded timeframe selector (1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 8h, 12h, 1d, 3d, 1w, 1M); drag-to-pan; wheel zoom; crosshair; UTC time and price axes; reset view; touch-friendly pointer handling. WebSocket status now waits for a valid candle update before displaying LIVE.
+- **Data policy:** Public comparison chart remains Hyperliquid BTC perpetual only. It does not use Binance data or the backend failover adapter.
+- **Commits:** chart component `d1fbf390dcc703dfd2b81638e521099cbe0de000`; chart CSS `c7806e2b0365ec01c12c1da9d1f074f2a55ebfd5`.
+- **Not claimed:** CI, browser interaction, live chart accuracy, historical pagination beyond 500 loaded candles and exact parity with Hyperliquid have not yet been verified for this revision.
+- **Next:** Verify this frontend revision, then continue the integrated BTC intelligence system through ingestion, persistence, analysis, signal lifecycle, risk veto, API, frontend integration and staging soak. No live order execution.
