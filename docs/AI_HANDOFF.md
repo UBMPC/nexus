@@ -215,3 +215,12 @@ The original loopback/SSH-tunnel preview was superseded by the owner-approved pu
 
 
 > **Public chart preview (2026-12-10):** The deployed sign-in screen includes a read-only **VIEW PUBLIC BTC CHART PREVIEW** route so the Hyperliquid BTC perpetual chart can be inspected without an access key. Automated browser verification confirmed that the preview opens and returns to sign-in. The private Nexus workspace remains behind authentication; no access key has been issued or configured because the backend auth service is not yet deployed. This does not expose private workspace functions or enable trading. Live chart parity/timing still requires manual comparison against Hyperliquid.
+
+
+### Current work update — interactive BTC chart
+
+- Updated the public Hyperliquid BTC perpetual chart with 14 native intervals, pointer panning, wheel zoom, crosshair, price/time axes and reset controls. Socket connection is not labelled LIVE until a valid candle message arrives.
+- Chart is still a direct read-only comparison component, not the backend signal feed. It is Hyperliquid-only; do not route it through Binance fallback.
+- Commit: `d1fbf390dcc703dfd2b81638e521099cbe0de000` (chart component), followed by CSS commit `c7806e2b0365ec01c12c1da9d1f074f2a55ebfd5`.
+- CI and deployed browser verification for these commits are pending. Manual chart parity against Hyperliquid is not complete.
+- Resume end-to-end BTC backend work after the chart verification; do not treat this chart enhancement as completion of the main objective.
