@@ -95,7 +95,11 @@ def evaluate_signal_path(
         if entry_price <= signal.stop:
             exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_STOP"
         elif entry_price >= signal.target_1:
-            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_TARGET"
+            exit_price, exit_time, reason = (
+                entry_price,
+                entry_candle.timestamp,
+                "GAP_THROUGH_TARGET",
+            )
         else:
             exit_price, exit_time, reason = (
                 eligible[-1].close,
