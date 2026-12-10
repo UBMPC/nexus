@@ -726,3 +726,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Outputs:** Source/time provenance, candle/book counts, decision and book coverage, no-trade/risk/censored counters, sequential summary and per-trade bps results.
 - **Safety:** Historical-replay-only; no live orders. Response discloses no portfolio equity curve and no reconstructed historical funding schedule.
 - **Status:** Route tests and CI verification pending.
+
+
+### HIST-20261211-001 — Production replay funnel accounting
+- **Date:** 2026-12-11.
+- **Change:** Split candles suppressed while a prior simulated position remains open from actual production-signal decisions. Added explicit count for risk-approved setups that do not achieve a valid entry. End-of-dataset censoring remains separate.
+- **Reason:** Previously `decisions` incremented before the open-position guard, so the reported decision count included candles where the strategy was never invoked. This made coverage/funnel denominators misleading.
+- **Tests:** Added a risk-approved directional replay case that verifies three sequential stop-first trades, three suppressed opportunities, four actual strategy evaluations and one censored final setup on a controlled fixture.
+- **Commits:** implementation 923941e3dbd21e8815e285c2d0ab7524d8b4e463; tests 442a67d7ce7978e5a6af6d8d0980974de13c2305.
+- **Verification:** CI for this change is pending; test expectations are not represented as executed results.
