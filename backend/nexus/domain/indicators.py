@@ -81,7 +81,10 @@ def atr(candles: tuple[Candle, ...], period: int = 14) -> float:
 
 
 def resample_candles(candles: tuple[Candle, ...], interval_minutes: int) -> tuple[Candle, ...]:
-    if interval_minutes <= 1:
+    """Aggregate only fully populated, UTC-aligned one-minute candle buckets."""
+    if interval_minutes < 1:
+        raise ValueError("Resampling interval must be a positive number of minutes")
+    if interval_minutes == 1:
         return candles
     if not candles:
         return ()
@@ -93,7 +96,12 @@ def resample_candles(candles: tuple[Candle, ...], interval_minutes: int) -> tupl
         grouped.setdefault(bucket, []).append(candle)
     result: list[Candle] = []
     for bucket, rows in sorted(grouped.items()):
-        if len(rows) != interval_minutes:
+        expected_timestamps = tuple(
+            datetime.fromtimestamp(bucket + offset * 60, UTC)
+            for offset in range(interval_minutes)
+        )
+        actual_timestamps = tuple(row.timestamp.astimezone(UTC) for row in rows)
+        if actual_timestamps != expected_timestamps:
             continue
         if bucket + interval_seconds > completed_through.timestamp():
             continue
