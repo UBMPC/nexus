@@ -324,3 +324,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 ## Latest BTC research implementation note — 2026-12-10
 The causal backtest evaluator now rejects eligible one-minute paths with a missing first post-decision candle or internal one-minute gaps, rather than simulating through unknown price intervals. Regression tests were added for both cases. CI for this exact change is not yet verified. Next critical integration constraint: the production signal currently requires order-book imbalance, but historical OHLCV does not contain historical order-book state. A production-faithful replay must obtain timestamped historical book data or explicitly research and version a separately specified OHLCV-only setup; it must not fabricate book imbalance or silently bypass the production gate.
+
+Replay-level validation now rejects a missing one-minute candle anywhere in the input series, even if the strategy emits no signal around the gap. This prevents a gap from escaping detection merely because no trade happened to be open. Regression coverage added; latest-head CI remains pending.
