@@ -119,7 +119,11 @@ def evaluate_signal_path(
         elif entry_price <= signal.target_1:
             exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_TARGET"
         else:
-            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "EXPIRY"
+            exit_price, exit_time, reason = (
+                eligible[-1].close,
+                eligible[-1].timestamp,
+                "EXPIRY",
+            )
             for candle in eligible:
                 if candle.high >= signal.stop:
                     exit_price, exit_time, reason = signal.stop, candle.timestamp, "STOP"
@@ -196,3 +200,52 @@ def summarize_sequential_trades(trades: tuple[BacktestTrade, ...]) -> BacktestSu
         profit_factor=gross_profit / gross_loss if gross_loss > 0 else None,
         max_drawdown_bps=max_drawdown,
     )
+
+
+
+def replay_signal_series(
+    candles: tuple[Candle, ...],
+    signal_factory: Callable[[tuple[Candle, ...]], TradingSignal | None],
+    costs: ExecutionCostModel,
+) -> tuple[BacktestTrade, ...]:
+    """Replay a caller-supplied causal signal factory over an ordered candle series.
+
+    The factory receives only the history available through the current decision
+    candle. This function deliberately does not invent a production feature warm-up
+    policy or risk configuration; callers must provide the same validated signal
+    and risk policy intended for evaluation.
+    """
+    from collections.abc import Callable
+
+    factory = signal_factory
+    if not callable(factory):
+        raise TypeError("signal_factory must be callable")
+    typed_factory: Callable[[tuple[Candle, ...]], TradingSignal | None] = factory
+    if not candles:
+        return ()
+    for candle in candles:
+        candle.validate()
+    if any(
+        current.timestamp <= previous.timestamp
+        for previous, current in zip(candles, candles[1:], strict=False)
+    ):
+        raise ValueError("Replay candles must be strictly increasing")
+    results: list[BacktestTrade] = []
+    for index in range(len(candles) - 1):
+        history = candles[: index + 1]
+        signal = typed_factory(history)
+        if signal is None or signal.direction == "NO_TRADE":
+            continue
+        if signal.based_on_candle_at != history[-1].timestamp:
+            raise ValueError("Signal decision timestamp must match the latest available candle")
+        future = tuple(
+            candle
+            for candle in candles[index + 1 :]
+            if candle.timestamp <= signal.expires_at
+        )
+        if not future:
+            continue
+        result = evaluate_signal_path(signal, future, costs)
+        if result is not None:
+            results.append(result)
+    return tuple(results)
