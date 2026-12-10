@@ -4,6 +4,7 @@ import {
   nexusApi,
   type MarketSnapshot,
   type MarketStatus,
+  type PaperTrading,
   type RiskConfig,
   type RiskConfigInput,
   type TradingSignal,
@@ -56,6 +57,7 @@ function App() {
   const [marketSnapshot, setMarketSnapshot] = useState<MarketSnapshot | null>(null);
   const [latestSignal, setLatestSignal] = useState<TradingSignal | null>(null);
   const [riskConfig, setRiskConfig] = useState<RiskConfig | null>(null);
+  const [paperTrading, setPaperTrading] = useState<PaperTrading | null>(null);
   const [apiError, setApiError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -76,11 +78,12 @@ function App() {
     let activeEffect = true;
     const refresh = async () => {
       setRefreshing(true);
-      const [statusResult, snapshotResult, signalResult, riskResult] = await Promise.allSettled([
+      const [statusResult, snapshotResult, signalResult, riskResult, paperResult] = await Promise.allSettled([
         nexusApi.marketStatus(),
         nexusApi.marketSnapshot(),
         nexusApi.latestSignal(),
         nexusApi.riskConfig(),
+        nexusApi.paperTrading(),
       ]);
       if (!activeEffect) return;
       if (statusResult.status === "fulfilled") setMarketStatus(statusResult.value);
@@ -91,7 +94,9 @@ function App() {
       else setLatestSignal(null);
       if (riskResult.status === "fulfilled") setRiskConfig(riskResult.value);
       else setRiskConfig(null);
-      const errors = [statusResult, snapshotResult, signalResult, riskResult]
+      if (paperResult.status === "fulfilled") setPaperTrading(paperResult.value);
+      else setPaperTrading(null);
+      const errors = [statusResult, snapshotResult, signalResult, riskResult, paperResult]
         .filter((result): result is PromiseRejectedResult => result.status === "rejected")
         .map((result) => result.reason instanceof Error ? result.reason.message : "Service unavailable");
       setApiError(errors.length ? errors[0] : "");
@@ -183,6 +188,7 @@ function App() {
     setMarketSnapshot(null);
     setLatestSignal(null);
     setRiskConfig(null);
+    setPaperTrading(null);
     setAuthState("unauthenticated");
   };
 
@@ -251,7 +257,7 @@ function App() {
         <main className="content" id="main-content" tabIndex={-1}>
           {notificationsOpen ? <NotificationsPage /> : active === "Overview"
             ? <OverviewPage onNavigate={navigate} snapshot={marketSnapshot} status={marketStatus} signal={latestSignal} apiError={apiError} refreshing={refreshing} />
-            : <SectionPage section={active} snapshot={marketSnapshot} status={marketStatus} signal={latestSignal} riskConfig={riskConfig} onSaveRisk={handleRiskSave} apiError={apiError} />}
+            : <SectionPage section={active} snapshot={marketSnapshot} status={marketStatus} signal={latestSignal} riskConfig={riskConfig} paperTrading={paperTrading} onSaveRisk={handleRiskSave} apiError={apiError} />}
         </main>
         <footer className="footer"><span>UBMPC NEXUS</span><span>PHASE 1.1 · FOUNDATION BUILD</span><span>ALL TIMES UTC</span></footer>
       </div>
@@ -358,13 +364,14 @@ function OverviewPage({
 }
 
 function SectionPage({
-  section, snapshot, status, signal, riskConfig, onSaveRisk, apiError,
+  section, snapshot, status, signal, riskConfig, paperTrading, onSaveRisk, apiError,
 }: {
   section: Section;
   snapshot: MarketSnapshot | null;
   status: MarketStatus | null;
   signal: TradingSignal | null;
   riskConfig: RiskConfig | null;
+  paperTrading: PaperTrading | null;
   onSaveRisk: (config: RiskConfigInput) => Promise<void>;
   apiError: string;
 }) {
@@ -375,6 +382,9 @@ function SectionPage({
   if (section === "Signals" && snapshot) {
     return <><PageHeading eyebrow="BTC OPPORTUNITY ENGINE" title="Signals" description="Signals are generated only from the active validated venue. Risk approval is independent and fails closed." />{signal ? <SignalCard signal={signal} /> : <div className="empty-service">{apiError || "No signal analysis is available yet."}</div>}</>;
   }
+  if (section === "Performance") {
+    return <PerformancePage data={paperTrading} error={apiError} />;
+  }
   if (section === "Risk Centre") {
     return <RiskCentrePage config={riskConfig} onSave={onSaveRisk} />;
   }
@@ -382,6 +392,27 @@ function SectionPage({
     return <><PageHeading eyebrow="SYSTEM CONFIGURATION" title="Settings" description="Runtime health and the BTC market-source hierarchy." /><div className="settings-grid"><div><span>PRIMARY SOURCE</span><strong>Hyperliquid BTC-USDC</strong><small>Authoritative while healthy</small></div><div><span>FALLBACK SOURCE</span><strong>Binance BTCUSDC</strong><small>Fallback only; market type must match the selected instrument</small></div><div><span>ACTIVE SOURCE</span><strong>{sourceLabel(status?.active_source)}</strong><small>{status?.fallback_active ? "Failover active" : "Primary preferred"}</small></div><div><span>DATABASE</span><strong>{status?.persistence_healthy ? "HEALTHY" : "NOT VERIFIED"}</strong><small>{status?.persistence_error || "PostgreSQL candle, quote and signal storage"}</small></div><div><span>RISK VETO</span><strong>{status?.risk_configured ? "CONFIGURED" : "FAIL-CLOSED"}</strong><small>Manual account capital and exposure limits</small></div><div><span>HYPERLIQUID STREAM</span><strong>{status?.websocket_connected ? "LIVE" : "REST RECOVERY"}</strong><small>{status?.websocket_last_error || "WebSocket connection status"}</small></div><div><span>LAST POLL ERROR</span><strong>{status?.last_poll_error || "None"}</strong><small>Feed request and fallback diagnostics</small></div></div>{apiError && <p className="service-warning">{apiError}</p>}</>;
   }
   return <div className="placeholder-wrap"><div className="placeholder-icon" aria-hidden="true">{item.icon}</div><PageHeading eyebrow="NEXUS WORKSPACE" title={section} description={item.description} /><div className="placeholder-card"><div className="placeholder-status"><span className="status-dot amber" />WORK IN PROGRESS</div><h2>This workspace is being prepared.</h2><p>The interface is part of the complete Nexus Terminal. Its underlying functionality will be enabled only when its approved implementation, data sources and verification requirements are complete.</p><div className="placeholder-divider" /><div className="placeholder-foot"><span>CAPABILITY STATUS</span><strong>NOT OPERATIONAL</strong></div></div></div>;
+}
+
+function PerformancePage({ data, error }: { data: PaperTrading | null; error: string }) {
+  if (!data) {
+    return <><PageHeading eyebrow="SIMULATED BTC TRACK RECORD" title="Performance" description="Only risk-approved signals are simulated. No exchange orders are sent." /><div className="empty-service">{error || "Waiting for paper-trading service data."}</div></>;
+  }
+  const { summary, trades } = data;
+  return <><PageHeading eyebrow="SIMULATED BTC TRACK RECORD" title="Performance" description="Paper trading only. These results are simulated from completed candles and are not live account PnL." />
+    <div className="market-metrics paper-metrics">
+      <div><span>GROSS REALISED PNL</span><strong>{summary.gross_pnl.toFixed(2)} USDC</strong></div>
+      <div><span>CLOSED TRADES</span><strong>{summary.closed_trades}</strong></div>
+      <div><span>WIN RATE</span><strong>{summary.win_rate === null ? "—" : (summary.win_rate * 100).toFixed(1) + "%"}</strong></div>
+      <div><span>OPEN</span><strong>{summary.open_trades}</strong></div>
+      <div><span>SUSPENDED</span><strong>{summary.suspended_trades}</strong></div>
+      <div><span>WINS / LOSSES</span><strong>{summary.winning_trades} / {summary.losing_trades}</strong></div>
+    </div>
+    <div className="paper-trade-panel"><div className="section-title-row"><div><div className="eyebrow">AUDITABLE SIMULATIONS</div><h2>Paper trade history</h2></div><span className="signal-status">SIMULATED ONLY</span></div>
+      {trades.length ? <div className="paper-trade-table-wrap"><table className="paper-trade-table"><thead><tr><th>Opened</th><th>Venue</th><th>Side</th><th>Status</th><th>Entry</th><th>Exit</th><th>Gross PnL</th></tr></thead><tbody>{trades.map((trade) => <tr key={trade.id}><td>{new Date(trade.opened_at).toLocaleString()}</td><td>{trade.source.toUpperCase()}</td><td>{trade.direction}</td><td>{trade.status}</td><td>{formatPrice(trade.entry_price)}</td><td>{trade.exit_price === null ? "—" : formatPrice(trade.exit_price)}</td><td>{trade.gross_pnl === null ? "—" : trade.gross_pnl.toFixed(2) + " USDC"}</td></tr>)}</tbody></table></div> : <p className="empty-service">No risk-approved signals have opened a paper trade yet.</p>}
+    </div>
+    <p className="hl-chart-disclaimer">Simulation assumptions: completed 1m candles; stop-loss takes priority if stop and target are touched in the same candle; venue changes suspend open simulations rather than mixing prices. Gross PnL excludes fees, funding and slippage.</p>
+  </>;
 }
 
 function SignalCard({ signal }: { signal: TradingSignal }) {
