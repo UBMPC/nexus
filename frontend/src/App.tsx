@@ -298,7 +298,7 @@ export function LoginPage({ onLogin, error, onShowChart }: { onLogin: (password:
 export function PublicChartPreview({ onBack }: { onBack: () => void }) {
   return <main className="public-chart-preview">
     <header className="public-preview-header">
-      <div className="brand"><div className="brand-mark">N</div><div><div className="brand-name">NEXUS</div><div className="brand-sub">PUBLIC MARKET PREVIEW</div></div></div>
+      <div className="brand"><img className="brand-mark" src="/nexus-logo.webp" alt="Nexus logo" /><div><div className="brand-name">NEXUS</div><div className="brand-sub">PUBLIC MARKET PREVIEW</div></div></div>
       <button type="button" className="secondary-button" onClick={onBack}>BACK TO SIGN IN</button>
     </header>
     <div className="public-preview-content">
