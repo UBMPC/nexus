@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from typing import Protocol
 
 from nexus.domain.indicators import calculate_indicators
-from nexus.domain.market_data import FeedStatus, MarketSnapshot
+from nexus.domain.market_data import INSTRUMENT, FeedStatus, MarketSnapshot
 from nexus.domain.risk import RiskConfig, RiskDecision, evaluate_risk
 from nexus.domain.signals import SignalStatus, TradingSignal, generate_signal
 from nexus.infrastructure.market_data.source_manager import SourceManager
@@ -24,6 +24,8 @@ class MarketRepositoryPort(Protocol):
     def create_paper_trade(self, signal: TradingSignal, risk: RiskDecision) -> None: ...
 
     def update_paper_trades(self, snapshot: MarketSnapshot) -> None: ...
+
+    def suspend_open_paper_trades(self, instrument: str) -> None: ...
 
 
 class SnapshotAdapter(Protocol):
@@ -85,6 +87,15 @@ class MarketService:
                 )[:500]
                 current = self.current_snapshot()
                 await self._refresh_signal_lifecycle(current)
+                if self.repository is not None:
+                    try:
+                        await asyncio.to_thread(self.repository.suspend_open_paper_trades, INSTRUMENT)
+                        self._paper_trade_persistence_healthy = True
+                        self._update_persistence_health()
+                    except Exception as persistence_exc:  # noqa: BLE001
+                        self._paper_trade_persistence_healthy = False
+                        self.persistence_healthy = False
+                        self.persistence_error = f"Paper-trade suspension: {type(persistence_exc).__name__}: {persistence_exc}"[:300]
                 return current
 
             await self._process_snapshot(fallback_snapshot)
