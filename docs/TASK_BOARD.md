@@ -212,3 +212,17 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - The chart continues to read only Hyperliquid BTC perpetual native candles; no Binance blending or fallback is used in the comparison preview.
 - Pending CI/browser verification and manual check against Hyperliquid's chart for each selected interval. Current loaded history is capped at 500 candles; deeper server-side historical pagination remains a follow-up if needed.
 - Continue the MOBE-authorized BTC system workstream without pausing at this UI milestone. Remaining core blockers include confirmed instrument mapping in canonical docs, WebSocket-first backend ingestion/recovery, news/catalyst and paper-trading workflow, and staging deployment/soak verification.
+
+## BTC intelligence implementation — 2026-12-10 update
+
+| ID | Task | Current status | Acceptance evidence |
+|---|---|---|---|
+| BTC-CHART-02 | Interactive Hyperliquid chart | Implemented; PR browser CI passed; staging deployment and owner parity acceptance pending | 14 native intervals (1m–1M), pointer pan, wheel zoom, crosshair/OHLC, price/time axes, reset. Browser check covers interval selection, wheel event and reset. Hyperliquid-only preview; 500-candle loaded-history cap remains. |
+| BTC-PAPER-01 | Risk-gated simulated trade lifecycle | Implemented; backend CI verified; live staging acceptance pending | Auto-open only from risk-approved ACTIVE signals; one open/suspended position per account/instrument; completed 1m candle exits; conservative stop-first resolution; source-bound suspension/resumption; no live orders. |
+| BTC-PAPER-02 | Persist paper trade history and account-scoped summary | Implemented; migration/integration test passed | Migration 0002_paper_trading; authenticated GET /api/v1/paper-trading; active-account-filtered trade history and gross-PnL/win-rate counts. |
+| BTC-PAPER-03 | Performance workspace | Implemented in frontend; frontend CI passed; staging deployment pending | Summary metrics and trade-history table; explicit simulation assumptions and no-live-order disclosure. |
+| BTC-CORE-REMAINING | Complete operational BTC intelligence system | In Progress | Remaining: backend staging deployment, live source/failover validation, signal and risk acceptance, live soak, news/catalyst ingestion and final end-to-end operational verification. |
+
+**Paper simulation assumptions:** Gross PnL only; fees, funding and slippage are excluded. A completed candle that touches both stop and TP1 is treated as a stop-loss. Simulated positions are not evaluated on a different venue. When no validated feed is available, open simulations are suspended. No automatic or manual live order endpoint exists.
+
+**Verification:** Python CI #745 passed on 18d718a07688f96075b8b80f7d0bfbd3b6504ca6: PostgreSQL migrations/schema, Ruff, strict mypy, 33 tests and pip-audit. Frontend CI #344 passed tests, production build and browser checks. Both were PR checks; current-head staging deployment remains pending.
