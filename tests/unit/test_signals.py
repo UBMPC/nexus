@@ -108,3 +108,13 @@ def test_heuristic_score_never_exceeds_its_displayed_scale() -> None:
 
     assert signal.quality_score == 100
     assert 0 <= signal.quality_score <= 100
+
+
+def test_low_relative_volume_vetoes_an_otherwise_aligned_setup() -> None:
+    indicators = replace(indicator_set(), volume_ratio=0.79)
+
+    signal = generate_signal(market_snapshot(), indicators)
+
+    assert signal.direction == "NO_TRADE"
+    assert signal.entry is None
+    assert any("Volume is below 80%" in reason and "withheld" in reason for reason in signal.rationale)
