@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from itertools import pairwise
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from math import isfinite
@@ -78,7 +79,7 @@ def evaluate_signal_path(
         raise ValueError("Candle timestamps must be timezone-aware")
     if any(
         current.timestamp <= previous.timestamp
-        for previous, current in zip(ordered, ordered[1:], strict=False)
+        for previous, current in pairwise(ordered)
     ):
         raise ValueError("Future candle timestamps must be strictly increasing")
     for candle in ordered:
@@ -93,7 +94,7 @@ def evaluate_signal_path(
         raise ValueError("Backtest path has a missing first post-decision one-minute candle")
     if any(
         (current.timestamp - previous.timestamp).total_seconds() != 60
-        for previous, current in zip(eligible, eligible[1:], strict=False)
+        for previous, current in pairwise(eligible)
     ):
         raise ValueError("Backtest path contains a missing one-minute candle")
 
@@ -176,7 +177,7 @@ def summarize_sequential_trades(trades: tuple[BacktestTrade, ...]) -> BacktestSu
     ordered = tuple(sorted(trades, key=lambda trade: trade.entry_time))
     if ordered != trades:
         raise ValueError("Backtest trades must be supplied in entry-time order")
-    for previous, current in zip(ordered, ordered[1:], strict=False):
+    for previous, current in pairwise(ordered):
         if previous.exit_time > current.entry_time:
             raise ValueError("Overlapping trades require portfolio-level accounting")
     returns = tuple(trade.net_return_bps for trade in ordered)
@@ -225,12 +226,12 @@ def replay_signal_series(
         candle.validate()
     if any(
         current.timestamp <= previous.timestamp
-        for previous, current in zip(candles, candles[1:], strict=False)
+        for previous, current in pairwise(candles)
     ):
         raise ValueError("Replay candles must be strictly increasing")
     if any(
         (current.timestamp - previous.timestamp).total_seconds() != 60
-        for previous, current in zip(candles, candles[1:], strict=False)
+        for previous, current in pairwise(candles)
     ):
         raise ValueError("Replay history contains a missing one-minute candle")
     results: list[BacktestTrade] = []
