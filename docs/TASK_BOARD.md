@@ -256,3 +256,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Added dedicated `tests/unit/test_signals.py` coverage for both directional paths, stop/target ordering, missing higher-timeframe confirmation and malformed feature values.
 - Frontend now explicitly calls the existing score an **uncalibrated heuristic** and states that it is not a win probability. The API field remains backward-compatible; it is not reinterpreted as confidence.
 - Verification for these latest commits is pending; do not infer CI success from earlier runs.
+
+
+### Heuristic score scale correction — 2026-12-10
+The additive score's previous maximum could reach 105 despite being displayed on a 0–100 scale. Its baseline was adjusted so the defined maximum is exactly 100, and a regression test asserts the maximum-case score is 100 and the range remains bounded. This remains an uncalibrated evidence heuristic, not a probability or edge estimate. Commit: `d317a8bd2aff112e2a037359fd22ba289e9f153a`; regression test: `e3a8afd6326403929f85ee967122a8425ba45851`.
