@@ -318,5 +318,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 ### Backtesting replay extension
 - Added `replay_signal_series`: signal factory receives only candle history through each decision candle; signal timestamp must match the final candle in that history.
 - Replay evaluates only later candles through expiry and suppresses new signals while a prior simulated position remains open.
-- Entries are skipped if the next open has already crossed the target (missed fill); gap-through-stop is conservatively exited at the opening price.
+- Entries are skipped if the next open has already crossed either stop or target; the setup is invalidated/missed before entry rather than fabricating a fill.
 - The production feature/snapshot/signal/risk pipeline is not yet wired into this harness. Caller-supplied factory must enforce warm-up and risk approval. CI remains unverified for this commit series.
