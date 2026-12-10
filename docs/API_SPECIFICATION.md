@@ -34,3 +34,13 @@ This document defines API boundaries for Phase 1.1. It does not claim endpoints 
 
 ## Implementation gate
 Before API integration, publish exact schemas, status/error semantics, auth policy and tests. This document is a design contract, not evidence of implementation.
+
+## Implemented BTC paper-trading endpoint — 2026-12-10
+
+| Method/path | Authentication | Purpose | Status |
+|---|---|---|---|
+| GET /api/v1/paper-trading?limit=100 | Required session/Bearer token | Returns the active account's paper-trade summary, recent trade rows, execution mode and explicit simulation assumptions. limit is 1–500. | Implemented; backend CI verified; staging deployment pending |
+
+Response includes account_id, summary (total_trades, open_trades, suspended_trades, closed_trades, wins/losses, win rate, gross PnL, fees/funding inclusion flags), trades, execution_mode SIMULATED_ONLY, and assumptions.
+
+Paper-trading lifecycle is backend-driven and not an order API. Only risk-approved ACTIVE directional signals create simulated positions. Trades are scoped to the selected account and source venue. A source change or total feed loss suspends a position; it is evaluated only against its original venue's completed 1m candles. If stop and TP1 are both crossed in one candle, stop is assumed first. Gross PnL excludes fees, funding and slippage. No endpoint places, cancels or modifies real exchange orders.
