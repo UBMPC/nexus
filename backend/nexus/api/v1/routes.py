@@ -273,8 +273,9 @@ def paper_trading(
     if repository is None:
         raise HTTPException(status_code=503, detail="Paper-trading storage is unavailable")
     return {
-        "summary": repository.paper_performance(),
-        "trades": repository.recent_paper_trades(limit),
+        "account_id": request.app.state.active_account_id,
+        "summary": repository.paper_performance(request.app.state.active_account_id),
+        "trades": repository.recent_paper_trades(limit, request.app.state.active_account_id),
         "execution_mode": "SIMULATED_ONLY",
         "assumptions": [
             "One open or suspended paper position at a time.",
