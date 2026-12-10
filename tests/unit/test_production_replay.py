@@ -113,7 +113,9 @@ def test_production_replay_does_not_use_future_order_book_observation() -> None:
     assert result.decisions_with_book < result.decisions
 
 
-def test_production_replay_applies_manual_risk_configuration(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_production_replay_applies_manual_risk_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from nexus.domain.signals import TradingSignal
 
     candle_rows = candles(337)

@@ -136,10 +136,18 @@ def evaluate_signal_path(
             return None  # The target was already passed before a valid entry could occur.
         for candle in eligible:
             if candle.high >= signal.stop:
-                exit_price, exit_time, reason = signal.stop, candle.timestamp + timedelta(minutes=1), "STOP"
+                exit_price, exit_time, reason = (
+                    signal.stop,
+                    candle.timestamp + timedelta(minutes=1),
+                    "STOP",
+                )
                 break
             if candle.low <= signal.target_1:
-                exit_price, exit_time, reason = signal.target_1, candle.timestamp + timedelta(minutes=1), "TARGET_1"
+                exit_price, exit_time, reason = (
+                    signal.target_1,
+                    candle.timestamp + timedelta(minutes=1),
+                    "TARGET_1",
+                )
                 break
     if exit_price is None:
         expiry_candle = next(
