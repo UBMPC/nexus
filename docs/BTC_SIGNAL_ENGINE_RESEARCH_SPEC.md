@@ -1,0 +1,110 @@
+# BTC Signal Engine — Quantitative Research and Acceptance Specification
+
+**Status:** Required engineering specification; not evidence that the current signal engine meets these standards.  
+**Scope:** Initial BTC perpetual intelligence workflow only.  
+**Primary venue:** Hyperliquid BTC perpetual (`BTC`).  
+**Fallback:** Binance USDⓈ-M BTCUSDC perpetual only, activated under the existing source-manager rules. Never BTCUSDT, spot, or silently blended venue data.
+
+## 1. Core principle
+
+A signal is a falsifiable, time-stamped hypothesis with explicit entry, invalidation, exit logic, provenance and uncertainty. It is not a promise or a prediction presented as certainty. The system must prefer NO TRADE to manufacturing an opportunity.
+
+The current implementation's `quality_score` is a heuristic score. It is **not** a win probability, calibrated confidence, expected return or proof of an edge. Do not label it as such in the UI, API, logs or documentation.
+
+## 2. Separate the pipeline into independently testable stages
+
+1. **Data eligibility:** venue identity, instrument identity, timestamps, candle completeness, gaps, duplicate/out-of-order events, feed freshness, book validity and source continuity.
+2. **Feature calculation:** deterministic, causal features computed only from information available at decision time. Preserve feature timestamps and source provenance.
+3. **Regime classification:** trend, range, transition and high-volatility/unstable states, with an explicit UNKNOWN/INSUFFICIENT_DATA outcome. Regime boundaries must be tested for stability, not selected only because they fit one sample.
+4. **Setup detection:** independently defined long/short setup families. Each setup must state the market hypothesis, required evidence, invalidation, holding horizon and conditions under which it is disabled.
+5. **Trade construction:** executable entry assumptions, stop placement, targets, risk/reward after estimated fees, slippage and funding. Reject geometrically invalid or uneconomic trades.
+6. **Risk veto:** independent of the signal score. Missing account configuration, stale data, excessive exposure, invalid sizing, or violated risk limits must veto entry.
+7. **Lifecycle and outcome attribution:** immutable signal snapshot, status transitions, venue, feature values, model/strategy version, decision timestamp, subsequent price path, costs and final outcome.
+8. **Evaluation and monitoring:** rolling and regime-conditioned performance, calibration, drift and data-quality monitoring. Degradation must reduce eligibility or disable a setup; it must not silently retrain itself.
+
+## 3. Feature families (avoid double-counting correlated evidence)
+
+Candidate families to research, not an instruction to add every indicator:
+
+- Price/trend: returns and slopes over multiple horizons, EMA separation normalized by ATR, trend persistence.
+- Momentum: RSI and rate-of-change; treat related oscillators as correlated evidence rather than independent votes.
+- Volatility: ATR, realized volatility, volatility expansion/contraction and shock detection.
+- Market structure: confirmed swing points, break/reclaim, range location, distance to structure normalized by volatility.
+- Volume/flow: relative volume, aggressor-side trade flow and cumulative delta only when source data is reliable.
+- Liquidity: spread, depth, depth imbalance and short-horizon book changes; account for spoofable/cancelled liquidity and snapshot sampling.
+- Derivatives: funding, open interest, mark/oracle basis and liquidation metrics only when the exact venue/instrument semantics and timestamps are verified.
+- Context: news/catalysts and cross-market context with source, publication time, ingestion time, relevance and confidence. Do not let unverified headlines directly create an entry.
+
+Each feature must document its formula, units, input source, lookback, warm-up, missing-data behavior, update cadence and whether it uses completed or forming candles. No feature may use future information.
+
+## 4. Mathematical and statistical standards
+
+- Use causally correct indicator definitions and explicitly document variants (for example, Wilder RSI versus simple-window RSI).
+- Normalize price-distance features by ATR or another justified volatility scale where appropriate.
+- Do not treat multiple correlated indicators as independent confirmation.
+- Keep heuristic evidence score separate from calibrated probability and expected value.
+- Calibrate probabilities only on chronologically held-out predictions; report reliability diagrams/Brier score or log loss, sample counts and uncertainty intervals.
+- Estimate expected value net of realistic fees, spread, slippage and funding. Model costs conservatively and test sensitivity to worse-than-baseline execution.
+- Include uncertainty intervals and sample size. Small samples must remain explicitly inconclusive.
+- Use block/bootstrap or other dependence-aware methods where appropriate; trades and candles are not independent observations.
+- Avoid selecting thresholds on the final test set. Record all strategy/parameter versions and experiment decisions.
+
+## 5. Backtest and validation protocol
+
+- Build an event-driven, chronological simulator using the same signal, risk and lifecycle code paths as paper trading wherever possible.
+- Enforce decision-time availability: completed candles only unless a separately specified intrabar model is used. Never fill at a price that was unknowable at the decision timestamp.
+- Model maker/taker fees according to the assumed execution type, bid/ask spread, slippage, funding timestamps/payments and latency sensitivity. State every assumption.
+- Resolve stop/target collisions conservatively using intrabar data where available; otherwise use an explicitly conservative rule.
+- Use chronological train/validation/test partitions, walk-forward evaluation and a final untouched holdout. Purge/embargo overlapping label horizons where required.
+- Include bull, bear, sideways, high-volatility, low-liquidity and transition regimes; test both long and short independently.
+- Compare against simple baselines and a no-trade baseline. Report trade count, coverage, expectancy, profit factor, win rate, average win/loss, maximum drawdown, exposure/time-in-market, turnover, Sharpe/Sortino with caveats, and per-regime/per-setup breakdowns.
+- Test robustness to parameter perturbations, delayed data, missing events, wider costs and venue failover. Reject fragile parameter peaks.
+- Preserve reproducible datasets, data checksums/version, code commit, configuration and report for every run.
+
+## 6. Minimum evidence before any strategy is described as having an edge
+
+A setup cannot be called profitable or production-ready from a single backtest or win rate. Acceptance requires:
+
+- No known look-ahead, leakage, survivorship or execution-model defects.
+- Adequate out-of-sample trade count and precision for the claimed conclusion; report uncertainty rather than inventing a universal minimum.
+- Positive net expectancy after conservative costs across the untouched test and walk-forward windows, not only in-sample.
+- Drawdown and tail loss within explicit owner-approved risk limits.
+- Results not dependent on one narrow date range, one market regime or one parameter value.
+- Paper-trading forward results that are consistent with the research assumptions, with discrepancies explained.
+- Independent adversarial review of code, mathematics, data and test methodology; resolve material findings and rerun affected tests.
+
+No finite test guarantees future profitability. If evidence is weak, the correct output is “unvalidated” or “NO TRADE”, not a stronger confidence label.
+
+## 7. Signal record and user-facing explanation
+
+Every emitted signal should retain:
+- Unique signal ID, instrument, venue, source status and exact decision timestamp.
+- Strategy/model version and feature snapshot with feature timestamps.
+- Setup family, direction, entry assumptions, stop, targets, expiry and explicit invalidation.
+- Evidence for and against the setup, missing/weak evidence and regime.
+- Heuristic score clearly named as such until calibrated.
+- Risk decision, sizing inputs, veto reasons and account configuration version.
+- Lifecycle transitions and final outcome, including costs and the evaluation horizon.
+
+Do not overwrite the original signal snapshot when later data changes the market view. Emit a new version/signal and link it to the prior one.
+
+## 8. Required tests
+
+- Unit tests for indicator formulas, warm-up, flat/monotonic series, zero volume, missing book, NaN/inf, timestamp boundaries and incomplete resampling buckets.
+- Property/invariant tests: no future data use; no signal on stale/invalid input; long/short symmetry where mathematically expected; stop/target ordering; finite values; deterministic output.
+- Synthetic market paths: trend, range, breakout, failed breakout, volatility shock, gap, illiquid book and conflicting timeframe conditions.
+- Regression tests for every discovered bug and every strategy version.
+- Integration tests proving venue provenance survives ingestion, persistence, API, signal, risk and paper-trade lifecycle without cross-venue candle mixing.
+
+## 9. Release gates
+
+1. **Research-ready:** data and feature correctness tests pass; no claim of profitability.
+2. **Backtest-validated:** walk-forward and untouched holdout reports satisfy documented criteria; still not live-trading authorization.
+3. **Paper-forward validated:** sustained live data and simulated execution show acceptable agreement with research assumptions.
+4. **Owner review:** Claude and Gemini receive the actual code, reproducible test/report package and explicit review questions. Their findings are triaged; material fixes are implemented and retested.
+5. **Operational acceptance:** monitoring, persistence, failover/failback, recovery and end-to-end checks pass.
+6. **Trading authorization:** separate explicit owner authorization is required. This specification does not authorize live orders or production trading.
+
+## 10. Current known gaps
+
+The current engine uses EMA/RSI threshold conjunctions and an arbitrary additive 0–100 score. It has not demonstrated calibrated probabilities, net expectancy, walk-forward performance or out-of-sample profitability. The current signal path also needs dedicated signal-specific tests; existing indicator tests cover only a narrow NO_TRADE range-extreme case. Treat current signals as experimental and non-actionable for real trading until the gates above are met.
