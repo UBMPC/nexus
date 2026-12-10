@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 from typing import Literal
 
 from nexus.domain.market_data import Candle
@@ -54,4 +55,13 @@ def eligible_for_paper_trade(signal: TradingSignal, approved: bool, quantity: fl
         and signal.target_1 is not None
         and signal.stop > 0
         and signal.target_1 > 0
+        and isfinite(quantity)
+        and isfinite(signal.entry)
+        and isfinite(signal.stop)
+        and isfinite(signal.target_1)
+        and (
+            signal.stop < signal.entry < signal.target_1
+            if signal.direction == "LONG"
+            else signal.target_1 < signal.entry < signal.stop
+        )
     )
