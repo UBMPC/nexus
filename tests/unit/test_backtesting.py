@@ -246,8 +246,8 @@ def test_replay_factory_receives_only_history_available_at_decision_time() -> No
 def test_replay_rejects_signal_timestamp_not_matching_decision_candle() -> None:
     candles = tuple(candle(minute, 100.0, 101.0, 99.0, 100.0) for minute in range(3))
 
-    def factory(history: tuple[Candle, ...]) -> TradingSignal:
-        return signal()
+    def factory(history: tuple[Candle, ...]) -> TradingSignal | None:
+        return signal() if len(history) == 2 else None
 
     with pytest.raises(ValueError, match="decision timestamp"):
         replay_signal_series(candles, factory, ZERO_COST)

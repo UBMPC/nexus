@@ -315,3 +315,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Resolve strict-mypy fixture errors using the `MarketRegime` Literal and a narrowly scoped type-ignore for parameterized invalid-feature mutation.
 - [ ] Resolve the new Ruff import-order finding in the signal tests and verify the complete Python CI pipeline.
+
+- [x] Ruff lint, Ruff format and strict mypy pass on the latest production replay changes.
+- [ ] Correct the replay timestamp-mismatch test fixture; then confirm full pytest and pip-audit.

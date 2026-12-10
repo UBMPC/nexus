@@ -691,3 +691,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **CI progress:** On the current production replay branch, dependency lock/install, PostgreSQL migration/schema checks, Ruff lint and Ruff format passed. Strict mypy reported two test-fixture typing errors in `tests/unit/test_signals.py`; the Literal annotation and typed dynamic override correction are committed. Unit tests and pip-audit have not yet been verified.
 
 - **CI follow-up:** The typing corrections removed the two mypy errors, but the next run stopped at Ruff I001 in `tests/unit/test_signals.py`. Simplified the dynamic test override to a local `arg-type` ignore and removed unnecessary typing imports; final verification pending.
+
+- **CI test correction:** Ruff lint, Ruff format and strict mypy passed. Pytest isolated one stale fixture: the timestamp-mismatch test returned a signal matching the first decision candle, so the new expiry-censoring guard correctly raised first. Updated the factory to emit the deliberately stale signal only on the second prefix, exercising the intended mismatch check. Full suite rerun pending.
