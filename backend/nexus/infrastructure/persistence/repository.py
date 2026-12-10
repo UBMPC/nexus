@@ -186,9 +186,11 @@ class MarketRepository:
                 session.commit()
 
 
-    def create_paper_trade(self, signal: TradingSignal, risk: RiskDecision) -> None:
+    def create_paper_trade(
+        self, signal: TradingSignal, risk: RiskDecision, account_id: str
+    ) -> None:
         quantity = risk.position_size
-        if not eligible_for_paper_trade(signal, risk.approved, quantity) or quantity is None:
+        if not account_id or not eligible_for_paper_trade(signal, risk.approved, quantity) or quantity is None:
             return
         if signal.entry is None or signal.stop is None or signal.target_1 is None:
             return
@@ -200,6 +202,7 @@ class MarketRepository:
             open_trade = session.scalar(
                 select(PaperTradeRecord.id).where(
                     PaperTradeRecord.instrument == signal.instrument,
+                    PaperTradeRecord.account_id == account_id,
                     PaperTradeRecord.status.in_(("OPEN", "SUSPENDED")),
                 ).limit(1)
             )
@@ -211,6 +214,7 @@ class MarketRepository:
                     instrument=signal.instrument,
                     source=signal.source,
                     signal_id=trade_id,
+                    account_id=account_id,
                     direction=signal.direction,
                     status="OPEN",
                     entry_price=signal.entry,
@@ -262,16 +266,20 @@ class MarketRepository:
                     break
             session.commit()
 
-    def recent_paper_trades(self, limit: int = 100) -> list[dict[str, Any]]:
+    def recent_paper_trades(
+        self, limit: int = 100, account_id: str | None = None
+    ) -> list[dict[str, Any]]:
         if not 1 <= limit <= 500:
             raise ValueError("Paper trade limit must be between 1 and 500")
         with self.sessions() as session:
-            rows = session.scalars(
-                select(PaperTradeRecord).order_by(desc(PaperTradeRecord.opened_at)).limit(limit)
-            ).all()
+            statement = select(PaperTradeRecord).order_by(desc(PaperTradeRecord.opened_at))
+            if account_id is not None:
+                statement = statement.where(PaperTradeRecord.account_id == account_id)
+            rows = session.scalars(statement.limit(limit)).all()
         return [
             {
                 "id": row.id,
+                "account_id": row.account_id,
                 "instrument": row.instrument,
                 "source": row.source,
                 "direction": row.direction,
@@ -289,9 +297,12 @@ class MarketRepository:
             for row in rows
         ]
 
-    def paper_performance(self) -> dict[str, Any]:
+    def paper_performance(self, account_id: str | None = None) -> dict[str, Any]:
         with self.sessions() as session:
-            rows = session.scalars(select(PaperTradeRecord)).all()
+            statement = select(PaperTradeRecord)
+            if account_id is not None:
+                statement = statement.where(PaperTradeRecord.account_id == account_id)
+            rows = session.scalars(statement).all()
         closed = [row for row in rows if row.status == "CLOSED" and row.gross_pnl is not None]
         wins = sum(1 for row in closed if row.gross_pnl is not None and row.gross_pnl > 0)
         losses = sum(1 for row in closed if row.gross_pnl is not None and row.gross_pnl < 0)
