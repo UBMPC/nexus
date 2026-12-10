@@ -164,3 +164,17 @@ textarea:focus-visible,
 
 .status-dot.green { background: #35b884; box-shadow: 0 0 10px #35b88466; }
 .metric-value { font: 650 22px Arial; color: #e8edf3; font-variant-numeric: tabular-nums; }
+
+
+/* Direct Hyperliquid perpetual chart: native candle feed and explicit freshness. */
+.hl-chart-controls{display:flex;gap:6px;margin:0 0 14px}
+.hl-chart-controls button{min-width:48px;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--muted);font:11px var(--mono);cursor:pointer}
+.hl-chart-controls button.selected{border-color:#829e55;background:#1b2928;color:#d6f59b}
+.hl-chart-status,.hl-chart-meta,.hl-chart-footer,.hl-chart-diagnostics{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font:10px var(--mono)}
+.hl-chart-meta{justify-content:space-between;margin:0 0 8px;padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hl-chart-status{white-space:nowrap}
+.hl-chart-footer{justify-content:space-between;margin-top:9px}
+.hl-chart-diagnostics{justify-content:space-between;margin-top:8px;padding-top:9px;border-top:1px solid var(--line);font-size:9px}
+.hl-chart-disclaimer{margin:13px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.hl-candles{min-height:180px}
+@media(max-width:600px){.hl-chart-meta,.hl-chart-footer,.hl-chart-diagnostics{align-items:flex-start;flex-direction:column;gap:6px}.chart-frame{padding:14px}.chart-heading strong{font-size:21px}}
