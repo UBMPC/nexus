@@ -77,3 +77,15 @@ def test_rsi_handles_flat_and_monotonic_falling_series() -> None:
 def test_rsi_rejects_invalid_period() -> None:
     with pytest.raises(ValueError, match="Insufficient values"):
         rsi([1.0, 2.0, 3.0], period=0)
+
+
+def test_atr_uses_wilder_smoothing_across_the_full_history() -> None:
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    history = (
+        Candle(start, 100.0, 101.0, 99.0, 100.0, 1.0),
+        Candle(start + timedelta(minutes=1), 100.0, 103.0, 99.0, 102.0, 1.0),
+        Candle(start + timedelta(minutes=2), 102.0, 103.0, 101.0, 102.0, 1.0),
+        Candle(start + timedelta(minutes=3), 102.0, 108.0, 102.0, 107.0, 1.0),
+    )
+
+    assert atr(history, period=2) == pytest.approx(4.5)
