@@ -261,3 +261,12 @@ Implementation must progress from deterministic feature/data correctness and ded
 ## 2026-12-10 — indicator correctness update
 
 The signal-engine research spec is in `docs/BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md`. A first mathematical correction has been made: RSI and ATR now use Wilder smoothing across the full available history rather than simple averages over only the most recent period. Tests cover a hand-calculated RSI sequence, flat/falling cases, invalid RSI period and a hand-calculated ATR sequence. Do not infer strategy profitability from this correction. The current additive `quality_score` remains an uncalibrated heuristic; signal-specific test coverage and backtest/holdout evidence remain insufficient. Verify current CI before treating the change as passing.
+
+
+## 2026-12-10 — strict multi-timeframe candle aggregation
+- `resample_candles` now validates the exact UTC-aligned one-minute timestamp sequence for each higher-timeframe bucket. It no longer accepts a bucket merely because it contains the expected number of rows.
+- Non-positive aggregation intervals are rejected explicitly.
+- Regression tests were added for a five-row but misaligned bucket and for a zero interval.
+- Research specification and task board record the change.
+- Commits: implementation `55e995033a9840745f8dcb7d59d2453add4594b4`; tests `c886b6409e197c974b797d397b193c3502e051bf`; spec `7e057709f8c261eef5f7ab0413e70cab6f5b6fbd`; task board/head `378c0cf4a7a5d095fc7710cc3687c3693b248239`.
+- Verification is pending: no workflow run was returned for the latest contents-API commits. Do not describe these changes as CI-passing until a workflow is observed.
