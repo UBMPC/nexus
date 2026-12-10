@@ -152,3 +152,12 @@ Next implementation work: historical data adapter and reproducible dataset manif
 The evaluator now includes `summarize_sequential_trades`, reporting sample count, wins/losses/breakeven, win rate, mean net return (expectancy) in basis points, profit factor and peak-to-trough drawdown on a sequential cumulative-basis-point curve. It rejects overlapping trades rather than pretending that a sequential trade list is portfolio accounting. Profit factor is reported as undefined (`None`) when there are no losses, rather than emitting infinity.
 
 These descriptive statistics do not include confidence intervals, annualization, risk-free rate, capital/margin, exposure, leverage, concurrent positions, daily equity marking or regime attribution. They must not be presented as Sharpe/Sortino, portfolio drawdown or a complete strategy report.
+
+
+## 11. Chronological replay foundation
+
+Added `replay_signal_series` to apply a caller-supplied signal factory over an ordered candle series. At each decision point, the factory receives only the prefix ending at that decision candle; it cannot access later candles through the replay API. The returned signal's `based_on_candle_at` must equal that prefix's final timestamp. The replay evaluator then uses only later candles within signal expiry. A single active trade is enforced: new signal evaluation is suppressed until the prior simulated trade exits.
+
+The factory is deliberately injected rather than silently substituting a different strategy implementation. Integration with the production feature-generation, market snapshot, signal generation and risk approval path remains outstanding. The caller must enforce warm-up and risk policy. This is a causal replay harness, not yet the production strategy backtest.
+
+If the next candle opens beyond the target, the trade is skipped as a missed entry rather than recording an impossible fill. Gap-through-stop entries are closed at the available opening price as a conservative immediate stop outcome. Tests cover prefix-only history, decision timestamp matching, duplicate timestamps, missed target gaps and single-position lockout.
