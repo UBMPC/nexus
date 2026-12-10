@@ -288,3 +288,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Add regression tests for both gap classes.
 - [ ] Verify Python CI on the resulting branch head; no passing result is claimed for this change yet.
 - [ ] Connect replay to the actual production feature → signal → risk path using historical data with venue/source provenance. Historical OHLCV alone cannot reproduce the live order-book-imbalance gate; do not synthesize that input.
+
+- [x] Apply the same one-minute continuity requirement to the entire replay input, including periods where no signal is emitted; this prevents silent feature-history gaps.
+- [ ] Verify CI against the latest branch head.
