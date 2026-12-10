@@ -146,3 +146,9 @@ Current behavior:
 Known limitations that must remain visible in every report: this is not a portfolio simulator; it does not model partial fills, queue position, maker/taker selection, variable exchange fee tiers, candle-level spread, market impact, latency, liquidation, margin, leverage, position sizing or timestamped funding payments. Funding is currently an explicit total assumption, not reconstructed from historical funding events. No profitability inference is permitted from this evaluator alone.
 
 Next implementation work: historical data adapter and reproducible dataset manifest; chronological strategy replay using the production feature/signal/risk path; portfolio constraints and exposure accounting; timestamped venue fee/funding schedules; slippage sensitivity; walk-forward partitions and untouched holdout; performance statistics with uncertainty and regime attribution.
+
+## 10. Initial sequential-trade summary
+
+The evaluator now includes `summarize_sequential_trades`, reporting sample count, wins/losses/breakeven, win rate, mean net return (expectancy) in basis points, profit factor and peak-to-trough drawdown on a sequential cumulative-basis-point curve. It rejects overlapping trades rather than pretending that a sequential trade list is portfolio accounting. Profit factor is reported as undefined (`None`) when there are no losses, rather than emitting infinity.
+
+These descriptive statistics do not include confidence intervals, annualization, risk-free rate, capital/margin, exposure, leverage, concurrent positions, daily equity marking or regime attribution. They must not be presented as Sharpe/Sortino, portfolio drawdown or a complete strategy report.
