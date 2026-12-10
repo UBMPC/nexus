@@ -70,6 +70,16 @@ def _validate_signal_inputs(snapshot: MarketSnapshot, indicators: IndicatorSet) 
         raise ValueError("Signal features contain a non-finite value")
     if any(value is not None and not isfinite(value) for value in optional):
         raise ValueError("Optional signal features contain a non-finite value")
+    if any(value <= 0 for value in (indicators.ema_fast, indicators.ema_slow)) or any(
+        value is not None and value <= 0
+        for value in (
+            indicators.ema_5m_fast,
+            indicators.ema_5m_slow,
+            indicators.ema_15m_fast,
+            indicators.ema_15m_slow,
+        )
+    ):
+        raise ValueError("EMA features must be finite and positive")
     if indicators.atr <= 0 or indicators.volume_ratio < 0:
         raise ValueError("ATR and volume ratio must be valid positive/non-negative values")
     if not 0 <= indicators.rsi <= 100 or any(
