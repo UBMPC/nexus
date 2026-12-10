@@ -76,6 +76,13 @@ def evaluate_signal_path(
         raise ValueError("Future candles must be supplied in chronological order")
     if any(candle.timestamp.tzinfo is None for candle in ordered):
         raise ValueError("Candle timestamps must be timezone-aware")
+    if any(
+        current.timestamp <= previous.timestamp
+        for previous, current in zip(ordered, ordered[1:], strict=False)
+    ):
+        raise ValueError("Future candle timestamps must be strictly increasing")
+    for candle in ordered:
+        candle.validate()
     if any(candle.timestamp <= signal.based_on_candle_at for candle in ordered):
         raise ValueError("Backtest candles must be strictly after the decision candle")
     eligible = tuple(candle for candle in ordered if candle.timestamp <= signal.expires_at)
@@ -90,7 +97,11 @@ def evaluate_signal_path(
         elif entry_price >= signal.target_1:
             exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_TARGET"
         else:
-            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "EXPIRY"
+            exit_price, exit_time, reason = (
+                eligible[-1].close,
+                eligible[-1].timestamp,
+                "EXPIRY",
+            )
             for candle in eligible:
                 if candle.low <= signal.stop:
                     exit_price, exit_time, reason = signal.stop, candle.timestamp, "STOP"
