@@ -373,3 +373,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Preserve the actual persisted order-book observation/receipt timestamp in historical replay snapshots; add regression coverage against timestamp substitution.
 - [ ] Model live processing latency and executable quote/market impact explicitly before treating historical next-open fills as execution-realistic.
+
+- [x] Fix same-candle retry after transient analysis failure: commit the last-analyzed key only after indicator, signal and risk calculations all succeed.
+- [x] Add regression test proving a transient failure retries successfully without switching venues.
