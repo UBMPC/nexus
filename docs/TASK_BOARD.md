@@ -343,3 +343,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Add application-level historical backtest orchestration over persisted, source-isolated market data.
 - [x] Require full requested candle coverage, sufficient warm-up and expiry horizon, non-empty timestamped book observations, explicit execution costs and complete manual risk configuration.
 - [ ] Add authenticated API access and user-facing historical run controls after service tests/CI pass.
+
+- [x] Finalize the orchestration service's early execution-cost validation and complete-interval error reporting.
+- [ ] Add authenticated API exposure and verify service through API tests.

@@ -54,6 +54,7 @@ class HistoricalBacktestService:
         risk_config: RiskConfig,
         costs: ExecutionCostModel,
     ) -> HistoricalBacktestRun:
+        costs.validate()
         if start_at.utcoffset() is None or end_at.utcoffset() is None or start_at >= end_at:
             raise ValueError("Backtest bounds must be timezone-aware and increasing")
         start_utc, end_utc = start_at.astimezone(UTC), end_at.astimezone(UTC)
@@ -83,7 +84,7 @@ class HistoricalBacktestService:
             raise ValueError("Historical candle data does not cover the requested start boundary")
         actual_end = candles[-1].timestamp + timedelta(minutes=1)
         if actual_end != end_utc or len(candles) != expected_candles:
-            raise ValueError("Historical candle data does not cover the complete requested interval")
+            raise ValueError("Historical candles do not cover the complete requested interval")
         if not order_books:
             raise ValueError("No timestamped historical order-book observations are available")
 

@@ -711,3 +711,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **CI follow-up:** Latest run passed PostgreSQL migration/schema and Ruff lint. Ruff format identified one repository bounds-validation condition; corrected to formatter's canonical layout. Remaining checks pending.
 
 - **Application orchestration:** Added `HistoricalBacktestService` to join persisted venue-isolated candles/book observations with the production signal/risk replay. Enforces full interval coverage, warm-up plus expiry horizon, non-empty timestamped book history, explicit execution costs and complete risk configuration. Returns source, requested/actual bounds, dataset row counts and replay result. Tests cover success and key rejection paths. API/UI integration pending.
+
+- **Service refinement:** Execution-cost validation now occurs before database retrieval; complete-interval rejection message is concise and explicit. Authenticated API integration remains pending.
