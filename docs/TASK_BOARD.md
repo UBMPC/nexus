@@ -282,3 +282,9 @@ The previous generated/approximate logo asset was removed and must not be reused
 - Sidebar, sign-in branding, public chart header and browser favicon now reference that exact asset. The prior processed `frontend/public/nexus-logo.png` was removed from the branch.
 - Do not substitute or process this logo. Keep the original uploaded file as the single canonical brand asset.
 - Integration commit: `e3c0394e81abbb054fcd9f90dfbf58c3986042b3`. CI and staging deployment verification pending.
+
+### BTC backtest data-integrity guard — 2026-12-10
+- [x] Fail closed when an eligible one-minute backtest path is missing its first post-decision candle or contains an internal one-minute gap.
+- [x] Add regression tests for both gap classes.
+- [ ] Verify Python CI on the resulting branch head; no passing result is claimed for this change yet.
+- [ ] Connect replay to the actual production feature → signal → risk path using historical data with venue/source provenance. Historical OHLCV alone cannot reproduce the live order-book-imbalance gate; do not synthesize that input.
