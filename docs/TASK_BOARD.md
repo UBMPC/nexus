@@ -249,3 +249,10 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Updated resampling to require the exact expected UTC-aligned one-minute timestamps for each higher-timeframe bucket; matching row count alone is no longer sufficient.
 - Added regression tests for misaligned buckets and invalid intervals.
 - This protects multi-timeframe indicators and regime classification from malformed aggregation. It does not validate signal profitability.
+
+ 
+## 2026-12-10 — signal input integrity and dedicated signal coverage
+- Signal generation now fails closed when required features are non-finite, RSI/range/book-imbalance values are outside valid bounds, ATR/volatility is invalid, timestamps lack timezone information, or support/resistance do not bracket the reference price.
+- Added dedicated `tests/unit/test_signals.py` coverage for both directional paths, stop/target ordering, missing higher-timeframe confirmation and malformed feature values.
+- Frontend now explicitly calls the existing score an **uncalibrated heuristic** and states that it is not a win probability. The API field remains backward-compatible; it is not reinterpreted as confidence.
+- Verification for these latest commits is pending; do not infer CI success from earlier runs.
