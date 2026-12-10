@@ -116,3 +116,7 @@ The indicator layer now uses Wilder-smoothed RSI and ATR over the full available
 
 ### Higher-timeframe aggregation integrity — 2026-12-10
 Higher-timeframe candles are now emitted only when every expected UTC-aligned one-minute timestamp is present in the bucket. A bucket with the correct row count but shifted/misaligned timestamps is rejected, and non-positive resampling intervals raise an explicit error. This closes a data-integrity hole where row-count-only aggregation could accept a misaligned set of candles. Regression tests cover both cases. This is a data correctness safeguard, not evidence of predictive performance.
+
+ 
+### Signal input validation and score semantics — 2026-12-10
+Signal generation now rejects non-finite or out-of-domain feature values, invalid ATR/volatility, timezone-naive decision timestamps and support/resistance levels that do not bracket the reference price. Dedicated unit tests exercise both LONG and SHORT stop/target ordering and malformed/missing feature conditions. The UI explicitly identifies the additive score as an uncalibrated heuristic, not a win probability. This is input-safety and semantic clarity only; it does not establish signal quality or profitability.
