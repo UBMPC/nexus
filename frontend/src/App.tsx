@@ -48,6 +48,7 @@ function BellGlyph() {
 function App() {
   const [authState, setAuthState] = useState<AuthState>(isTestEnvironment ? "authenticated" : "checking");
   const [authError, setAuthError] = useState("");
+  const [showPublicChartPreview, setShowPublicChartPreview] = useState(false);
   const [active, setActive] = useState<Section>("Overview");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -141,8 +142,8 @@ function App() {
   }, [mobileNavOpen]);
 
   useEffect(() => {
-    document.title = notificationsOpen ? "Notifications · Nexus Terminal" : `${active} · Nexus Terminal`;
-  }, [active, notificationsOpen]);
+    document.title = showPublicChartPreview ? "BTC Chart Preview · Nexus Terminal" : notificationsOpen ? "Notifications · Nexus Terminal" : `${active} · Nexus Terminal`;
+  }, [active, notificationsOpen, showPublicChartPreview]);
 
   useEffect(() => {
     const handleViewportResize = () => {
@@ -199,7 +200,9 @@ function App() {
     return <div className="auth-loading" role="status">Verifying secure Nexus session…</div>;
   }
   if (authState === "unauthenticated") {
-    return <LoginPage onLogin={handleLogin} error={authError} />;
+    return showPublicChartPreview
+      ? <PublicChartPreview onBack={() => setShowPublicChartPreview(false)} />
+      : <LoginPage onLogin={handleLogin} error={authError} onShowChart={() => setShowPublicChartPreview(true)} />;
   }
 
   const backendReady = Boolean(
@@ -256,7 +259,7 @@ function App() {
   );
 }
 
-function LoginPage({ onLogin, error }: { onLogin: (password: string) => Promise<void>; error: string }) {
+function LoginPage({ onLogin, error, onShowChart }: { onLogin: (password: string) => Promise<void>; error: string; onShowChart: () => void }) {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -278,9 +281,28 @@ function LoginPage({ onLogin, error }: { onLogin: (password: string) => Promise<
         {error && <p className="login-error" role="alert">{error}</p>}
         <button type="submit" className="primary-button" disabled={submitting || password.length < 32}>{submitting ? "AUTHENTICATING…" : "SECURE SIGN IN"}</button>
         <small>Sessions use an HttpOnly, secure, time-limited browser cookie. The access key is not stored in this browser.</small>
+        <div className="login-preview-divider"><span>OR</span></div>
+        <button type="button" className="secondary-button" onClick={onShowChart}>VIEW PUBLIC BTC CHART PREVIEW</button>
+        <small className="public-preview-note">Read-only public Hyperliquid market data. Private workspace access remains protected.</small>
       </form>
     </main>
   );
+}
+
+function PublicChartPreview({ onBack }: { onBack: () => void }) {
+  return <main className="public-chart-preview">
+    <header className="public-preview-header">
+      <div className="brand"><div className="brand-mark">N</div><div><div className="brand-name">NEXUS</div><div className="brand-sub">PUBLIC MARKET PREVIEW</div></div></div>
+      <button type="button" className="secondary-button" onClick={onBack}>BACK TO SIGN IN</button>
+    </header>
+    <div className="public-preview-content">
+      <div className="eyebrow">READ-ONLY · NO ACCOUNT REQUIRED</div>
+      <h1>BTC perpetual market chart</h1>
+      <p>Live public candles from Hyperliquid. This preview is separate from the authenticated Nexus intelligence workspace.</p>
+      <HyperliquidLiveChart />
+      <p className="public-preview-note">Chart comparison only. Backend validation, signal generation and private workspace services are not available through this preview.</p>
+    </div>
+  </main>;
 }
 
 function PageHeading({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
