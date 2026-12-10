@@ -251,3 +251,8 @@ textarea:focus-visible,
 .paper-trade-table th{color:var(--muted);font-size:9px;letter-spacing:.08em}
 .paper-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){.paper-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.paper-trade-panel{padding:14px}}
+
+
+/* Official Nexus brand mark supplied by the owner. */
+.brand-mark{width:42px;height:42px;flex:none;display:block;object-fit:contain;border:0;border-radius:0;background:transparent;box-shadow:none;color:inherit;font:inherit;padding:0}
+.login-mark{width:76px;height:76px;margin-bottom:8px}
