@@ -638,3 +638,9 @@ Code inspection identified that the current 0–100 signal quality score is an a
 
 ### Owner's exact Nexus logo — corrected asset, 2026-12-10
 The previous generated/approximate logo asset was removed and must not be reused. The canonical brand asset is now `frontend/public/nexus-logo.png`, sourced directly from the owner's uploaded `Untitled Design (85)(1).webp`. It preserves the supplied artwork (gold left candlestick forms, teal right candlestick forms, central white crossing swoosh) and transparent background; it is a 512×512 optimized PNG for app use. Sidebar, sign-in page, public chart header and favicon all reference `/nexus-logo.png`. Do not substitute, redraw, search for, or generate another logo. Commit: `320de1ee346cc16d87fef9963d3ee52c51fae1c2`.
+
+### Canonical logo switched to owner's original GitHub upload — 2026-12-10
+- Canonical asset: `frontend/public/Untitled Design (86).png` (Git blob `7776a09026f78c913678b1e7a28fb87b9a96dd3c`). This is the exact PNG uploaded by the owner; it is served directly, not re-encoded, recoloured, resized, or recompressed.
+- Sidebar, sign-in branding, public chart header and browser favicon now reference that exact asset. The prior processed `frontend/public/nexus-logo.png` was removed from the branch.
+- Do not substitute or process this logo. Keep the original uploaded file as the single canonical brand asset.
+- Integration commit: `e3c0394e81abbb054fcd9f90dfbf58c3986042b3`. CI and staging deployment verification pending.
