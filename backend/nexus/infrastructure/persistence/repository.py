@@ -223,6 +223,14 @@ class MarketRepository:
             )
             session.commit()
 
+    def suspend_open_paper_trades(self, instrument: str) -> None:
+        with self.sessions() as session:
+            session.query(PaperTradeRecord).filter(
+                PaperTradeRecord.instrument == instrument,
+                PaperTradeRecord.status == "OPEN",
+            ).update({"status": "SUSPENDED"}, synchronize_session=False)
+            session.commit()
+
     def update_paper_trades(self, snapshot: MarketSnapshot) -> None:
         with self.sessions() as session:
             rows = session.scalars(
