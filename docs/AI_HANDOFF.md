@@ -372,3 +372,5 @@ Added `POST /api/v1/backtesting/run`, protected by the existing bearer/session a
 
 ## Production replay metrics clarification — 2026-12-11
 The replay result now reports `suppressed_while_open` separately from `decisions`, so the decision count means actual calls through the production indicator/signal path rather than every candle in the dataset. It also reports `entry_skipped` for risk-approved setups that never achieve a valid entry, distinct from end-of-dataset `censored` setups. A new test uses an approved directional setup to verify actual trade evaluation, stop-first collision handling, sequential non-overlap and censoring. Latest CI still needs confirmation.
+
+The authenticated historical backtest endpoint now exposes `suppressed_while_open` and `entry_skipped` in its `data_quality` response, alongside the existing decision/book/risk/censoring counts. API specification updated. This keeps the new replay accounting visible to clients instead of only existing inside the domain result. CI for the latest branch head is still pending.
