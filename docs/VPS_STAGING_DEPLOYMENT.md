@@ -137,3 +137,8 @@ The staging deployment does not merge PR #6, approve P11-06/backend implementati
 ## Historical plan
 
 [`FRONTEND_VPS_PREVIEW_PLAN.md`](FRONTEND_VPS_PREVIEW_PLAN.md) records the earlier private loopback/SSH-tunnel proposal and is explicitly marked superseded. It is retained for history, not as the current operating procedure.
+
+
+## Public BTC chart preview (2026-12-10)
+
+The unauthenticated entry screen now offers **VIEW PUBLIC BTC CHART PREVIEW**. This opens a read-only Hyperliquid BTC perpetual candle chart without an access key. The authenticated Nexus workspace remains protected and still requires the backend auth service and a configured access key; neither is deployed/configured in this frontend-only staging environment. This preview exposes only public exchange market data and chart diagnostics, not private account data, signals, risk configuration or backend controls. The preview is for chart comparison only; OHLCV parity and timing against Hyperliquid's own UI still require manual owner verification.
