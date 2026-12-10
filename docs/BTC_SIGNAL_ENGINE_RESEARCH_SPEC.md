@@ -161,3 +161,8 @@ Added `replay_signal_series` to apply a caller-supplied signal factory over an o
 The factory is deliberately injected rather than silently substituting a different strategy implementation. Integration with the production feature-generation, market snapshot, signal generation and risk approval path remains outstanding. The caller must enforce warm-up and risk policy. This is a causal replay harness, not yet the production strategy backtest.
 
 If the next candle opens beyond the target, the trade is skipped as a missed entry rather than recording an impossible fill. If the next open has already crossed either the stop or target, the setup is skipped as invalidated or missed before entry; no impossible opening fill is fabricated. Tests cover prefix-only history, decision timestamp matching, duplicate timestamps, missed target gaps and single-position lockout.
+
+
+### Historical path continuity guard — 2026-12-10
+
+The single-signal evaluator now fails closed when the eligible post-decision one-minute path is incomplete: the first eligible candle must immediately follow the decision candle, and each subsequent eligible candle must be exactly one minute later. A missing bar is not interpolated and cannot be silently treated as continuous exposure. Added regression tests for a missing first candle and an internal history gap. This is a data-integrity safeguard, not evidence of strategy performance. The replay still requires a production-path integration and historical venue-specific data with provenance; historical order-book imbalance is not reconstructed from OHLCV and must not be fabricated.
