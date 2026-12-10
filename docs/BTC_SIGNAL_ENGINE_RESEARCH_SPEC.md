@@ -108,3 +108,7 @@ Do not overwrite the original signal snapshot when later data changes the market
 ## 10. Current known gaps
 
 The current engine uses EMA/RSI threshold conjunctions and an arbitrary additive 0–100 score. It has not demonstrated calibrated probabilities, net expectancy, walk-forward performance or out-of-sample profitability. The current signal path also needs dedicated signal-specific tests; existing indicator tests cover only a narrow NO_TRADE range-extreme case. Treat current signals as experimental and non-actionable for real trading until the gates above are met.
+
+
+### Indicator implementation update — 2026-12-10
+The indicator layer now uses Wilder-smoothed RSI and ATR over the full available history, replacing simple trailing-window averages. Regression tests cover hand-calculated examples and RSI edge cases. This improves formula consistency but does not establish a trading edge; signal scoring, causal strategy evaluation, execution-cost modelling, walk-forward and untouched-holdout validation remain outstanding.
