@@ -144,3 +144,51 @@ def evaluate_signal_path(
         funding_cost_bps=funding_bps,
         net_return_bps=gross_bps - execution_bps - funding_bps,
     )
+
+@dataclass(frozen=True, slots=True)
+class BacktestSummary:
+    trade_count: int
+    wins: int
+    losses: int
+    breakeven: int
+    win_rate_pct: float
+    expectancy_bps: float
+    profit_factor: float | None
+    max_drawdown_bps: float
+
+
+def summarize_sequential_trades(trades: tuple[BacktestTrade, ...]) -> BacktestSummary:
+    """Summarize a non-overlapping sequence of net trade returns, not a portfolio."""
+    if not trades:
+        return BacktestSummary(0, 0, 0, 0, 0.0, 0.0, None, 0.0)
+    ordered = tuple(sorted(trades, key=lambda trade: trade.entry_time))
+    if ordered != trades:
+        raise ValueError("Backtest trades must be supplied in entry-time order")
+    for previous, current in zip(ordered, ordered[1:], strict=False):
+        if previous.exit_time > current.entry_time:
+            raise ValueError("Overlapping trades require portfolio-level accounting")
+    returns = tuple(trade.net_return_bps for trade in ordered)
+    if not all(isfinite(value) for value in returns):
+        raise ValueError("Trade returns must be finite")
+    wins = sum(value > 0 for value in returns)
+    losses = sum(value < 0 for value in returns)
+    breakeven = len(returns) - wins - losses
+    gross_profit = sum(value for value in returns if value > 0)
+    gross_loss = -sum(value for value in returns if value < 0)
+    equity = 0.0
+    peak = 0.0
+    max_drawdown = 0.0
+    for value in returns:
+        equity += value
+        peak = max(peak, equity)
+        max_drawdown = max(max_drawdown, peak - equity)
+    return BacktestSummary(
+        trade_count=len(returns),
+        wins=wins,
+        losses=losses,
+        breakeven=breakeven,
+        win_rate_pct=wins / len(returns) * 100.0,
+        expectancy_bps=sum(returns) / len(returns),
+        profit_factor=gross_profit / gross_loss if gross_loss > 0 else None,
+        max_drawdown_bps=max_drawdown,
+    )
