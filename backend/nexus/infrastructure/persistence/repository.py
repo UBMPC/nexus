@@ -198,18 +198,22 @@ class MarketRepository:
             return
         if signal.entry is None or signal.stop is None or signal.target_1 is None:
             return
-        signal_identity = f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
+        signal_identity = (
+            f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
+        )
         signal_id = hashlib.sha256(signal_identity.encode()).hexdigest()
         trade_id = hashlib.sha256(f"{account_id}|{signal_identity}".encode()).hexdigest()
         with self.sessions() as session:
             if session.get(PaperTradeRecord, trade_id) is not None:
                 return
             open_trade = session.scalar(
-                select(PaperTradeRecord.id).where(
+                select(PaperTradeRecord.id)
+                .where(
                     PaperTradeRecord.instrument == signal.instrument,
                     PaperTradeRecord.account_id == account_id,
                     PaperTradeRecord.status.in_(("OPEN", "SUSPENDED")),
-                ).limit(1)
+                )
+                .limit(1)
             )
             if open_trade is not None:
                 return
