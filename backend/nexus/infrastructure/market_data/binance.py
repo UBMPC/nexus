@@ -52,17 +52,19 @@ class BinanceFallbackAdapter:
             )
             for row in rows
         )
-        completed = tuple(c for c in candles if c.timestamp + timedelta(minutes=1) <= now)
+        received_at = datetime.now(UTC)
+        completed = tuple(c for c in candles if c.timestamp + timedelta(minutes=1) <= received_at)
         snapshot = MarketSnapshot(
             "binance",
             INSTRUMENT,
-            now,
+            received_at,
             (best_bid + best_ask) / 2,
             completed,
             best_bid,
             best_ask,
             bid_depth,
             ask_depth,
+            book_received_at=received_at,
         )
-        snapshot.validate(now)
+        snapshot.validate(received_at)
         return snapshot

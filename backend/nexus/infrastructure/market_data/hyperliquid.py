@@ -26,6 +26,7 @@ class HyperliquidAdapter:
         self._stream_candles: dict[datetime, Candle] = {}
         self._stream_book: tuple[float, float, float, float] | None = None
         self._stream_book_at: datetime | None = None
+        self._stream_book_received_at: datetime | None = None
         self._stream_connected = False
         self._stream_last_message_at: datetime | None = None
         self._stream_error: str | None = None
@@ -178,6 +179,7 @@ class HyperliquidAdapter:
             return
         self._stream_book = best_bid, best_ask, bid_depth, ask_depth
         self._stream_book_at = book_time
+        self._stream_book_received_at = now
 
     def _build_stream_snapshot(self, now: datetime, limit: int) -> MarketSnapshot:
         if self._stream_book is None:
@@ -196,6 +198,7 @@ class HyperliquidAdapter:
             best_ask,
             bid_depth,
             ask_depth,
+            book_received_at=self._stream_book_received_at or now,
         )
 
     async def _fetch_rest_snapshot(self, limit: int) -> MarketSnapshot:
@@ -246,22 +249,25 @@ class HyperliquidAdapter:
             )
             for row in candle_payload[-limit:]
         )
+        received_at = datetime.now(UTC)
         completed = tuple(
-            candle for candle in candles if candle.timestamp + timedelta(minutes=1) <= now
+            candle for candle in candles if candle.timestamp + timedelta(minutes=1) <= received_at
         )
         snapshot = MarketSnapshot(
             "hyperliquid",
             INSTRUMENT,
-            now,
+            received_at,
             (best_bid + best_ask) / 2,
             completed,
             best_bid,
             best_ask,
             bid_depth,
             ask_depth,
+            book_received_at=received_at,
         )
-        snapshot.validate(now)
+        snapshot.validate(received_at)
         self._history = completed
         self._stream_book = best_bid, best_ask, bid_depth, ask_depth
-        self._stream_book_at = now
+        self._stream_book_at = received_at
+        self._stream_book_received_at = received_at
         return snapshot

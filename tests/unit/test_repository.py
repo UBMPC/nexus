@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import create_engine, func, select
@@ -48,6 +49,8 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
     sessions = sessionmaker(bind=engine, expire_on_commit=False)
     repository = MarketRepository(sessions)
     snapshot = make_snapshot()
+    observed_at = snapshot.received_at - timedelta(seconds=2)
+    snapshot = replace(snapshot, book_received_at=observed_at)
     signal = generate_signal(snapshot, calculate_indicators(snapshot.candles))
     risk = evaluate_risk(signal, RiskConfig())
 
@@ -65,6 +68,17 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
     assert quote_count == 1
     assert len(repository.recent_candles("BTC-USDC-PERP", "hyperliquid", 40)) == 40
     assert len(repository.recent_signals("BTC-USDC-PERP", 10)) == 1
+
+    start_at = snapshot.candles[0].timestamp
+    end_at = snapshot.received_at + timedelta(minutes=1)
+    candles, order_books = repository.historical_replay_data(
+        "hyperliquid", start_at, end_at
+    )
+    assert len(candles) == len(snapshot.candles)
+    assert len(order_books) == 1
+    assert order_books[0].source == "hyperliquid"
+    assert order_books[0].timestamp == observed_at
+    assert repository.historical_replay_data("binance", start_at, end_at) == ((), ())
 
     risk_config = RiskConfig("main", 10_000.0, 0.01, 0.2)
     repository.save_risk_config(risk_config)

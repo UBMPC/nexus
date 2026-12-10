@@ -7,7 +7,8 @@ from typing import Any
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from nexus.domain.market_data import MarketSnapshot
+from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot, Source
+from nexus.domain.production_replay import HistoricalOrderBookSnapshot
 from nexus.domain.paper_trading import eligible_for_paper_trade, gross_pnl, resolve_paper_exit
 from nexus.domain.risk import RiskConfig, RiskDecision
 from nexus.domain.signals import TradingSignal
@@ -154,7 +155,8 @@ class MarketRepository:
             or snapshot.ask_depth is None
         ):
             raise ValueError("Validated order-book data is required for quote persistence")
-        identity = f"{snapshot.instrument}|{snapshot.source}|{snapshot.received_at.isoformat()}"
+        observed_at = snapshot.book_observed_at
+        identity = f"{snapshot.instrument}|{snapshot.source}|{observed_at.isoformat()}"
         quote_id = hashlib.sha256(identity.encode()).hexdigest()
         with self.sessions() as session:
             session.merge(
@@ -162,7 +164,7 @@ class MarketRepository:
                     id=quote_id,
                     instrument=snapshot.instrument,
                     source=snapshot.source,
-                    received_at=snapshot.received_at,
+                    received_at=observed_at,
                     mid_price=snapshot.mid_price,
                     best_bid=snapshot.best_bid,
                     best_ask=snapshot.best_ask,
@@ -326,6 +328,81 @@ class MarketRepository:
             "fees_included": False,
             "funding_included": False,
         }
+
+    def historical_replay_data(
+        self,
+        source: Source,
+        start_at: datetime,
+        end_at: datetime,
+        *,
+        candle_limit: int = 100_000,
+        order_book_limit: int = 500_000,
+    ) -> tuple[tuple[Candle, ...], tuple[HistoricalOrderBookSnapshot, ...]]:
+        """Load one venue's candles and locally timestamped book observations.
+
+        The end bound is exclusive. Limits fail closed rather than silently returning
+        a truncated dataset that could be mistaken for a complete replay interval.
+        """
+        if start_at.tzinfo is None or end_at.tzinfo is None or start_at >= end_at:
+            raise ValueError("Historical replay bounds must be aware and increasing")
+        if not 1 <= candle_limit <= 500_000 or not 1 <= order_book_limit <= 2_000_000:
+            raise ValueError("Historical replay limits are outside permitted bounds")
+
+        with self.sessions() as session:
+            candle_rows = session.scalars(
+                select(CandleRecord)
+                .where(
+                    CandleRecord.instrument == INSTRUMENT,
+                    CandleRecord.source == source,
+                    CandleRecord.interval == "1m",
+                    CandleRecord.candle_time >= start_at,
+                    CandleRecord.candle_time < end_at,
+                )
+                .order_by(CandleRecord.candle_time)
+                .limit(candle_limit + 1)
+            ).all()
+            quote_rows = session.scalars(
+                select(MarketQuoteRecord)
+                .where(
+                    MarketQuoteRecord.instrument == INSTRUMENT,
+                    MarketQuoteRecord.source == source,
+                    MarketQuoteRecord.received_at >= start_at,
+                    MarketQuoteRecord.received_at < end_at,
+                )
+                .order_by(MarketQuoteRecord.received_at)
+                .limit(order_book_limit + 1)
+            ).all()
+        if len(candle_rows) > candle_limit:
+            raise ValueError("Historical candle limit exceeded; narrow the replay interval")
+        if len(quote_rows) > order_book_limit:
+            raise ValueError("Historical order-book limit exceeded; narrow the replay interval")
+
+        def as_utc(value: datetime) -> datetime:
+            return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+        candles = tuple(
+            Candle(
+                as_utc(row.candle_time),
+                row.open,
+                row.high,
+                row.low,
+                row.close,
+                row.volume,
+            )
+            for row in candle_rows
+        )
+        order_books = tuple(
+            HistoricalOrderBookSnapshot(
+                source=source,
+                timestamp=as_utc(row.received_at),
+                best_bid=row.best_bid,
+                best_ask=row.best_ask,
+                bid_depth=row.bid_depth,
+                ask_depth=row.ask_depth,
+            )
+            for row in quote_rows
+        )
+        return candles, order_books
 
     def recent_candles(
         self, instrument: str, source: str, limit: int = 500

@@ -318,3 +318,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Ruff lint, Ruff format and strict mypy pass on the latest production replay changes.
 - [ ] Correct the replay timestamp-mismatch test fixture; then confirm full pytest and pip-audit.
+
+
+### Timestamped book capture and replay dataset loading — 2026-12-10
+- [x] Preserve local order-book receipt time separately from snapshot/candle receipt time.
+- [x] Make Hyperliquid WebSocket book observations use local message-receipt time for replay availability, while retaining exchange event time for live freshness checks.
+- [x] Timestamp REST order-book snapshots after their responses arrive, not before network requests begin.
+- [x] Persist quote rows by book-observation time so repeated polls of the same WebSocket book do not create duplicate historical samples.
+- [x] Add a source-isolated repository loader for 1m candles and quote/book observations, with aware time bounds, exclusive end, hard row limits and no silent truncation.
+- [ ] Verify new persistence/replay dataset tests and full CI.

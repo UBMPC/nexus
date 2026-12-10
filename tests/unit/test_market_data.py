@@ -70,3 +70,23 @@ def test_rejects_partial_order_book_snapshot() -> None:
 
     with pytest.raises(ValueError, match="incomplete"):
         snapshot.validate(now)
+
+
+
+def test_rejects_order_book_receipt_after_snapshot_time() -> None:
+    now = datetime.now(UTC)
+    snapshot = MarketSnapshot(
+        "hyperliquid",
+        "BTC-USDC-PERP",
+        now,
+        100.0,
+        sample_candles(now),
+        99.9,
+        100.1,
+        60.0,
+        40.0,
+        book_received_at=now + timedelta(seconds=1),
+    )
+
+    with pytest.raises(ValueError, match="order-book receipt timestamp"):
+        snapshot.validate(now)

@@ -693,3 +693,13 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **CI follow-up:** The typing corrections removed the two mypy errors, but the next run stopped at Ruff I001 in `tests/unit/test_signals.py`. Simplified the dynamic test override to a local `arg-type` ignore and removed unnecessary typing imports; final verification pending.
 
 - **CI test correction:** Ruff lint, Ruff format and strict mypy passed. Pytest isolated one stale fixture: the timestamp-mismatch test returned a signal matching the first decision candle, so the new expiry-censoring guard correctly raised first. Updated the factory to emit the deliberately stale signal only on the second prefix, exercising the intended mismatch check. Full suite rerun pending.
+
+
+### HIST-20261210-013 — Causal order-book receipt timestamps and replay data retrieval
+- **Date:** 2026-12-10.
+- **Finding:** Quote persistence previously used snapshot poll time. For WebSocket data this could be later than the book event's actual local arrival and could falsely make an old book sample appear available at a later decision timestamp.
+- **Correction:** `MarketSnapshot` now has optional `book_received_at` and `book_observed_at`. Hyperliquid stores local WebSocket message-receipt time separately from exchange event time (which remains the freshness check). Hyperliquid and Binance REST adapters timestamp book observations after their responses arrive. Quote persistence keys and stores observations by book-receipt time, deduplicating repeated polls of the same WebSocket book.
+- **Data access:** Added `MarketRepository.historical_replay_data` to load one venue's 1m candles and quote/book observations over an aware, end-exclusive interval. It filters by instrument and source, restores UTC awareness for SQLite-compatible reads, and fails closed on invalid bounds or exceeded row limits rather than silently truncating.
+- **Tests:** Added validation for book receipt time after snapshot time, WebSocket event-time vs local receipt-time separation, repository retrieval and source isolation.
+- **Migration:** None; the existing `market_quotes.received_at` column now stores the actual local book-observation receipt time.
+- **Verification:** CI pending; no claim of full verification until the latest Python run passes.

@@ -47,6 +47,11 @@ class MarketSnapshot:
     best_ask: float | None = None
     bid_depth: float | None = None
     ask_depth: float | None = None
+    book_received_at: datetime | None = None
+
+    @property
+    def book_observed_at(self) -> datetime:
+        return self.book_received_at or self.received_at
 
     @property
     def book_imbalance(self) -> float | None:
@@ -78,6 +83,12 @@ class MarketSnapshot:
                 raise ValueError("Order-book values are invalid")
             if not bid <= self.mid_price <= ask:
                 raise ValueError("Mid price is outside the best bid/ask")
+            if (
+                self.book_observed_at.tzinfo is None
+                or self.book_observed_at > self.received_at
+                or self.book_observed_at > now
+            ):
+                raise ValueError("Invalid order-book receipt timestamp")
         if len(self.candles) < 30:
             raise ValueError("Insufficient candle history")
         previous: datetime | None = None

@@ -24,7 +24,7 @@ def test_websocket_snapshot_merges_closed_candles_and_fresh_book() -> None:
     adapter._stream_last_message_at = now
     adapter._accept_stream_book(
         {
-            "time": int(now.timestamp() * 1000),
+            "time": int((now - timedelta(seconds=2)).timestamp() * 1000),
             "levels": [
                 [{"px": "140.0", "sz": "2.0"}],
                 [{"px": "140.2", "sz": "3.0"}],
@@ -55,6 +55,7 @@ def test_websocket_snapshot_merges_closed_candles_and_fresh_book() -> None:
     assert snapshot.candles[-1].close == 140.5
     assert snapshot.best_bid == 140.0
     assert snapshot.best_ask == 140.2
+    assert snapshot.book_observed_at == now
 
 
 def test_websocket_ignores_unclosed_candle_and_stale_book() -> None:
