@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { HyperliquidLiveChart } from "./components/HyperliquidLiveChart";
 import {
   nexusApi,
   type MarketSnapshot,
@@ -379,7 +380,7 @@ function SectionPage({
 }) {
   const item = sections.find((entry) => entry.name === section)!;
   if (section === "Markets" && snapshot) {
-    return <><PageHeading eyebrow="BTC MARKET DATA" title="Markets" description="Source-labelled BTC market data. Hyperliquid is authoritative; Binance BTCUSDC is used only during a Hyperliquid data issue." /><BtcChart snapshot={snapshot} /><div className="market-metrics"><div><span>ACTIVE FEED</span><strong>{sourceLabel(status?.active_source)}</strong></div><div><span>BOOK IMBALANCE</span><strong>{snapshot.book_imbalance?.toFixed(3) ?? "Unavailable"}</strong></div><div><span>FALLBACK STATE</span><strong>{status?.fallback_active ? "ACTIVE" : "STANDBY"}</strong></div></div></>;
+    return <><PageHeading eyebrow="BTC MARKET DATA" title="Markets" description="Source-labelled BTC market data. Hyperliquid is authoritative; Binance BTCUSDC is used only during a Hyperliquid data issue." /><HyperliquidLiveChart /><div className="market-metrics"><div><span>ACTIVE FEED</span><strong>{sourceLabel(status?.active_source)}</strong></div><div><span>BOOK IMBALANCE</span><strong>{snapshot.book_imbalance?.toFixed(3) ?? "Unavailable"}</strong></div><div><span>FALLBACK STATE</span><strong>{status?.fallback_active ? "ACTIVE" : "STANDBY"}</strong></div></div></>;
   }
   if (section === "Signals" && snapshot) {
     return <><PageHeading eyebrow="BTC OPPORTUNITY ENGINE" title="Signals" description="Signals are generated only from the active validated venue. Risk approval is independent and fails closed." />{signal ? <SignalCard signal={signal} /> : <div className="empty-service">{apiError || "No signal analysis is available yet."}</div>}</>;
