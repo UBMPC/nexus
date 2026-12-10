@@ -235,3 +235,11 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - New required work: explicit signal-family hypotheses and versioning; causal feature definitions; data-quality gates; correlation-aware evidence; realistic fee/spread/slippage/funding models; event-driven chronological backtesting; walk-forward and untouched holdout validation; calibration/uncertainty reporting; per-regime and per-setup attribution; paper-forward comparison; and independent adversarial review.
 - Until these gates pass, signals remain experimental and must not be represented as suitable for real-money decisions. NO TRADE is an acceptable and often correct output. No live order execution is authorized.
 - Status: specification committed; implementation and evidence are still outstanding. This is a quality requirement within the existing MOBE-authorized BTC scope, not a claim that the engine is now validated.
+
+
+### Quantitative indicator correction — 2026-12-10
+- Replaced the prior simple rolling-window RSI calculation with Wilder's recursively smoothed RSI, seeded from the first period of price changes and using the full available history.
+- Replaced the prior simple rolling ATR average with Wilder's recursively smoothed ATR, likewise using the full available true-range history.
+- Added regression tests for Wilder RSI values, flat/falling edge cases, invalid periods and a hand-calculated Wilder ATR example.
+- This corrects two standard-indicator calculation choices; it does **not** validate the overall strategy or establish profitability. The additive signal score remains heuristic and the strategy remains experimental.
+- Latest relevant code commits: indicator implementation `505717b4ff0507dcdda3597244cb8a2886ef2e52`; RSI tests `f57bf985d3bfc47f08f1ec6156c364e9cf0e63ca`; ATR test `6427b45a5c2fbb505cc30ed90025768e3880f40d`. CI for the newest head is queued/in progress; no pass is claimed yet.
