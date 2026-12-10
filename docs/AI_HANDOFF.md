@@ -309,6 +309,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 - Added `backend/nexus/domain/backtesting.py` and `tests/unit/test_backtesting.py`.
 - The evaluator enters at the next candle open, uses only strictly post-decision candles, validates OHLC/timestamp order, stops at signal expiry, resolves same-candle stop/target collisions conservatively (stop first), and marks expiry at the last eligible close.
 - Costs are explicit basis-point inputs for round-trip fees, spread, slippage and a signed total funding assumption.
-- This is only a single-signal evaluator. It is not portfolio simulation, has no historical funding schedule/partial fills/market impact/latency/margin model, and does not establish profitability.
+- Added a sequential non-overlapping summary for trade count, win/loss/breakeven, win rate, net expectancy, profit factor and cumulative-bps drawdown. Overlapping trades are rejected; this is not portfolio accounting.
+- This remains a single-signal evaluator plus descriptive sequence metrics. It has no historical funding schedule/partial fills/market impact/latency/margin model, confidence intervals, Sharpe/Sortino or regime attribution, and does not establish profitability.
 - New tests cover long/short outcomes, entry timing, collision, cost arithmetic, expiry, look-ahead rejection, ordering and invalid costs. CI status must be checked against the current PR head; do not assume a pass.
 - Next: integrate historical data replay with the production signal/risk path, add portfolio/exposure accounting, timestamped exchange fees/funding, sensitivity tests, walk-forward/holdout evaluation and statistical reporting.
