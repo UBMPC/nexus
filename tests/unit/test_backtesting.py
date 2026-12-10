@@ -156,7 +156,7 @@ def test_signal_expiry_exits_at_first_open_on_expiry_boundary() -> None:
             candle(2, 100.5, 101.0, 100.0, 100.8),
             candle(3, 100.8, 101.5, 100.2, 101.0),
             candle(4, 101.0, 102.0, 100.5, 101.5),
-            candle(5, 102.0, 102.5, 101.5, 102.2),
+            candle(5, 105.0, 106.0, 104.0, 105.5),
             candle(6, 105.0, 106.0, 104.0, 105.5),
         ),
         ZERO_COST,
