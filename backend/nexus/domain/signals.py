@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from math import isfinite
 from typing import Literal
 
 from nexus.domain.indicators import IndicatorSet
@@ -36,7 +37,56 @@ class TradingSignal:
     status: SignalStatus = "ACTIVE"
 
 
+def _validate_signal_inputs(snapshot: MarketSnapshot, indicators: IndicatorSet) -> None:
+    """Fail closed when prices, features or decision timestamps are not usable."""
+    if not snapshot.candles:
+        raise ValueError("Signal generation requires at least one completed candle")
+    if snapshot.received_at.tzinfo is None or snapshot.candles[-1].timestamp.tzinfo is None:
+        raise ValueError("Signal timestamps must be timezone-aware")
+    if not isfinite(snapshot.mid_price) or snapshot.mid_price <= 0:
+        raise ValueError("Signal reference price must be finite and positive")
+
+    required = (
+        indicators.ema_fast,
+        indicators.ema_slow,
+        indicators.rsi,
+        indicators.atr,
+        indicators.volume_ratio,
+        indicators.support,
+        indicators.resistance,
+        indicators.range_position,
+        indicators.volatility_pct,
+    )
+    optional = (
+        indicators.book_imbalance,
+        indicators.ema_5m_fast,
+        indicators.ema_5m_slow,
+        indicators.rsi_5m,
+        indicators.ema_15m_fast,
+        indicators.ema_15m_slow,
+        indicators.rsi_15m,
+    )
+    if not all(isfinite(value) for value in required):
+        raise ValueError("Signal features contain a non-finite value")
+    if any(value is not None and not isfinite(value) for value in optional):
+        raise ValueError("Optional signal features contain a non-finite value")
+    if indicators.atr <= 0 or indicators.volume_ratio < 0:
+        raise ValueError("ATR and volume ratio must be valid positive/non-negative values")
+    if not 0 <= indicators.rsi <= 100 or any(
+        value is not None and not 0 <= value <= 100
+        for value in (indicators.rsi_5m, indicators.rsi_15m)
+    ):
+        raise ValueError("RSI features must be between 0 and 100")
+    if indicators.book_imbalance is not None and not -1 <= indicators.book_imbalance <= 1:
+        raise ValueError("Order-book imbalance must be between -1 and 1")
+    if not 0 <= indicators.range_position <= 1 or indicators.volatility_pct <= 0:
+        raise ValueError("Range position or volatility is outside valid bounds")
+    if not indicators.support < snapshot.mid_price < indicators.resistance:
+        raise ValueError("Support and resistance must bracket the reference price")
+
+
 def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> TradingSignal:
+    _validate_signal_inputs(snapshot, indicators)
     price = snapshot.mid_price
     mtf_ready = all(
         value is not None
