@@ -103,6 +103,7 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         mtf_ready
         and indicators.market_regime == "TRENDING_UP"
         and indicators.range_position <= 0.85
+        and indicators.volume_ratio >= 0.8
         and indicators.ema_fast > indicators.ema_slow
         and 52 <= indicators.rsi <= 72
         and indicators.ema_5m_fast is not None
@@ -121,6 +122,7 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         mtf_ready
         and indicators.market_regime == "TRENDING_DOWN"
         and indicators.range_position >= 0.15
+        and indicators.volume_ratio >= 0.8
         and indicators.ema_fast < indicators.ema_slow
         and 28 <= indicators.rsi <= 48
         and indicators.ema_5m_fast is not None
@@ -182,6 +184,8 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
             reasons.append("Insufficient market history to classify the market regime")
         elif indicators.book_imbalance is None:
             reasons.append("Order-book depth is unavailable; signal generation is withheld")
+        elif indicators.volume_ratio < 0.8:
+            reasons.append("Volume is below 80% of the recent 20-candle average; entry is withheld")
         elif indicators.range_position > 0.85:
             reasons.append(
                 "Price is too close to the upper edge of its recent range for a fresh long"
