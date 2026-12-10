@@ -61,3 +61,19 @@ def test_signal_withholds_entry_at_recent_range_extreme() -> None:
     assert signal.direction == "NO_TRADE"
     assert signal.market_regime == "TRENDING_UP"
     assert any("upper edge" in reason for reason in signal.rationale)
+
+
+def test_rsi_uses_wilder_smoothing_across_the_full_history() -> None:
+    result = rsi([100.0, 102.0, 101.0, 103.0, 102.0, 104.0], period=2)
+
+    assert result == pytest.approx(81.4814814815)
+
+
+def test_rsi_handles_flat_and_monotonic_falling_series() -> None:
+    assert rsi([100.0] * 20) == 50.0
+    assert rsi([100.0 - index for index in range(20)]) == 0.0
+
+
+def test_rsi_rejects_invalid_period() -> None:
+    with pytest.raises(ValueError, match="Insufficient values"):
+        rsi([1.0, 2.0, 3.0], period=0)
