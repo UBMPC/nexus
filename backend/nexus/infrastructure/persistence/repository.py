@@ -187,12 +187,23 @@ class MarketRepository:
 
 
     def create_paper_trade(self, signal: TradingSignal, risk: RiskDecision) -> None:
-        if not eligible_for_paper_trade(signal, risk.approved, risk.position_size):
+        quantity = risk.position_size
+        if not eligible_for_paper_trade(signal, risk.approved, quantity) or quantity is None:
+            return
+        if signal.entry is None or signal.stop is None or signal.target_1 is None:
             return
         identity = f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
         trade_id = hashlib.sha256(identity.encode()).hexdigest()
         with self.sessions() as session:
             if session.get(PaperTradeRecord, trade_id) is not None:
+                return
+            open_trade = session.scalar(
+                select(PaperTradeRecord.id).where(
+                    PaperTradeRecord.instrument == signal.instrument,
+                    PaperTradeRecord.status.in_(("OPEN", "SUSPENDED")),
+                ).limit(1)
+            )
+            if open_trade is not None:
                 return
             session.add(
                 PaperTradeRecord(
@@ -205,7 +216,7 @@ class MarketRepository:
                     entry_price=signal.entry,
                     stop_price=signal.stop,
                     target_price=signal.target_1,
-                    quantity=risk.position_size,
+                    quantity=quantity,
                     based_on_candle_at=signal.based_on_candle_at,
                     opened_at=signal.generated_at,
                 )
