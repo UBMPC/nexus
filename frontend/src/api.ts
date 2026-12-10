@@ -73,6 +73,42 @@ export type RiskConfig = {
   configured: boolean;
 };
 
+
+export type PaperTrade = {
+  id: string;
+  instrument: string;
+  source: "hyperliquid" | "binance";
+  direction: "LONG" | "SHORT";
+  status: "OPEN" | "SUSPENDED" | "CLOSED";
+  entry_price: number;
+  stop_price: number;
+  target_price: number;
+  quantity: number;
+  opened_at: string;
+  closed_at: string | null;
+  exit_price: number | null;
+  exit_reason: string | null;
+  gross_pnl: number | null;
+};
+
+export type PaperTrading = {
+  summary: {
+    total_trades: number;
+    open_trades: number;
+    suspended_trades: number;
+    closed_trades: number;
+    winning_trades: number;
+    losing_trades: number;
+    win_rate: number | null;
+    gross_pnl: number;
+    fees_included: false;
+    funding_included: false;
+  };
+  trades: PaperTrade[];
+  execution_mode: "SIMULATED_ONLY";
+  assumptions: string[];
+};
+
 export type RiskConfigInput = {
   account_id: string;
   configured_capital: number;
@@ -109,6 +145,7 @@ export const nexusApi = {
   marketStatus: () => request<MarketStatus>("/market/status"),
   marketSnapshot: () => request<MarketSnapshot>("/market/snapshot"),
   latestSignal: () => request<TradingSignal>("/signals/latest"),
+  paperTrading: () => request<PaperTrading>("/paper-trading"),
   riskConfig: () => request<RiskConfig>("/risk/config"),
   saveRiskConfig: (config: RiskConfigInput) =>
     request<{ status: string; account_id: string; risk_veto: string }>("/risk/config", {
