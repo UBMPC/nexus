@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import App from "./App";
+import { describe, expect, it, vi } from "vitest";
+import App, { LoginPage, PublicChartPreview } from "./App";
+
+vi.mock("./components/HyperliquidLiveChart", () => ({
+  HyperliquidLiveChart: () => <div data-testid="hyperliquid-preview-chart">Chart preview</div>,
+}));
 
 describe("Nexus Terminal shell", () => {
   it("renders the nine main sections without adding Notifications to navigation", () => {
