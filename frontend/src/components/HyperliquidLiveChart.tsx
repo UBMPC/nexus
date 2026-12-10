@@ -102,6 +102,8 @@ export function HyperliquidLiveChart() {
   },[interval]);
 
   const latest=candles[candles.length-1];
+  const hoveredIndex=crosshair ? Math.floor((crosshair.x-chart.left)/Math.max(chart.step,1)) : -1;
+  const hoveredCandle=hoveredIndex>=0&&hoveredIndex<chart.visible.length?chart.visible[hoveredIndex]:null;
   const ageMs=lastMessageAt===null?null:now-lastMessageAt;
   const chart=useMemo(()=>{
     const width=1000,height=390,left=12,right=78,top=18,bottom=34,plotWidth=width-left-right,plotHeight=height-top-bottom;
@@ -154,7 +156,7 @@ export function HyperliquidLiveChart() {
       {INTERVALS.map(value=><button type="button" key={value} aria-pressed={interval===value} className={interval===value?"selected":""} onClick={()=>{setCandles([]);setVisibleCount(100);setEndIndex(null);setCrosshair(null);setInterval(value);}}>{value}</button>)}
       <button type="button" onClick={resetView} title="Reset chart zoom and position">Reset</button>
     </div>
-    <div className="hl-chart-meta"><span>Venue: Hyperliquid</span><span>Contract: BTC perpetual</span><span>Drag: pan · Wheel: zoom</span></div>
+    <div className="hl-chart-meta"><span>Venue: Hyperliquid</span><span>Contract: BTC perpetual</span><span>Drag: pan · Wheel: zoom</span>{hoveredCandle&&<span>O {fmt(hoveredCandle.open)} · H {fmt(hoveredCandle.high)} · L {fmt(hoveredCandle.low)} · C {fmt(hoveredCandle.close)}</span>}</div>
     <svg ref={chartRef} className="btc-chart hl-candles hl-interactive-canvas" viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label={`Interactive Hyperliquid BTC perpetual ${interval} candlestick chart. Drag to pan and scroll to zoom.`} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onPointerLeave={()=>{if(!dragRef.current)setCrosshair(null);}} onWheel={onWheel}>
       {[0,1,2,3,4].map(n=>{const y=chart.top+n*chart.plotHeight/4;const price=chart.max-n*(chart.max-chart.min)/4;return <g key={n}><line x1={chart.left} x2={chart.width-chart.right} y1={y} y2={y} className="chart-gridline"/><text x={chart.width-chart.right+8} y={y+4} className="hl-axis-label">{fmt(price)}</text></g>;})}
       {chart.visible.map((c,index)=>{
