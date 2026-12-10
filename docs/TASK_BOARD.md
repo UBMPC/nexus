@@ -339,3 +339,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Resolve the final Ruff format difference in the repository replay-bound validation condition; migration and lint checks already passed on the previous run.
 - [ ] Verify format, mypy, environment smoke tests, pytest and pip-audit on the new head.
+
+- [x] Add application-level historical backtest orchestration over persisted, source-isolated market data.
+- [x] Require full requested candle coverage, sufficient warm-up and expiry horizon, non-empty timestamped book observations, explicit execution costs and complete manual risk configuration.
+- [ ] Add authenticated API access and user-facing historical run controls after service tests/CI pass.

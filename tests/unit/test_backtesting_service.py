@@ -84,7 +84,7 @@ def test_historical_backtest_service_runs_source_isolated_dataset() -> None:
 
 
 def test_historical_backtest_service_rejects_incomplete_candle_interval() -> None:
-    candles, books = dataset(336)
+    candles, books = dataset(337)
     repository = StubReplayRepository(candles[:-1], books)
     service = HistoricalBacktestService(repository)
 

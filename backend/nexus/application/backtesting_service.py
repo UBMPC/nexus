@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
 from nexus.domain.backtesting import ExecutionCostModel
 from nexus.domain.market_data import Candle, Source
 from nexus.domain.production_replay import (
+    HistoricalOrderBookSnapshot,
     MIN_PRODUCTION_HISTORY_CANDLES,
     ProductionReplayResult,
-    HistoricalOrderBookSnapshot,
     replay_production_signal_series,
 )
 from nexus.domain.risk import RiskConfig
@@ -81,11 +81,7 @@ class HistoricalBacktestService:
             raise ValueError("Insufficient candle history for a complete production signal replay")
         if not candles or candles[0].timestamp != start_utc:
             raise ValueError("Historical candle data does not cover the requested start boundary")
-        actual_end = candles[-1].timestamp.replace(second=0, microsecond=0)
-        actual_end = actual_end.replace()  # Keep the aware timezone without changing the instant.
-        from datetime import timedelta
-
-        actual_end += timedelta(minutes=1)
+        actual_end = candles[-1].timestamp + timedelta(minutes=1)
         if actual_end != end_utc or len(candles) != expected_candles:
             raise ValueError("Historical candle data does not cover the complete requested interval")
         if not order_books:
