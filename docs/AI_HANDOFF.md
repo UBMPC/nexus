@@ -320,3 +320,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 - Replay evaluates only later candles through expiry and suppresses new signals while a prior simulated position remains open.
 - Entries are skipped if the next open has already crossed either stop or target; the setup is invalidated/missed before entry rather than fabricating a fill.
 - The production feature/snapshot/signal/risk pipeline is not yet wired into this harness. Caller-supplied factory must enforce warm-up and risk approval. CI remains unverified for this commit series.
+
+
+## Latest BTC research implementation note — 2026-12-10
+The causal backtest evaluator now rejects eligible one-minute paths with a missing first post-decision candle or internal one-minute gaps, rather than simulating through unknown price intervals. Regression tests were added for both cases. CI for this exact change is not yet verified. Next critical integration constraint: the production signal currently requires order-book imbalance, but historical OHLCV does not contain historical order-book state. A production-faithful replay must obtain timestamped historical book data or explicitly research and version a separately specified OHLCV-only setup; it must not fabricate book imbalance or silently bypass the production gate.
