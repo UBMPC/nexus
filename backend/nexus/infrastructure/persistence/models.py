@@ -109,6 +109,7 @@ class PaperTradeRecord(Base):
     instrument: Mapped[str] = mapped_column(String(64), nullable=False)
     source: Mapped[str] = mapped_column(String(24), nullable=False)
     signal_id: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    account_id: Mapped[str] = mapped_column(String(64), nullable=False)
     direction: Mapped[str] = mapped_column(String(8), nullable=False)
     status: Mapped[str] = mapped_column(String(12), nullable=False)
     entry_price: Mapped[float] = mapped_column(Float, nullable=False)
