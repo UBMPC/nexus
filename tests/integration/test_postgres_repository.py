@@ -93,8 +93,15 @@ def test_postgres_migrations_and_repository_round_trip() -> None:
         repository.create_paper_trade(paper_signal, paper_risk)
         exit_candle = Candle(now + timedelta(minutes=1), 140.0, 144.0, 139.0, 143.5, 20.0)
         exit_snapshot = MarketSnapshot(
-            "hyperliquid", "BTC-USDC-PERP", now + timedelta(minutes=2), 143.5,
-            (*candles, exit_candle), 143.4, 143.6, 12.0, 9.0,
+            "hyperliquid",
+            "BTC-USDC-PERP",
+            now + timedelta(minutes=2),
+            143.5,
+            (*candles, exit_candle),
+            143.4,
+            143.6,
+            12.0,
+            9.0,
         )
         repository.update_paper_trades(exit_snapshot)
 
