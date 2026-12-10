@@ -243,3 +243,9 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - Added regression tests for Wilder RSI values, flat/falling edge cases, invalid periods and a hand-calculated Wilder ATR example.
 - This corrects two standard-indicator calculation choices; it does **not** validate the overall strategy or establish profitability. The additive signal score remains heuristic and the strategy remains experimental.
 - Latest relevant code commits: indicator implementation `505717b4ff0507dcdda3597244cb8a2886ef2e52`; RSI tests `f57bf985d3bfc47f08f1ec6156c364e9cf0e63ca`; ATR test `6427b45a5c2fbb505cc30ed90025768e3880f40d`. CI for the newest head is queued/in progress; no pass is claimed yet.
+
+
+### Higher-timeframe candle integrity — 2026-12-10
+- Updated resampling to require the exact expected UTC-aligned one-minute timestamps for each higher-timeframe bucket; matching row count alone is no longer sufficient.
+- Added regression tests for misaligned buckets and invalid intervals.
+- This protects multi-timeframe indicators and regime classification from malformed aggregation. It does not validate signal profitability.
