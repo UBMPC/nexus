@@ -54,6 +54,8 @@ class ProductionReplayResult:
     no_trade: int
     risk_rejected: int
     risk_approved: int
+    suppressed_while_open: int
+    entry_skipped: int
     censored: int
     trades: tuple[BacktestTrade, ...]
     summary: BacktestSummary
@@ -98,7 +100,8 @@ def replay_production_signal_series(
 
     trades: list[BacktestTrade] = []
     decisions = decisions_with_book = missing_book = 0
-    no_trade = risk_rejected = risk_approved = censored = 0
+    no_trade = risk_rejected = risk_approved = 0
+    suppressed_while_open = entry_skipped = censored = 0
     book_index = -1
     last_exit_time: datetime | None = None
 
@@ -106,9 +109,10 @@ def replay_production_signal_series(
         history = candles[: index + 1]
         decision_candle = history[-1]
         decision_at = decision_candle.timestamp + timedelta(minutes=1)
-        decisions += 1
         if last_exit_time is not None and decision_candle.timestamp <= last_exit_time:
+            suppressed_while_open += 1
             continue
+        decisions += 1
 
         while (
             book_index + 1 < len(order_books)
@@ -162,6 +166,8 @@ def replay_production_signal_series(
         if trade is not None:
             trades.append(trade)
             last_exit_time = trade.exit_time
+        else:
+            entry_skipped += 1
 
     trade_tuple = tuple(trades)
     return ProductionReplayResult(
@@ -172,6 +178,8 @@ def replay_production_signal_series(
         no_trade=no_trade,
         risk_rejected=risk_rejected,
         risk_approved=risk_approved,
+        suppressed_while_open=suppressed_while_open,
+        entry_skipped=entry_skipped,
         censored=censored,
         trades=trade_tuple,
         summary=summarize_sequential_trades(trade_tuple),
