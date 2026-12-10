@@ -233,6 +233,8 @@ def replay_signal_series(
     results: list[BacktestTrade] = []
     for index in range(len(candles) - 1):
         history = candles[: index + 1]
+        if results and history[-1].timestamp <= results[-1].exit_time:
+            continue
         signal = typed_factory(history)
         if signal is None or signal.direction == "NO_TRADE":
             continue
