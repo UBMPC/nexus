@@ -260,3 +260,6 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 
 ### Heuristic score scale correction — 2026-12-10
 The additive score's previous maximum could reach 105 despite being displayed on a 0–100 scale. Its baseline was adjusted so the defined maximum is exactly 100, and a regression test asserts the maximum-case score is 100 and the range remains bounded. This remains an uncalibrated evidence heuristic, not a probability or edge estimate. Commit: `d317a8bd2aff112e2a037359fd22ba289e9f153a`; regression test: `e3a8afd6326403929f85ee967122a8425ba45851`.
+
+### Low-relative-volume entry veto — 2026-12-10
+Directional LONG and SHORT setups now require relative volume of at least 0.8 (80% of the recent 20-candle baseline). Below that threshold the engine emits NO_TRADE with an explicit withholding rationale rather than merely attaching a warning to an otherwise active signal. A regression test covers an otherwise-aligned setup at 0.79. This is a provisional rule requiring later out-of-sample validation, not a proven profitability filter. Commits: `c02eb1f79882480f6d4e57335bbd2cd1acdda4a7`; test `9efdcca7be0c27a63b018244d05350d1e0956331`.
