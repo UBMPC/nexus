@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from itertools import pairwise
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from itertools import pairwise
 from math import isfinite
 
 from nexus.domain.market_data import Candle
@@ -140,6 +140,9 @@ def evaluate_signal_path(
         if expiry_candle is None:
             raise ValueError("Backtest path does not contain the signal expiry candle")
         exit_price, exit_time, reason = expiry_candle.open, expiry_candle.timestamp, "EXPIRY"
+
+    if exit_price is None or exit_time is None or reason is None:
+        raise RuntimeError("Backtest exit state was not resolved")
 
     sign = 1.0 if signal.direction == "LONG" else -1.0
     gross_bps = sign * (exit_price / entry_price - 1.0) * 10_000
