@@ -90,7 +90,7 @@ Before acting, verify the live GitHub branch, PR, commits and CI state. This han
 
 ## 7. Immediate next work
 
-1. Resolve Q-005: confirm whether the owner's Hyperliquid BTC-USDC instrument is spot or perpetual, and match Binance BTCUSDC fallback to the same market type. Do not activate a provisional market mapping.
+1. Q-005 is resolved: owner confirmed Hyperliquid BTCUSDC perpetual futures; matching Binance USDⓈ-M BTCUSDC perpetual is fallback. Verify real exchange responses and controlled failover/failback in staging.
 2. Continue PR #7 toward the complete BTC system: WebSocket-first ingestion/reconnect and REST recovery; historical validation and calibration of regime/support-resistance/range filters; funding/mark/oracle/open-interest context where the confirmed instrument supports it; news/catalyst ingestion; paper-trading workflow; durable signal and risk audit.
 3. Keep CI green on every material commit. Current verified baseline: Python CI run [48427409824](https://github.com/UBMPC/nexus/actions/runs/48427409824) and Frontend CI run [48427409857](https://github.com/UBMPC/nexus/actions/runs/48427409857).
 4. Deploy the backend/API and PostgreSQL to the existing VPS staging host, configure the API reverse proxy and secure environment, then verify real Hyperliquid data, Binance-only failover, Hyperliquid recovery, persistence, signal lifecycle, manual risk veto and browser UI end-to-end under a sustained soak.
