@@ -1,0 +1,135 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from math import isfinite
+
+from nexus.domain.market_data import Candle
+from nexus.domain.signals import TradingSignal
+
+
+@dataclass(frozen=True, slots=True)
+class ExecutionCostModel:
+    """Explicit per-side execution assumptions; rates are expressed in basis points."""
+
+    fee_bps_per_side: float
+    spread_bps_round_trip: float
+    slippage_bps_per_side: float
+    funding_bps_long: float = 0.0
+
+    def validate(self) -> None:
+        values = (
+            self.fee_bps_per_side,
+            self.spread_bps_round_trip,
+            self.slippage_bps_per_side,
+            self.funding_bps_long,
+        )
+        if not all(isfinite(value) for value in values):
+            raise ValueError("Execution costs must be finite")
+        if min(values[:3]) < 0:
+            raise ValueError("Fees, spread and slippage cannot be negative")
+
+
+@dataclass(frozen=True, slots=True)
+class BacktestTrade:
+    direction: str
+    entry_time: datetime
+    exit_time: datetime
+    entry_price: float
+    exit_price: float
+    exit_reason: str
+    gross_return_bps: float
+    execution_cost_bps: float
+    funding_cost_bps: float
+    net_return_bps: float
+
+
+def evaluate_signal_path(
+    signal: TradingSignal,
+    future_candles: tuple[Candle, ...],
+    costs: ExecutionCostModel,
+) -> BacktestTrade | None:
+    """Evaluate one signal using only candles strictly after its decision candle.
+
+    Entry is the next candle open, not the signal's observed close. Stop wins any
+    same-candle stop/target collision. This first evaluator models a single full
+    exit at the stop or target_1; it is not a portfolio or partial-fill simulator.
+    """
+    costs.validate()
+    if signal.direction not in ("LONG", "SHORT"):
+        return None
+    if signal.entry is None or signal.stop is None or signal.target_1 is None:
+        raise ValueError("Directional signal is missing entry, stop or target")
+    if signal.based_on_candle_at.tzinfo is None or signal.expires_at.tzinfo is None:
+        raise ValueError("Signal timestamps must be timezone-aware")
+    if not all(isfinite(value) and value > 0 for value in (
+        signal.entry, signal.stop, signal.target_1
+    )):
+        raise ValueError("Signal price levels must be finite and positive")
+    if signal.direction == "LONG" and not signal.stop < signal.entry < signal.target_1:
+        raise ValueError("Long signal stop/entry/target geometry is invalid")
+    if signal.direction == "SHORT" and not signal.target_1 < signal.entry < signal.stop:
+        raise ValueError("Short signal stop/entry/target geometry is invalid")
+
+    ordered = tuple(sorted(future_candles, key=lambda candle: candle.timestamp))
+    if ordered != future_candles:
+        raise ValueError("Future candles must be supplied in chronological order")
+    if any(candle.timestamp.tzinfo is None for candle in ordered):
+        raise ValueError("Candle timestamps must be timezone-aware")
+    if any(candle.timestamp <= signal.based_on_candle_at for candle in ordered):
+        raise ValueError("Backtest candles must be strictly after the decision candle")
+    eligible = tuple(candle for candle in ordered if candle.timestamp <= signal.expires_at)
+    if not eligible:
+        return None
+
+    entry_candle = eligible[0]
+    entry_price = entry_candle.open
+    if signal.direction == "LONG":
+        if entry_price <= signal.stop:
+            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_STOP"
+        elif entry_price >= signal.target_1:
+            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_TARGET"
+        else:
+            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "EXPIRY"
+            for candle in eligible:
+                if candle.low <= signal.stop:
+                    exit_price, exit_time, reason = signal.stop, candle.timestamp, "STOP"
+                    break
+                if candle.high >= signal.target_1:
+                    exit_price, exit_time, reason = signal.target_1, candle.timestamp, "TARGET_1"
+                    break
+    else:
+        if entry_price >= signal.stop:
+            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_STOP"
+        elif entry_price <= signal.target_1:
+            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "GAP_THROUGH_TARGET"
+        else:
+            exit_price, exit_time, reason = entry_price, entry_candle.timestamp, "EXPIRY"
+            for candle in eligible:
+                if candle.high >= signal.stop:
+                    exit_price, exit_time, reason = signal.stop, candle.timestamp, "STOP"
+                    break
+                if candle.low <= signal.target_1:
+                    exit_price, exit_time, reason = signal.target_1, candle.timestamp, "TARGET_1"
+                    break
+
+    sign = 1.0 if signal.direction == "LONG" else -1.0
+    gross_bps = sign * (exit_price / entry_price - 1.0) * 10_000
+    execution_bps = (
+        2.0 * costs.fee_bps_per_side
+        + costs.spread_bps_round_trip
+        + 2.0 * costs.slippage_bps_per_side
+    )
+    funding_bps = costs.funding_bps_long if signal.direction == "LONG" else -costs.funding_bps_long
+    return BacktestTrade(
+        direction=signal.direction,
+        entry_time=entry_candle.timestamp,
+        exit_time=exit_time,
+        entry_price=entry_price,
+        exit_price=exit_price,
+        exit_reason=reason,
+        gross_return_bps=gross_bps,
+        execution_cost_bps=execution_bps,
+        funding_cost_bps=funding_bps,
+        net_return_bps=gross_bps - execution_bps - funding_bps,
+    )
