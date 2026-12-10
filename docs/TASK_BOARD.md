@@ -332,3 +332,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Add nullable `market_quotes.book_received_at` migration; historical replay excludes legacy quotes without a trustworthy book-receipt timestamp.
 - [x] Extend database schema verification to require the new column.
 - [ ] Verify migration, quote persistence, replay loader, and full Python CI.
+
+- [x] Keep legacy quote poll timestamps separate from actual book receipt timestamps; legacy rows without the new field are excluded from historical book replay.
+- [x] Normalize replay query bounds to UTC before database comparisons and require local WebSocket book receipt freshness as well as exchange event freshness.
+- [ ] Verify Ruff formatting, strict typing, migration, tests and audit after these follow-up changes.

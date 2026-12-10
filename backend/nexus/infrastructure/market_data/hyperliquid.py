@@ -124,6 +124,8 @@ class HyperliquidAdapter:
             and self._stream_book is not None
             and self._stream_book_at is not None
             and (now - self._stream_book_at).total_seconds() <= 10
+            and self._stream_book_received_at is not None
+            and (now - self._stream_book_received_at).total_seconds() <= 10
             and len(self._history) >= 30
         )
 

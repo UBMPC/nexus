@@ -344,8 +344,14 @@ class MarketRepository:
         The end bound is exclusive. Limits fail closed rather than silently returning
         a truncated dataset that could be mistaken for a complete replay interval.
         """
-        if start_at.tzinfo is None or end_at.tzinfo is None or start_at >= end_at:
+        if (
+            start_at.utcoffset() is None
+            or end_at.utcoffset() is None
+            or start_at >= end_at
+        ):
             raise ValueError("Historical replay bounds must be aware and increasing")
+        start_utc = start_at.astimezone(UTC)
+        end_utc = end_at.astimezone(UTC)
         if not 1 <= candle_limit <= 500_000 or not 1 <= order_book_limit <= 2_000_000:
             raise ValueError("Historical replay limits are outside permitted bounds")
 
@@ -356,8 +362,8 @@ class MarketRepository:
                     CandleRecord.instrument == INSTRUMENT,
                     CandleRecord.source == source,
                     CandleRecord.interval == "1m",
-                    CandleRecord.candle_time >= start_at,
-                    CandleRecord.candle_time < end_at,
+                    CandleRecord.candle_time >= start_utc,
+                    CandleRecord.candle_time < end_utc,
                 )
                 .order_by(CandleRecord.candle_time)
                 .limit(candle_limit + 1)
@@ -368,8 +374,8 @@ class MarketRepository:
                     MarketQuoteRecord.instrument == INSTRUMENT,
                     MarketQuoteRecord.source == source,
                     MarketQuoteRecord.book_received_at.is_not(None),
-                    MarketQuoteRecord.book_received_at >= start_at,
-                    MarketQuoteRecord.book_received_at < end_at,
+                    MarketQuoteRecord.book_received_at >= start_utc,
+                    MarketQuoteRecord.book_received_at < end_utc,
                 )
                 .order_by(MarketQuoteRecord.book_received_at)
                 .limit(order_book_limit + 1)

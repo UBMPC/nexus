@@ -71,9 +71,7 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
 
     start_at = snapshot.candles[0].timestamp
     end_at = snapshot.received_at + timedelta(minutes=1)
-    candles, order_books = repository.historical_replay_data(
-        "hyperliquid", start_at, end_at
-    )
+    candles, order_books = repository.historical_replay_data("hyperliquid", start_at, end_at)
     assert len(candles) == len(snapshot.candles)
     assert len(order_books) == 1
     assert order_books[0].source == "hyperliquid"

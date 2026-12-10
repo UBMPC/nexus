@@ -72,7 +72,6 @@ def test_rejects_partial_order_book_snapshot() -> None:
         snapshot.validate(now)
 
 
-
 def test_rejects_order_book_receipt_after_snapshot_time() -> None:
     now = datetime.now(UTC)
     snapshot = MarketSnapshot(
