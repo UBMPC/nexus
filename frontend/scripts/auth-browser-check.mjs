@@ -40,7 +40,19 @@ try {
   assert.deepEqual(browserStorage, { local: [], session: [] });
   await page.getByRole("button", { name: "VIEW PUBLIC BTC CHART PREVIEW" }).click();
   await page.getByRole("heading", { name: "BTC perpetual market chart" }).waitFor({ state: "visible" });
-  await page.getByRole("region", { name: "Hyperliquid BTC perpetual live chart" }).waitFor({ state: "visible" });
+  const chartRegion = page.getByRole("region", { name: "Hyperliquid BTC perpetual live chart" });
+  await chartRegion.waitFor({ state: "visible" });
+  const chartControls = chartRegion.getByRole("group", { name: "Chart interval" });
+  await chartControls.getByRole("button", { name: "1h", exact: true }).click();
+  assert.equal(await chartControls.getByRole("button", { name: "1h", exact: true }).getAttribute("aria-pressed"), "true");
+  await chartControls.getByRole("button", { name: "1d", exact: true }).click();
+  assert.equal(await chartControls.getByRole("button", { name: "1d", exact: true }).getAttribute("aria-pressed"), "true");
+  const chartCanvas = chartRegion.locator("svg.hl-interactive-canvas");
+  await chartCanvas.hover({ position: { x: 450, y: 170 } });
+  await chartCanvas.evaluate((element) => {
+    element.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, bubbles: true, cancelable: true }));
+  });
+  await chartControls.getByRole("button", { name: "Reset", exact: true }).click();
   await page.getByRole("button", { name: "BACK TO SIGN IN" }).click();
   await page.locator(".login-card").waitFor({ state: "visible" });
   console.log("Production authentication and public-chart access passed: private login remains gated; read-only chart preview opens without credentials.");
