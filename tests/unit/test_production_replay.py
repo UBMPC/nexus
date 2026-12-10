@@ -91,6 +91,50 @@ def test_production_replay_rejects_cross_venue_book_data() -> None:
         )
 
 
+
+def test_production_replay_preserves_historical_book_observation_timestamp(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nexus.domain.signals import generate_signal
+
+    candle_rows = candles(337)
+    book_rows = tuple(
+        HistoricalOrderBookSnapshot(
+            source="hyperliquid",
+            timestamp=candle.timestamp + timedelta(seconds=58),
+            best_bid=99.99,
+            best_ask=100.01,
+            bid_depth=10.0,
+            ask_depth=10.0,
+        )
+        for candle in candle_rows
+    )
+    observed_snapshots: list[MarketSnapshot] = []
+
+    def capture_snapshot(
+        snapshot: MarketSnapshot, indicators: IndicatorSet
+    ):
+        observed_snapshots.append(snapshot)
+        return generate_signal(snapshot, indicators)
+
+    monkeypatch.setattr(
+        "nexus.domain.production_replay.generate_signal", capture_snapshot
+    )
+    replay_production_signal_series(
+        candle_rows,
+        book_rows,
+        source="hyperliquid",
+        risk_config=RiskConfig(),
+        costs=ExecutionCostModel(0.0, 0.0, 0.0),
+    )
+
+    assert observed_snapshots
+    first = observed_snapshots[0]
+    assert first.book_observed_at == book_rows[329].timestamp
+    assert first.received_at == candle_rows[329].timestamp + timedelta(minutes=1)
+    assert (first.received_at - first.book_observed_at).total_seconds() == 2
+
+
 def test_production_replay_does_not_use_future_order_book_observation() -> None:
     candle_rows = candles(337)
     future_book = HistoricalOrderBookSnapshot(
