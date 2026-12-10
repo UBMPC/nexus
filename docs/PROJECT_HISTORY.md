@@ -707,3 +707,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Follow-up schema correction:** Kept `market_quotes.received_at` as snapshot/poll time and introduced nullable `book_received_at` for the actual local book-observation receipt. The replay loader excludes legacy rows with NULL book timestamps, avoiding false historical precision. Added migration `0003_quote_book_receipt_time` and a schema-verification check. Binance lint also identified an unused pre-request timestamp after moving receipt time to response completion; removed it. CI pending.
 
 - **Follow-up:** Added local WebSocket receipt-time freshness alongside exchange event-time freshness and normalized repository query bounds to UTC. The prior run passed migration/schema and Ruff lint; formatter identified only two test-file formatting differences, now corrected. CI rerun pending.
+
+- **CI follow-up:** Latest run passed PostgreSQL migration/schema and Ruff lint. Ruff format identified one repository bounds-validation condition; corrected to formatter's canonical layout. Remaining checks pending.

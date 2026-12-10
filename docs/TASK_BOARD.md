@@ -336,3 +336,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Keep legacy quote poll timestamps separate from actual book receipt timestamps; legacy rows without the new field are excluded from historical book replay.
 - [x] Normalize replay query bounds to UTC before database comparisons and require local WebSocket book receipt freshness as well as exchange event freshness.
 - [ ] Verify Ruff formatting, strict typing, migration, tests and audit after these follow-up changes.
+
+- [x] Resolve the final Ruff format difference in the repository replay-bound validation condition; migration and lint checks already passed on the previous run.
+- [ ] Verify format, mypy, environment smoke tests, pytest and pip-audit on the new head.

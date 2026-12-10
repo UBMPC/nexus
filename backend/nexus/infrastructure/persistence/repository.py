@@ -344,11 +344,7 @@ class MarketRepository:
         The end bound is exclusive. Limits fail closed rather than silently returning
         a truncated dataset that could be mistaken for a complete replay interval.
         """
-        if (
-            start_at.utcoffset() is None
-            or end_at.utcoffset() is None
-            or start_at >= end_at
-        ):
+        if start_at.utcoffset() is None or end_at.utcoffset() is None or start_at >= end_at:
             raise ValueError("Historical replay bounds must be aware and increasing")
         start_utc = start_at.astimezone(UTC)
         end_utc = end_at.astimezone(UTC)
