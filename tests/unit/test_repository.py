@@ -80,6 +80,11 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
     assert order_books[0].timestamp == observed_at
     assert repository.historical_replay_data("binance", start_at, end_at) == ((), ())
 
+    legacy_quote = replace(snapshot, book_received_at=None)
+    repository.save_quote(legacy_quote)
+    _, verified_books = repository.historical_replay_data("hyperliquid", start_at, end_at)
+    assert len(verified_books) == 1
+
     risk_config = RiskConfig("main", 10_000.0, 0.01, 0.2)
     repository.save_risk_config(risk_config)
     assert repository.get_risk_config("main") == risk_config

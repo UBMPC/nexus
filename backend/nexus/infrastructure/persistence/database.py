@@ -21,3 +21,6 @@ def verify_database(engine: Engine) -> None:
         raise RuntimeError(
             f"Database migrations are incomplete; missing tables: {', '.join(sorted(missing))}"
         )
+    quote_columns = {column["name"] for column in inspector.get_columns("market_quotes")}
+    if "book_received_at" not in quote_columns:
+        raise RuntimeError("Database migrations are missing market_quotes.book_received_at")

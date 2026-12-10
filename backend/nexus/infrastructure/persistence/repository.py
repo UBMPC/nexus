@@ -8,8 +8,8 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot, Source
-from nexus.domain.production_replay import HistoricalOrderBookSnapshot
 from nexus.domain.paper_trading import eligible_for_paper_trade, gross_pnl, resolve_paper_exit
+from nexus.domain.production_replay import HistoricalOrderBookSnapshot
 from nexus.domain.risk import RiskConfig, RiskDecision
 from nexus.domain.signals import TradingSignal
 from nexus.infrastructure.persistence.models import (
@@ -164,7 +164,8 @@ class MarketRepository:
                     id=quote_id,
                     instrument=snapshot.instrument,
                     source=snapshot.source,
-                    received_at=observed_at,
+                    received_at=snapshot.received_at,
+                    book_received_at=snapshot.book_received_at,
                     mid_price=snapshot.mid_price,
                     best_bid=snapshot.best_bid,
                     best_ask=snapshot.best_ask,
@@ -366,10 +367,11 @@ class MarketRepository:
                 .where(
                     MarketQuoteRecord.instrument == INSTRUMENT,
                     MarketQuoteRecord.source == source,
-                    MarketQuoteRecord.received_at >= start_at,
-                    MarketQuoteRecord.received_at < end_at,
+                    MarketQuoteRecord.book_received_at.is_not(None),
+                    MarketQuoteRecord.book_received_at >= start_at,
+                    MarketQuoteRecord.book_received_at < end_at,
                 )
-                .order_by(MarketQuoteRecord.received_at)
+                .order_by(MarketQuoteRecord.book_received_at)
                 .limit(order_book_limit + 1)
             ).all()
         if len(candle_rows) > candle_limit:
@@ -391,17 +393,21 @@ class MarketRepository:
             )
             for row in candle_rows
         )
-        order_books = tuple(
-            HistoricalOrderBookSnapshot(
-                source=source,
-                timestamp=as_utc(row.received_at),
-                best_bid=row.best_bid,
-                best_ask=row.best_ask,
-                bid_depth=row.bid_depth,
-                ask_depth=row.ask_depth,
+        order_books_list: list[HistoricalOrderBookSnapshot] = []
+        for row in quote_rows:
+            if row.book_received_at is None:
+                raise ValueError("Historical quote is missing its book-receipt timestamp")
+            order_books_list.append(
+                HistoricalOrderBookSnapshot(
+                    source=source,
+                    timestamp=as_utc(row.book_received_at),
+                    best_bid=row.best_bid,
+                    best_ask=row.best_ask,
+                    bid_depth=row.bid_depth,
+                    ask_depth=row.ask_depth,
+                )
             )
-            for row in quote_rows
-        )
+        order_books = tuple(order_books_list)
         return candles, order_books
 
     def recent_candles(

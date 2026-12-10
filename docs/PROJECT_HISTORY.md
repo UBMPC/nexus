@@ -703,3 +703,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Tests:** Added validation for book receipt time after snapshot time, WebSocket event-time vs local receipt-time separation, repository retrieval and source isolation.
 - **Migration:** None; the existing `market_quotes.received_at` column now stores the actual local book-observation receipt time.
 - **Verification:** CI pending; no claim of full verification until the latest Python run passes.
+
+- **Follow-up schema correction:** Kept `market_quotes.received_at` as snapshot/poll time and introduced nullable `book_received_at` for the actual local book-observation receipt. The replay loader excludes legacy rows with NULL book timestamps, avoiding false historical precision. Added migration `0003_quote_book_receipt_time` and a schema-verification check. Binance lint also identified an unused pre-request timestamp after moving receipt time to response completion; removed it. CI pending.

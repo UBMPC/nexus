@@ -327,3 +327,8 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Persist quote rows by book-observation time so repeated polls of the same WebSocket book do not create duplicate historical samples.
 - [x] Add a source-isolated repository loader for 1m candles and quote/book observations, with aware time bounds, exclusive end, hard row limits and no silent truncation.
 - [ ] Verify new persistence/replay dataset tests and full CI.
+
+- [x] Preserve snapshot poll receipt and local order-book receipt as separate database timestamps.
+- [x] Add nullable `market_quotes.book_received_at` migration; historical replay excludes legacy quotes without a trustworthy book-receipt timestamp.
+- [x] Extend database schema verification to require the new column.
+- [ ] Verify migration, quote persistence, replay loader, and full Python CI.

@@ -73,6 +73,7 @@ class MarketQuoteRecord(Base):
     instrument: Mapped[str] = mapped_column(String(64), nullable=False)
     source: Mapped[str] = mapped_column(String(24), nullable=False)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    book_received_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     mid_price: Mapped[float] = mapped_column(Float, nullable=False)
     best_bid: Mapped[float] = mapped_column(Float, nullable=False)
     best_ask: Mapped[float] = mapped_column(Float, nullable=False)
