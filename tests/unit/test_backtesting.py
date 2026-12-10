@@ -6,8 +6,8 @@ from nexus.domain.backtesting import (
     BacktestTrade,
     ExecutionCostModel,
     evaluate_signal_path,
-    summarize_sequential_trades,
     replay_signal_series,
+    summarize_sequential_trades,
 )
 from nexus.domain.market_data import Candle
 from nexus.domain.signals import TradingSignal
