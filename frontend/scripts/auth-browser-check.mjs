@@ -31,14 +31,19 @@ try {
   await page.locator(".login-card").waitFor({ state: "visible", timeout: 5_000 });
   assert.equal(await page.locator("#nexus-password").getAttribute("type"), "password");
   assert.equal(await page.getByRole("button", { name: "SECURE SIGN IN" }).isDisabled(), true);
-  const sessionCopy = await page.locator(".login-card small").textContent();
+  const sessionCopy = await page.locator(".login-card small").first().textContent();
   assert.match(sessionCopy ?? "", /HttpOnly|not stored/i);
   const browserStorage = await page.evaluate(() => ({
     local: Object.keys(window.localStorage),
     session: Object.keys(window.sessionStorage),
   }));
   assert.deepEqual(browserStorage, { local: [], session: [] });
-  console.log("Production authentication screen passed: password masked, access-key button gated, no browser storage.");
+  await page.getByRole("button", { name: "VIEW PUBLIC BTC CHART PREVIEW" }).click();
+  await page.getByRole("heading", { name: "BTC perpetual market chart" }).waitFor({ state: "visible" });
+  await page.getByRole("region", { name: "Hyperliquid BTC perpetual live chart" }).waitFor({ state: "visible" });
+  await page.getByRole("button", { name: "BACK TO SIGN IN" }).click();
+  await page.locator(".login-card").waitFor({ state: "visible" });
+  console.log("Production authentication and public-chart access passed: private login remains gated; read-only chart preview opens without credentials.");
 } finally {
   if (browser) await browser.close();
   server.kill("SIGTERM");
