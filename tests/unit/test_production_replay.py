@@ -113,6 +113,58 @@ def test_production_replay_does_not_use_future_order_book_observation() -> None:
     assert result.decisions_with_book < result.decisions
 
 
+
+def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_approved_setups(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nexus.domain.signals import TradingSignal
+
+    candle_rows = candles(337)
+
+    def directional_signal(snapshot: MarketSnapshot, _indicators: IndicatorSet) -> TradingSignal:
+        timestamp = snapshot.candles[-1].timestamp
+        return TradingSignal(
+            instrument=snapshot.instrument,
+            source=snapshot.source,
+            direction="LONG",
+            generated_at=snapshot.received_at,
+            based_on_candle_at=timestamp,
+            observed_price=snapshot.mid_price,
+            entry=snapshot.mid_price,
+            stop=snapshot.mid_price - 1.0,
+            target_1=snapshot.mid_price + 1.0,
+            target_2=snapshot.mid_price + 2.0,
+            rationale=("test directional hypothesis",),
+            quality_score=50,
+            expires_at=timestamp + timedelta(minutes=6),
+            invalidation="test",
+            actionability="REQUIRES_RISK_APPROVAL",
+            market_regime="TRENDING_UP",
+            support=snapshot.mid_price - 2.0,
+            resistance=snapshot.mid_price + 2.0,
+            range_position=0.5,
+            volatility_pct=0.01,
+        )
+
+    monkeypatch.setattr("nexus.domain.production_replay.generate_signal", directional_signal)
+    result = replay_production_signal_series(
+        candle_rows,
+        books("hyperliquid", candle_rows),
+        source="hyperliquid",
+        risk_config=RiskConfig("main", 10_000.0, 0.01, 0.2),
+        costs=ExecutionCostModel(0.0, 0.0, 0.0),
+    )
+
+    assert result.decisions == 4
+    assert result.suppressed_while_open == 3
+    assert result.decisions_with_book == 4
+    assert result.risk_approved == 4
+    assert result.entry_skipped == 0
+    assert result.censored == 1
+    assert len(result.trades) == 3
+    assert all(trade.exit_reason == "STOP" for trade in result.trades)
+
+
 def test_production_replay_applies_manual_risk_configuration(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
