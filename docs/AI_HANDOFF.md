@@ -368,3 +368,7 @@ The service's repository call was wrapped unnecessarily; CI's formatter requeste
 
 ## Authenticated historical backtest API — 2026-12-10
 Added `POST /api/v1/backtesting/run`, protected by the existing bearer/session auth. Request requires a single venue (`hyperliquid` or `binance`), aware start/end timestamps, and explicit fee-per-side, round-trip spread, slippage-per-side and funding assumptions. The service uses the active account's stored manual risk configuration and source-isolated repository history. Response includes requested/actual bounds, candle and book counts, book coverage, no-trade/risk/censored counts, sequential summary metrics and per-trade basis-point outcomes. It explicitly states that the result is not a portfolio equity curve and funding is a supplied per-trade assumption. This endpoint performs historical analysis only; it does not submit live orders. Route tests and CI verification remain pending.
+
+
+## Production replay metrics clarification — 2026-12-11
+The replay result now reports `suppressed_while_open` separately from `decisions`, so the decision count means actual calls through the production indicator/signal path rather than every candle in the dataset. It also reports `entry_skipped` for risk-approved setups that never achieve a valid entry, distinct from end-of-dataset `censored` setups. A new test uses an approved directional setup to verify actual trade evaluation, stop-first collision handling, sequential non-overlap and censoring. Latest CI still needs confirmation.
