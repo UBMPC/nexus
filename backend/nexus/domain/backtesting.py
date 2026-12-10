@@ -86,18 +86,27 @@ def evaluate_signal_path(
         candle.validate()
     if any(candle.timestamp <= signal.based_on_candle_at for candle in ordered):
         raise ValueError("Backtest candles must be strictly after the decision candle")
-    eligible = tuple(candle for candle in ordered if candle.timestamp <= signal.expires_at)
-    if not eligible:
+    if signal.expires_at.second != 0 or signal.expires_at.microsecond != 0:
+        raise ValueError("Backtest expiry must align to a one-minute candle boundary")
+    expiry_candles = tuple(candle for candle in ordered if candle.timestamp >= signal.expires_at)
+    if not expiry_candles:
+        raise ValueError("Backtest path does not contain the signal expiry candle")
+    expiry_candle = expiry_candles[0]
+    path = tuple(candle for candle in ordered if candle.timestamp <= expiry_candle.timestamp)
+    if not path:
         return None
     expected_first = signal.based_on_candle_at + timedelta(minutes=1)
-    if eligible[0].timestamp != expected_first:
+    if path[0].timestamp != expected_first:
         raise ValueError("Backtest path has a missing first post-decision one-minute candle")
     if any(
         (current.timestamp - previous.timestamp).total_seconds() != 60
-        for previous, current in pairwise(eligible)
+        for previous, current in pairwise(path)
     ):
         raise ValueError("Backtest path contains a missing one-minute candle")
 
+    eligible = tuple(candle for candle in path if candle.timestamp < signal.expires_at)
+    if not eligible:
+        return None
     entry_candle = eligible[0]
     entry_price = entry_candle.open
     if signal.direction == "LONG":
@@ -107,16 +116,16 @@ def evaluate_signal_path(
             return None  # The target was already passed before a valid entry could occur.
         else:
             exit_price, exit_time, reason = (
-                eligible[-1].close,
-                eligible[-1].timestamp,
+                expiry_candle.open,
+                expiry_candle.timestamp,
                 "EXPIRY",
             )
             for candle in eligible:
                 if candle.low <= signal.stop:
-                    exit_price, exit_time, reason = signal.stop, candle.timestamp, "STOP"
+                    exit_price, exit_time, reason = signal.stop, candle.timestamp + timedelta(minutes=1), "STOP"
                     break
                 if candle.high >= signal.target_1:
-                    exit_price, exit_time, reason = signal.target_1, candle.timestamp, "TARGET_1"
+                    exit_price, exit_time, reason = signal.target_1, candle.timestamp + timedelta(minutes=1), "TARGET_1"
                     break
     else:
         if entry_price >= signal.stop:
@@ -125,16 +134,16 @@ def evaluate_signal_path(
             return None  # The target was already passed before a valid entry could occur.
         else:
             exit_price, exit_time, reason = (
-                eligible[-1].close,
-                eligible[-1].timestamp,
+                expiry_candle.open,
+                expiry_candle.timestamp,
                 "EXPIRY",
             )
             for candle in eligible:
                 if candle.high >= signal.stop:
-                    exit_price, exit_time, reason = signal.stop, candle.timestamp, "STOP"
+                    exit_price, exit_time, reason = signal.stop, candle.timestamp + timedelta(minutes=1), "STOP"
                     break
                 if candle.low <= signal.target_1:
-                    exit_price, exit_time, reason = signal.target_1, candle.timestamp, "TARGET_1"
+                    exit_price, exit_time, reason = signal.target_1, candle.timestamp + timedelta(minutes=1), "TARGET_1"
                     break
 
     sign = 1.0 if signal.direction == "LONG" else -1.0
