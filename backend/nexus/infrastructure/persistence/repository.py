@@ -8,11 +8,13 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from nexus.domain.market_data import MarketSnapshot
+from nexus.domain.paper_trading import eligible_for_paper_trade, gross_pnl, resolve_paper_exit
 from nexus.domain.risk import RiskConfig, RiskDecision
 from nexus.domain.signals import TradingSignal
 from nexus.infrastructure.persistence.models import (
     CandleRecord,
     MarketQuoteRecord,
+    PaperTradeRecord,
     RiskConfigRecord,
     SignalRecord,
     SystemSettingRecord,
@@ -182,6 +184,110 @@ class MarketRepository:
                 row.risk_reason = risk.reason
                 row.position_size = risk.position_size
                 session.commit()
+
+
+    def create_paper_trade(self, signal: TradingSignal, risk: RiskDecision) -> None:
+        if not eligible_for_paper_trade(signal, risk.approved, risk.position_size):
+            return
+        identity = f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
+        trade_id = hashlib.sha256(identity.encode()).hexdigest()
+        with self.sessions() as session:
+            if session.get(PaperTradeRecord, trade_id) is not None:
+                return
+            session.add(
+                PaperTradeRecord(
+                    id=trade_id,
+                    instrument=signal.instrument,
+                    source=signal.source,
+                    signal_id=trade_id,
+                    direction=signal.direction,
+                    status="OPEN",
+                    entry_price=signal.entry,
+                    stop_price=signal.stop,
+                    target_price=signal.target_1,
+                    quantity=risk.position_size,
+                    based_on_candle_at=signal.based_on_candle_at,
+                    opened_at=signal.generated_at,
+                )
+            )
+            session.commit()
+
+    def update_paper_trades(self, snapshot: MarketSnapshot) -> None:
+        with self.sessions() as session:
+            rows = session.scalars(
+                select(PaperTradeRecord).where(
+                    PaperTradeRecord.instrument == snapshot.instrument,
+                    PaperTradeRecord.status.in_(("OPEN", "SUSPENDED")),
+                )
+            ).all()
+            for row in rows:
+                if row.source != snapshot.source:
+                    row.status = "SUSPENDED"
+                    continue
+                row.status = "OPEN"
+                for candle in snapshot.candles:
+                    if candle.timestamp <= row.based_on_candle_at:
+                        continue
+                    exit_result = resolve_paper_exit(
+                        row.direction, candle, row.stop_price, row.target_price
+                    )
+                    if exit_result is None:
+                        continue
+                    row.status = "CLOSED"
+                    row.closed_at = candle.timestamp
+                    row.exit_price = exit_result.price
+                    row.exit_reason = exit_result.reason
+                    row.gross_pnl = gross_pnl(
+                        row.direction, row.entry_price, exit_result.price, row.quantity
+                    )
+                    break
+            session.commit()
+
+    def recent_paper_trades(self, limit: int = 100) -> list[dict[str, Any]]:
+        if not 1 <= limit <= 500:
+            raise ValueError("Paper trade limit must be between 1 and 500")
+        with self.sessions() as session:
+            rows = session.scalars(
+                select(PaperTradeRecord).order_by(desc(PaperTradeRecord.opened_at)).limit(limit)
+            ).all()
+        return [
+            {
+                "id": row.id,
+                "instrument": row.instrument,
+                "source": row.source,
+                "direction": row.direction,
+                "status": row.status,
+                "entry_price": row.entry_price,
+                "stop_price": row.stop_price,
+                "target_price": row.target_price,
+                "quantity": row.quantity,
+                "opened_at": row.opened_at.isoformat(),
+                "closed_at": row.closed_at.isoformat() if row.closed_at else None,
+                "exit_price": row.exit_price,
+                "exit_reason": row.exit_reason,
+                "gross_pnl": row.gross_pnl,
+            }
+            for row in rows
+        ]
+
+    def paper_performance(self) -> dict[str, Any]:
+        with self.sessions() as session:
+            rows = session.scalars(select(PaperTradeRecord)).all()
+        closed = [row for row in rows if row.status == "CLOSED" and row.gross_pnl is not None]
+        wins = sum(1 for row in closed if row.gross_pnl is not None and row.gross_pnl > 0)
+        losses = sum(1 for row in closed if row.gross_pnl is not None and row.gross_pnl < 0)
+        return {
+            "total_trades": len(rows),
+            "open_trades": sum(1 for row in rows if row.status == "OPEN"),
+            "suspended_trades": sum(1 for row in rows if row.status == "SUSPENDED"),
+            "closed_trades": len(closed),
+            "winning_trades": wins,
+            "losing_trades": losses,
+            "win_rate": wins / len(closed) if closed else None,
+            "gross_pnl": sum(row.gross_pnl or 0.0 for row in closed),
+            "fees_included": False,
+            "funding_included": False,
+        }
 
     def recent_candles(
         self, instrument: str, source: str, limit: int = 500
