@@ -362,3 +362,5 @@ The latest Python run passed migrations/schema and Ruff lint. Ruff format flagge
 The application service validates execution-cost assumptions before loading data, requires the full requested candle interval and reports actual bounds/counts. Next integration is an authenticated API endpoint with explicit cost assumptions; no default maker/taker fee tier is being invented.
 
 The first CI run for `HistoricalBacktestService` passed PostgreSQL migration/schema checks but stopped at Ruff I001 because the uppercase warm-up constant must precede imported classes in the import block. Corrected; full verification pending.
+
+The service's repository call was wrapped unnecessarily; CI's formatter requested a single-line call. This is corrected; the next run will verify service tests and the complete Python pipeline.

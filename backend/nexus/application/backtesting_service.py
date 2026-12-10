@@ -74,9 +74,7 @@ class HistoricalBacktestService:
         ):
             raise ValueError("A complete manual risk configuration is required for replay")
 
-        candles, order_books = self.repository.historical_replay_data(
-            source, start_utc, end_utc
-        )
+        candles, order_books = self.repository.historical_replay_data(source, start_utc, end_utc)
         expected_candles = int(duration_seconds // 60)
         if len(candles) < MIN_PRODUCTION_HISTORY_CANDLES + 6:
             raise ValueError("Insufficient candle history for a complete production signal replay")

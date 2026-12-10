@@ -349,3 +349,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Correct the application service's Ruff import ordering; migration and schema checks passed before lint stopped the run.
 - [ ] Verify strict typing, unit tests, environment smoke tests and audit for the new orchestration service.
+
+- [x] Apply the final Ruff formatter correction to the historical backtest repository call.
+- [ ] Verify service tests and complete Python CI.

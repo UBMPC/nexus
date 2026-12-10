@@ -715,3 +715,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Service refinement:** Execution-cost validation now occurs before database retrieval; complete-interval rejection message is concise and explicit. Authenticated API integration remains pending.
 
 - **CI correction:** Initial service run passed migrations/schema then failed only at Ruff I001 import ordering. Reordered the uppercase warm-up constant before class imports. Full verification pending.
+
+- **Formatter follow-up:** Lint passed; Ruff format flagged one unnecessary multiline repository call in the service. Collapsed to canonical single-line form. Full verification pending.
