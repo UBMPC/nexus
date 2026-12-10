@@ -601,3 +601,13 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Commits:** chart component `d1fbf390dcc703dfd2b81638e521099cbe0de000`; chart CSS `c7806e2b0365ec01c12c1da9d1f074f2a55ebfd5`.
 - **Not claimed:** CI, browser interaction, live chart accuracy, historical pagination beyond 500 loaded candles and exact parity with Hyperliquid have not yet been verified for this revision.
 - **Next:** Verify this frontend revision, then continue the integrated BTC intelligence system through ingestion, persistence, analysis, signal lifecycle, risk veto, API, frontend integration and staging soak. No live order execution.
+
+
+### HIST-20261210-009 — BTC perpetual market type confirmed
+
+- **Date:** 2026-12-10.
+- **Type/status:** Owner clarification / Q-005 resolved.
+- **Owner confirmation:** The owner confirmed the traded instrument is BTCUSDC perpetual futures on Hyperliquid, not spot. Binance fallback must be the matching BTCUSDC USDⓈ-M perpetual contract.
+- **Implementation mapping:** Hyperliquid perpetual API coin `BTC`; Binance USDⓈ-M futures symbol `BTCUSDC` via `/fapi`. Spot market endpoints and BTCUSDT are not substitutes.
+- **Effect:** Resolve Q-005 and remove the market-type assumption blocker. Existing backend market identity `BTC-USDC-PERP` and adapter mapping match the confirmed intent.
+- **Still unverified:** Live Hyperliquid/Binance API responses, source failover/failback and sustained staging operation remain outstanding. This confirmation does not authorize live order execution.
