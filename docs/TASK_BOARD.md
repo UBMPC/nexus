@@ -360,3 +360,10 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Return source and interval provenance, data coverage, decision/risk/censoring counters, summary metrics and trade outcomes.
 - [x] Label the endpoint historical-replay-only and disclose portfolio/funding limitations; no order endpoint or live execution path added.
 - [ ] Add route tests and verify full CI.
+
+
+### Production replay funnel metrics — 2026-12-11
+- [x] Separate actual evaluated decisions from opportunities suppressed while a prior simulated position is open.
+- [x] Count risk-approved setups that do not achieve a valid next-open entry separately from completed trades.
+- [x] Add regression coverage for approved signals, stop-first resolution, sequential suppression and end-of-sample censoring.
+- [ ] Verify Python CI on latest branch head; do not treat running/cancelled checks as passing.
