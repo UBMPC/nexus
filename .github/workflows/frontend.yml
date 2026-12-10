@@ -7,11 +7,15 @@ on:
     paths:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
+      - "docs/**"
+      - "README.md"
   push:
     branches: ["main", "feat/p11-13-frontend-shell", "feat/btc-intelligence-core"]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
+      - "docs/**"
+      - "README.md"
 
 permissions:
   contents: read
