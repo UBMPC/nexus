@@ -238,7 +238,7 @@ def generate_signal(snapshot: MarketSnapshot, indicators: IndicatorSet) -> Tradi
         target_2=target_2,
         rationale=tuple(reasons),
         quality_score=score,
-        expires_at=snapshot.received_at + timedelta(minutes=5),
+        expires_at=snapshot.candles[-1].timestamp + timedelta(minutes=6),
         invalidation="Invalidate if price crosses the stop or EMA 9/21 trend alignment reverses.",
         actionability="REQUIRES_RISK_APPROVAL" if direction != "NO_TRADE" else "NO_TRADE",
         status="ACTIVE" if direction != "NO_TRADE" else "NO_TRADE",
