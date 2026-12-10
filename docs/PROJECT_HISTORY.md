@@ -611,3 +611,13 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Implementation mapping:** Hyperliquid perpetual API coin `BTC`; Binance USDⓈ-M futures symbol `BTCUSDC` via `/fapi`. Spot market endpoints and BTCUSDT are not substitutes.
 - **Effect:** Resolve Q-005 and remove the market-type assumption blocker. Existing backend market identity `BTC-USDC-PERP` and adapter mapping match the confirmed intent.
 - **Still unverified:** Live Hyperliquid/Binance API responses, source failover/failback and sustained staging operation remain outstanding. This confirmation does not authorize live order execution.
+
+### HIST-20261210-010 — Interactive BTC chart and paper-trading workflow
+
+- **Date:** 2026-12-10.
+- **Type/status:** BTC intelligence implementation / code complete for this slice; CI verified; staging deployment and owner live acceptance pending.
+- **Chart:** Expanded Hyperliquid-only preview to 14 native intervals (1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 8h, 12h, 1d, 3d, 1w, 1M); added drag-to-pan, wheel zoom, crosshair OHLC, UTC time and price axes, reset view. Browser checks cover interval changes, wheel event and reset. Loaded history is capped at 500 candles pending a deeper-history requirement.
+- **Paper trading:** Added domain exit rules, persistent paper_trades table (migration 0002_paper_trading), account-scoped repository lifecycle, source-bound suspension/resumption, feed-loss suspension, authenticated API and Performance UI. Risk-approved ACTIVE signals only; one open/suspended trade per account/instrument; completed 1m candle exit logic; stop-first ambiguous-bar resolution; gross PnL excludes fees, funding and slippage. Simulation only; no exchange orders.
+- **Verification:** Python CI #745 passed PostgreSQL migration/schema, Ruff, strict mypy, 33 tests and dependency audit. Frontend CI #344 passed tests, production build and Playwright browser checks. These were PR checks; current-head push deployment and live acceptance remain outstanding.
+- **Owner constraints:** Hyperliquid BTC perpetual remains primary. Binance USDⓈ-M BTCUSDC perpetual remains fallback-only for the main system; no spot/BTCUSDT substitution or silent venue blending. Public chart preview remains Hyperliquid-only. Q-005 resolved per HIST-20261210-009.
+- **Next:** Complete news/catalyst ingestion and remaining intelligence integration; deploy backend and current frontend to staging; validate live data, failover/failback, chart parity, signal lifecycle and paper simulation under a monitored soak. No live trading execution.
