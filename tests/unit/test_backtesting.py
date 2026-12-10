@@ -2,7 +2,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from nexus.domain.backtesting import ExecutionCostModel, evaluate_signal_path
+from nexus.domain.backtesting import (
+    BacktestTrade,
+    ExecutionCostModel,
+    evaluate_signal_path,
+    summarize_sequential_trades,
+)
 from nexus.domain.market_data import Candle
 from nexus.domain.signals import TradingSignal
 
@@ -137,3 +142,51 @@ def test_signal_expiry_limits_evaluation_window() -> None:
     assert result.exit_reason == "EXPIRY"
     assert result.exit_time == datetime(2026, 1, 1, 0, 1, tzinfo=UTC)
     assert result.exit_price == 101.0
+
+
+
+def trade(minute: int, net_bps: float, duration: int = 1) -> BacktestTrade:
+    start = datetime(2026, 1, 1, tzinfo=UTC) + timedelta(minutes=minute)
+    return BacktestTrade(
+        direction="LONG",
+        entry_time=start,
+        exit_time=start + timedelta(minutes=duration),
+        entry_price=100.0,
+        exit_price=100.0,
+        exit_reason="TEST",
+        gross_return_bps=net_bps,
+        execution_cost_bps=0.0,
+        funding_cost_bps=0.0,
+        net_return_bps=net_bps,
+    )
+
+
+def test_summary_reports_net_expectancy_profit_factor_and_drawdown() -> None:
+    summary = summarize_sequential_trades(
+        (trade(0, 100.0), trade(2, -50.0), trade(4, 25.0), trade(6, 0.0))
+    )
+
+    assert summary.trade_count == 4
+    assert summary.wins == 2
+    assert summary.losses == 1
+    assert summary.breakeven == 1
+    assert summary.win_rate_pct == pytest.approx(50.0)
+    assert summary.expectancy_bps == pytest.approx(18.75)
+    assert summary.profit_factor == pytest.approx(2.5)
+    assert summary.max_drawdown_bps == pytest.approx(50.0)
+
+
+def test_summary_marks_profit_factor_undefined_without_losses() -> None:
+    summary = summarize_sequential_trades((trade(0, 20.0), trade(2, 10.0)))
+
+    assert summary.profit_factor is None
+
+
+def test_summary_rejects_overlapping_trades() -> None:
+    with pytest.raises(ValueError, match="Overlapping"):
+        summarize_sequential_trades((trade(0, 10.0, duration=3), trade(2, -5.0)))
+
+
+def test_summary_rejects_out_of_order_trade_sequence() -> None:
+    with pytest.raises(ValueError, match="entry-time order"):
+        summarize_sequential_trades((trade(2, -5.0), trade(0, 10.0)))
