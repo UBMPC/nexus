@@ -219,7 +219,7 @@ function App() {
     <div className="app-shell">
       <aside id="mobile-navigation-dialog" ref={mobileNavigationRef} className={`sidebar ${mobileNavOpen ? "sidebar-open" : ""}`} role={mobileNavOpen ? "dialog" : undefined} aria-modal={mobileNavOpen ? "true" : undefined} aria-label={mobileNavOpen ? "Mobile navigation" : undefined}>
         <div className="brand">
-          <img className="brand-mark" src="/Untitled%20Design%20(86).png" alt="Nexus logo" />
+          <img className="brand-mark" src="/nexus-logo.png" alt="Nexus logo" />
           <div><div className="brand-name">NEXUS</div><div className="brand-sub">UBMPC TERMINAL</div></div>
           <button ref={drawerCloseButtonRef} type="button" className="drawer-close" onClick={() => { setMobileNavOpen(false); mobileMenuButtonRef.current?.focus(); }} aria-label="Close navigation drawer">×</button>
         </div>
@@ -278,7 +278,7 @@ export function LoginPage({ onLogin, error, onShowChart }: { onLogin: (password:
   return (
     <main className="login-screen">
       <form className="login-card" onSubmit={(event) => void submit(event)}>
-        <img className="brand-mark login-mark" src="/Untitled%20Design%20(86).png" alt="Nexus logo" />
+        <img className="brand-mark login-mark" src="/nexus-logo.png" alt="Nexus logo" />
         <div className="eyebrow">UBMPC · SECURE ACCESS</div>
         <h1>NEXUS TERMINAL</h1>
         <p>Sign in to access your private BTC intelligence workspace.</p>
@@ -298,7 +298,7 @@ export function LoginPage({ onLogin, error, onShowChart }: { onLogin: (password:
 export function PublicChartPreview({ onBack }: { onBack: () => void }) {
   return <main className="public-chart-preview">
     <header className="public-preview-header">
-      <div className="brand"><img className="brand-mark" src="/Untitled%20Design%20(86).png" alt="Nexus logo" /><div><div className="brand-name">NEXUS</div><div className="brand-sub">PUBLIC MARKET PREVIEW</div></div></div>
+      <div className="brand"><img className="brand-mark" src="/nexus-logo.png" alt="Nexus logo" /><div><div className="brand-name">NEXUS</div><div className="brand-sub">PUBLIC MARKET PREVIEW</div></div></div>
       <button type="button" className="secondary-button" onClick={onBack}>BACK TO SIGN IN</button>
     </header>
     <div className="public-preview-content">
