@@ -189,7 +189,7 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 - These are CI results, not live exchange or VPS operational verification.
 
 **Still required before calling the BTC system operational:**
-- Owner confirmation of Hyperliquid spot versus perpetual and matching Binance BTCUSDC market type (Q-005). Current perpetual mappings are provisional; do not activate.
+- [x] Owner confirmation: Hyperliquid BTCUSDC perpetual futures (not spot); matching Binance USDⓈ-M BTCUSDC perpetual fallback (Q-005 resolved, HIST-20261210-009). Remaining: verify real exchange responses and controlled failover/failback in staging.
 - WebSocket-first streaming, reconnect/backoff, REST recovery and real-feed failover soak.
 - Historical validation/calibration of the current regime, support/resistance, range-position and signal-quality heuristics.
 - Derivatives context (funding, mark/oracle, open interest) where the confirmed instrument supports it.
