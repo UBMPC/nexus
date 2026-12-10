@@ -203,3 +203,12 @@ Status vocabulary: **Not Started**, **In Progress**, **Blocked**, **Ready for Ve
 
 
 > **Public chart preview (2026-12-10):** The sign-in screen now includes a read-only **VIEW PUBLIC BTC CHART PREVIEW** route so the Hyperliquid BTC perpetual chart can be inspected without an access key. The private Nexus workspace remains behind authentication; no access key has been issued or configured because the backend auth service is not yet deployed. This does not expose private workspace functions or enable trading. Live chart parity/timing still requires manual comparison against Hyperliquid.
+
+
+### Interactive chart enhancement — 2026-12-10
+
+- Implemented expanded native Hyperliquid intervals: 1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 8h, 12h, 1d, 3d, 1w and 1M.
+- Added pointer drag-to-pan, wheel zoom, crosshair, price/time axes, reset view, mobile touch gesture support and honest WebSocket status (socket-open alone no longer marks the feed live).
+- The chart continues to read only Hyperliquid BTC perpetual native candles; no Binance blending or fallback is used in the comparison preview.
+- Pending CI/browser verification and manual check against Hyperliquid's chart for each selected interval. Current loaded history is capped at 500 candles; deeper server-side historical pagination remains a follow-up if needed.
+- Continue the MOBE-authorized BTC system workstream without pausing at this UI milestone. Remaining core blockers include confirmed instrument mapping in canonical docs, WebSocket-first backend ingestion/recovery, news/catalyst and paper-trading workflow, and staging deployment/soak verification.
