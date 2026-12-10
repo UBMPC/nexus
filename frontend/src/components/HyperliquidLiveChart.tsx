@@ -102,8 +102,6 @@ export function HyperliquidLiveChart() {
   },[interval]);
 
   const latest=candles[candles.length-1];
-  const hoveredIndex=crosshair ? Math.floor((crosshair.x-chart.left)/Math.max(chart.step,1)) : -1;
-  const hoveredCandle=hoveredIndex>=0&&hoveredIndex<chart.visible.length?chart.visible[hoveredIndex]:null;
   const ageMs=lastMessageAt===null?null:now-lastMessageAt;
   const chart=useMemo(()=>{
     const width=1000,height=390,left=12,right=78,top=18,bottom=34,plotWidth=width-left-right,plotHeight=height-top-bottom;
@@ -119,6 +117,9 @@ export function HyperliquidLiveChart() {
     const y=(price:number)=>top+(max-price)/range*plotHeight;
     return {width,height,left,right,top,bottom,plotWidth,plotHeight,visible,start,end,count,step,min,max,y};
   },[candles,visibleCount,endIndex]);
+
+  const hoveredIndex=crosshair ? Math.floor((crosshair.x-chart.left)/Math.max(chart.step,1)) : -1;
+  const hoveredCandle=hoveredIndex>=0&&hoveredIndex<chart.visible.length?chart.visible[hoveredIndex]:null;
 
   const pointX=(event:React.PointerEvent<SVGSVGElement>)=>{
     const rect=event.currentTarget.getBoundingClientRect();
