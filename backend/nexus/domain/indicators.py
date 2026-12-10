@@ -45,12 +45,17 @@ def ema(values: list[float], period: int) -> float:
 
 
 def rsi(values: list[float], period: int = 14) -> float:
-    if len(values) <= period:
+    """Return Wilder's RSI, seeded with the first period of price changes."""
+    if period < 1 or len(values) <= period:
         raise ValueError("Insufficient values for RSI")
     changes = [values[index] - values[index - 1] for index in range(1, len(values))]
-    gains = [max(change, 0.0) for change in changes[-period:]]
-    losses = [max(-change, 0.0) for change in changes[-period:]]
-    average_gain, average_loss = sum(gains) / period, sum(losses) / period
+    gains = [max(change, 0.0) for change in changes]
+    losses = [max(-change, 0.0) for change in changes]
+    average_gain = sum(gains[:period]) / period
+    average_loss = sum(losses[:period]) / period
+    for gain, loss in zip(gains[period:], losses[period:], strict=True):
+        average_gain = (average_gain * (period - 1) + gain) / period
+        average_loss = (average_loss * (period - 1) + loss) / period
     if average_loss == 0:
         return 100.0 if average_gain > 0 else 50.0
     relative_strength = average_gain / average_loss
@@ -58,7 +63,8 @@ def rsi(values: list[float], period: int = 14) -> float:
 
 
 def atr(candles: tuple[Candle, ...], period: int = 14) -> float:
-    if len(candles) <= period:
+    """Return Wilder's ATR, using every available true-range observation."""
+    if period < 1 or len(candles) <= period:
         raise ValueError("Insufficient candles for ATR")
     ranges = [
         max(
@@ -68,7 +74,10 @@ def atr(candles: tuple[Candle, ...], period: int = 14) -> float:
         )
         for previous, current in pairwise(candles)
     ]
-    return sum(ranges[-period:]) / period
+    result = sum(ranges[:period]) / period
+    for true_range in ranges[period:]:
+        result = (result * (period - 1) + true_range) / period
+    return result
 
 
 def resample_candles(candles: tuple[Candle, ...], interval_minutes: int) -> tuple[Candle, ...]:
