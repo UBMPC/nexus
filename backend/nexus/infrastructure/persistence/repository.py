@@ -190,7 +190,11 @@ class MarketRepository:
         self, signal: TradingSignal, risk: RiskDecision, account_id: str
     ) -> None:
         quantity = risk.position_size
-        if not account_id or not eligible_for_paper_trade(signal, risk.approved, quantity) or quantity is None:
+        if (
+            not account_id
+            or not eligible_for_paper_trade(signal, risk.approved, quantity)
+            or quantity is None
+        ):
             return
         if signal.entry is None or signal.stop is None or signal.target_1 is None:
             return
