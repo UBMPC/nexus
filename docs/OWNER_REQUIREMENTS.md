@@ -75,3 +75,9 @@ When the owner adds, changes or clarifies a requirement, append the event to [PR
 - Required outcome: a genuinely integrated and tested BTC system, not merely a chart or data connector. Scope includes backend/configuration, market-data ingestion and validation, persistence, analysis/regime/market-structure, signal lifecycle and invalidation, independent risk veto, authenticated API, frontend integration, operational health and staging verification.
 - Hyperliquid BTC-USDC is authoritative for primary data and signals while healthy. Binance BTCUSDC is fallback-only; use the same spot/perpetual market type as Hyperliquid, pending confirmation of the owner's actual instrument during Hyperliquid stale/unavailable/invalid states. No BTCUSDT substitution or silent blending; explicit provenance and failback validation required.
 - Retain no-live-order-execution/no-production-trading boundary; no fabricated data; no secrets in public GitHub; no new providers/paid services; no unrelated asset classes or scope expansion; preserve portability and all data/risk integrity safeguards.
+
+
+## Quantitative BTC signal quality — 2026-12-10
+- The BTC signal engine must be treated as a quantitative research and validation system, not a simple indicator-trigger generator. See [BTC Signal Engine Research Specification](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md).
+- A heuristic score must never be presented as a win probability or evidence of profitability. Signals remain experimental until chronological backtesting, realistic costs, walk-forward and untouched holdout validation, uncertainty reporting and paper-forward checks support a defensible edge. NO TRADE is a valid outcome.
+- Claude and Gemini independent adversarial reviews are expected once the implementation and reproducible evidence package are ready. No live orders or production trading are authorized by this requirement.
