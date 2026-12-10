@@ -250,6 +250,18 @@ def test_replay_rejects_signal_timestamp_not_matching_decision_candle() -> None:
         replay_signal_series(candles, factory, ZERO_COST)
 
 
+def test_replay_rejects_missing_one_minute_candle_even_without_signals() -> None:
+    with pytest.raises(ValueError, match="missing one-minute candle"):
+        replay_signal_series(
+            (
+                candle(0, 100.0, 101.0, 99.0, 100.0),
+                candle(2, 100.0, 101.0, 99.0, 100.0),
+            ),
+            lambda _: None,
+            ZERO_COST,
+        )
+
+
 def test_replay_rejects_duplicate_or_non_monotonic_candle_timestamps() -> None:
     duplicate = candle(0, 100.0, 101.0, 99.0, 100.0)
     with pytest.raises(ValueError, match="strictly increasing"):
