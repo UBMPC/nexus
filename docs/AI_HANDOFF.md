@@ -340,3 +340,5 @@ Latest Python CI reached PostgreSQL migration and schema verification successful
 The formatter diff was obtained from the CI runner. Its exact changes have been applied across backtesting, indicators, production replay and related tests; the temporary CI diff flag has been removed. The next run must confirm format, strict typing, unit tests and dependency audit.
 
 Latest Python CI: dependency lock/install, PostgreSQL migrations/schema, Ruff lint and Ruff format all passed. Strict mypy found two issues in `tests/unit/test_signals.py`: inferred `market_regime` as plain `str`, and a dynamically expanded dictionary passed to `dataclasses.replace`. The test fixture now uses the `MarketRegime` Literal and an explicit `Any` cast for the parameterized invalid-feature override. Full mypy, pytest and pip-audit verification is pending.
+
+Follow-up: the typing fix introduced a Ruff I001 import-order finding in `tests/unit/test_signals.py`. Simplified the dynamic dataclass override to a narrowly scoped `arg-type` ignore, retaining the explicit `MarketRegime` Literal annotation without additional typing imports. Full Python CI rerun pending.

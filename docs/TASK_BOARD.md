@@ -312,3 +312,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Ruff lint and Ruff format pass on the current replay branch head.
 - [x] PostgreSQL migrations and schema verification pass in CI.
 - [ ] Fix two strict-mypy typing issues in signal test fixtures, then verify full pytest and pip-audit.
+
+- [x] Resolve strict-mypy fixture errors using the `MarketRegime` Literal and a narrowly scoped type-ignore for parameterized invalid-feature mutation.
+- [ ] Resolve the new Ruff import-order finding in the signal tests and verify the complete Python CI pipeline.

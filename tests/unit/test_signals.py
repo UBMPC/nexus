@@ -1,5 +1,4 @@
 from dataclasses import replace
-from typing import Any, cast
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -89,7 +88,7 @@ def test_missing_higher_timeframe_confirmation_withholds_trade() -> None:
     ],
 )
 def test_invalid_feature_values_fail_closed(field: str, value: float, message: str) -> None:
-    indicators = replace(indicator_set(), **cast(Any, {field: value}))
+    indicators = replace(indicator_set(), **{field: value})  # type: ignore[arg-type]
 
     with pytest.raises(ValueError, match=message):
         generate_signal(market_snapshot(), indicators)

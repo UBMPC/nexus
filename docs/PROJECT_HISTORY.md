@@ -689,3 +689,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Formatter follow-up:** CI lint passed. Ruff formatter identified seven files with canonical layout differences; exact formatter diffs were applied and the temporary `--diff` diagnostic was removed from Python CI. Full verification remains pending.
 
 - **CI progress:** On the current production replay branch, dependency lock/install, PostgreSQL migration/schema checks, Ruff lint and Ruff format passed. Strict mypy reported two test-fixture typing errors in `tests/unit/test_signals.py`; the Literal annotation and typed dynamic override correction are committed. Unit tests and pip-audit have not yet been verified.
+
+- **CI follow-up:** The typing corrections removed the two mypy errors, but the next run stopped at Ruff I001 in `tests/unit/test_signals.py`. Simplified the dynamic test override to a local `arg-type` ignore and removed unnecessary typing imports; final verification pending.
