@@ -21,7 +21,9 @@ class MarketRepositoryPort(Protocol):
 
     def save_signal_state(self, signal: TradingSignal, risk: RiskDecision) -> None: ...
 
-    def create_paper_trade(self, signal: TradingSignal, risk: RiskDecision) -> None: ...
+    def create_paper_trade(
+        self, signal: TradingSignal, risk: RiskDecision, account_id: str
+    ) -> None: ...
 
     def update_paper_trades(self, snapshot: MarketSnapshot) -> None: ...
 
@@ -171,7 +173,10 @@ class MarketService:
             return
         try:
             await asyncio.to_thread(
-                self.repository.create_paper_trade, self.latest_signal, self.latest_risk
+                self.repository.create_paper_trade,
+                self.latest_signal,
+                self.latest_risk,
+                self.risk_config.account_id or "",
             )
             await asyncio.to_thread(self.repository.update_paper_trades, snapshot)
             self._paper_trade_persistence_healthy = True
