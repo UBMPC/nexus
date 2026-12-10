@@ -275,6 +275,8 @@ def run_historical_backtest(
             "no_trade": result.no_trade,
             "risk_rejected": result.risk_rejected,
             "risk_approved": result.risk_approved,
+            "suppressed_while_open": result.suppressed_while_open,
+            "entry_skipped": result.entry_skipped,
             "censored": result.censored,
         },
         "summary": asdict(result.summary),
