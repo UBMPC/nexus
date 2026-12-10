@@ -21,6 +21,7 @@ def upgrade() -> None:
         sa.Column("instrument", sa.String(length=64), nullable=False),
         sa.Column("source", sa.String(length=24), nullable=False),
         sa.Column("signal_id", sa.String(length=64), nullable=False, unique=True),
+        sa.Column("account_id", sa.String(length=64), nullable=False),
         sa.Column("direction", sa.String(length=8), nullable=False),
         sa.Column("status", sa.String(length=12), nullable=False),
         sa.Column("entry_price", sa.Float(), nullable=False),
