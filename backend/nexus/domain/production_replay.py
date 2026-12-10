@@ -140,6 +140,7 @@ def replay_production_signal_series(
             best_ask=book.best_ask,
             bid_depth=book.bid_depth,
             ask_depth=book.ask_depth,
+            book_received_at=book.timestamp,
         )
         snapshot.validate(decision_at)
         indicators = calculate_indicators(history, snapshot.book_imbalance)
