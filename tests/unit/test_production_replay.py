@@ -3,7 +3,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from nexus.domain.backtesting import ExecutionCostModel
-from nexus.domain.market_data import Candle
+from nexus.domain.indicators import IndicatorSet
+from nexus.domain.market_data import Candle, MarketSnapshot, Source
 from nexus.domain.risk import RiskConfig
 from nexus.domain.production_replay import (
     HistoricalOrderBookSnapshot,
@@ -27,12 +28,12 @@ def candles(count: int) -> tuple[Candle, ...]:
 
 
 def books(
-    source: str,
+    source: Source,
     candle_rows: tuple[Candle, ...],
 ) -> tuple[HistoricalOrderBookSnapshot, ...]:
     return tuple(
         HistoricalOrderBookSnapshot(
-            source=source,  # type: ignore[arg-type]
+            source=source,
             timestamp=candle.timestamp + timedelta(minutes=1),
             best_bid=99.99,
             best_ask=100.01,
@@ -120,7 +121,9 @@ def test_production_replay_applies_manual_risk_configuration(monkeypatch: pytest
 
     candle_rows = candles(337)
 
-    def directional_signal(snapshot, _indicators):
+    def directional_signal(
+        snapshot: MarketSnapshot, _indicators: IndicatorSet
+    ) -> TradingSignal:
         timestamp = snapshot.candles[-1].timestamp
         return TradingSignal(
             instrument=snapshot.instrument,
