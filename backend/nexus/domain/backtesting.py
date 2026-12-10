@@ -1,12 +1,12 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from math import isfinite
 
 from nexus.domain.market_data import Candle
 from nexus.domain.signals import TradingSignal
-
 
 @dataclass(frozen=True, slots=True)
 class ExecutionCostModel:
@@ -198,7 +198,6 @@ def summarize_sequential_trades(trades: tuple[BacktestTrade, ...]) -> BacktestSu
     )
 
 
-
 def replay_signal_series(
     candles: tuple[Candle, ...],
     signal_factory: Callable[[tuple[Candle, ...]], TradingSignal | None],
@@ -211,12 +210,7 @@ def replay_signal_series(
     policy or risk configuration; callers must provide the same validated signal
     and risk policy intended for evaluation.
     """
-    from collections.abc import Callable
-
-    factory = signal_factory
-    if not callable(factory):
-        raise TypeError("signal_factory must be callable")
-    typed_factory: Callable[[tuple[Candle, ...]], TradingSignal | None] = factory
+    typed_factory = signal_factory
     if not candles:
         return ()
     for candle in candles:
