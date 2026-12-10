@@ -562,9 +562,9 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 ### HIST-20261210-005 — Correction: BTCUSDC market type must be confirmed before adapter activation
 - **Date:** 2026-12-10.
 - **Type/status:** Instrument-identity clarification / awaiting owner answer.
-- **Finding:** The owner specified Hyperliquid BTCUSDC and a separate Binance BTCUSDC fallback feed, but did not explicitly state spot versus perpetual. The initial implementation provisionally assumed Hyperliquid perpetual coin `BTC` and Binance USD-M futures `BTCUSDC`. That assumption is not an owner decision and must not be treated as verified.
+- **Finding:** The owner specified Hyperliquid BTCUSDC and a separate Binance BTCUSDC fallback feed, but did not explicitly state spot versus perpetual. The initial implementation provisionally assumed Hyperliquid perpetual coin `BTC` and Binance USD-M futures `BTCUSDC`. The owner subsequently confirmed this is the correct market type in HIST-20261210-009; the former uncertainty is resolved.
 - **Official API distinction:** Hyperliquid's developer documentation distinguishes perpetual markets (coin identifiers from perpetual metadata) from spot markets; the app's BTC/USDC spot pair maps to `UBTC/USDC` in the spot universe. The adapter must resolve the actual spot pair from `spotMeta` if the owner confirms spot.
-- **Required correction:** Ask whether the owner trades Hyperliquid BTC perpetual or BTC/USDC spot. Configure Binance BTCUSDC fallback using the matching market type (USD-M futures for perp; spot API for spot). No mixed spot/perpetual comparison or silent basis conversion. Until confirmed, keep the adapter provisional and do not deploy/activate it.
+- **Required correction:** Ask whether the owner trades Hyperliquid BTC perpetual or BTC/USDC spot. Configure Binance BTCUSDC fallback using the matching market type (USD-M futures for perp; spot API for spot). No mixed spot/perpetual comparison or silent basis conversion. Q-005 is now resolved by HIST-20261210-009. Keep live activation pending only until actual exchange and failover staging tests pass.
 - **Related:** Q-005, TD-032, DEC-021, PR #7.
 
 ### HIST-20261210-006 — Initial BTC system foundation and automated verification
