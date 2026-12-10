@@ -303,3 +303,5 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Correct signal expiry to a completed-candle boundary and require an actual expiry-boundary candle when no earlier stop/target is reached; truncated outcomes are censored, not marked as expired.
 - [ ] Obtain and validate historical Hyperliquid BTC perpetual candle and order-book datasets with source manifests; historical replay is not yet an end-to-end research result.
 - [ ] Verify Python CI after the latest fixes; latest observed failure was Ruff import ordering and a missing UTC import in production replay.
+
+- [ ] Re-run Python CI after resolving the remaining production-replay import-block formatting finding; PostgreSQL migration/schema checks pass, but lint still blocks downstream checks.

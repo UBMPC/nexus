@@ -17,7 +17,6 @@ from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot, Source
 from nexus.domain.risk import RiskConfig, evaluate_risk
 from nexus.domain.signals import generate_signal
 
-
 MIN_PRODUCTION_HISTORY_CANDLES = 330
 
 
