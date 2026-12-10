@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Interval = "1m" | "5m" | "15m";
 type HlCandle = { t: number; T: number; s: string; i: string; o: string; h: string; l: string; c: string; v: string; n: number };
@@ -26,6 +26,7 @@ export function HyperliquidLiveChart() {
   const [lastMessageAt, setLastMessageAt] = useState<number|null>(null);
   const [error, setError] = useState("");
   const [now, setNow] = useState(Date.now());
+  const lastMessageRef = useRef<number | null>(null);
 
   useEffect(() => {
     let disposed = false;
@@ -75,7 +76,9 @@ export function HyperliquidLiveChart() {
           }
           const ordered = [...current.values()].sort((a,b)=>a.timestamp-b.timestamp);
           setCandles(ordered.slice(-500));
-          setLastMessageAt(Date.now());
+          const receivedAt = Date.now();
+          lastMessageRef.current = receivedAt;
+          setLastMessageAt(receivedAt);
           setConnection("live");
         } catch {
           setError("Received an unreadable candle update; waiting for the next valid update.");
@@ -96,7 +99,7 @@ export function HyperliquidLiveChart() {
       if (!disposed) { setError(reason instanceof Error ? reason.message : "Unable to load Hyperliquid candles"); setConnection("error"); connect(); }
     });
     staleTimer = window.setInterval(() => {
-      if (lastMessageAt && Date.now() - lastMessageAt > 15_000) setConnection("reconnecting");
+      if (lastMessageRef.current && Date.now() - lastMessageRef.current > 15_000) setConnection("reconnecting");
     }, 2_000);
     heartbeatTimer = window.setInterval(() => setNow(Date.now()), 1_000);
 
@@ -137,7 +140,7 @@ export function HyperliquidLiveChart() {
     </div>
     <div className="hl-chart-meta"><span>Venue: Hyperliquid</span><span>Contract: BTC perpetual</span><span>Feed: native candles</span></div>
     <svg className="btc-chart hl-candles" viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label={`Hyperliquid BTC perpetual ${interval} candlestick chart`}>
-      {[0,1,2,3,4].map(n=><line key={n} x1={chart.pad} x2={chart.width-chart.pad} y1={chart.pad+n*((chart.height-chart.pad*2)/4)} y2={chart.pad+n*((chart.height-chart.pad*2)/4} className="chart-gridline" />)}
+      {[0,1,2,3,4].map(n=><line key={n} x1={chart.pad} x2={chart.width-chart.pad} y1={chart.pad+n*((chart.height-chart.pad*2)/4)} y2={chart.pad+n*((chart.height-chart.pad*2)/4)} className="chart-gridline" />)}
       {chart.visible.map((c,index)=>{
         const x=chart.pad+index*chart.step+chart.step/2, rising=c.close>=c.open;
         const top=chart.y(Math.max(c.open,c.close)), bottom=chart.y(Math.min(c.open,c.close));
