@@ -231,3 +231,13 @@ textarea:focus-visible,
   .public-preview-header .brand-sub { font-size: 9px; }
   .public-preview-header .secondary-button { padding: 8px 10px; font-size: 10px; }
 }
+
+
+/* Interactive chart navigation and responsive axis rendering. */
+.hl-chart-controls{flex-wrap:wrap;overflow-x:auto;padding:2px 1px 8px}
+.hl-chart-controls button{flex:0 0 auto}
+.hl-chart-controls button:hover{border-color:var(--accent);color:var(--text)}
+.hl-interactive-canvas{cursor:crosshair;touch-action:none;user-select:none}
+.hl-interactive-canvas:active{cursor:grabbing}
+.hl-axis-label{fill:var(--muted);font:11px var(--mono)}
+.hl-crosshair line{stroke:#aeb9c5;stroke-width:1;stroke-dasharray:4 4;opacity:.8}
