@@ -1,0 +1,186 @@
+# BTC Signal Engine — Quantitative Research and Acceptance Specification
+
+**Status:** Required engineering specification; not evidence that the current signal engine meets these standards.  
+**Scope:** Initial BTC perpetual intelligence workflow only.  
+**Primary venue:** Hyperliquid BTC perpetual (`BTC`).  
+**Fallback:** Binance USDⓈ-M BTCUSDC perpetual only, activated under the existing source-manager rules. Never BTCUSDT, spot, or silently blended venue data.
+
+## 1. Core principle
+
+A signal is a falsifiable, time-stamped hypothesis with explicit entry, invalidation, exit logic, provenance and uncertainty. It is not a promise or a prediction presented as certainty. The system must prefer NO TRADE to manufacturing an opportunity.
+
+The current implementation's `quality_score` is a heuristic score. It is **not** a win probability, calibrated confidence, expected return or proof of an edge. Do not label it as such in the UI, API, logs or documentation.
+
+## 2. Separate the pipeline into independently testable stages
+
+1. **Data eligibility:** venue identity, instrument identity, timestamps, candle completeness, gaps, duplicate/out-of-order events, feed freshness, book validity and source continuity.
+2. **Feature calculation:** deterministic, causal features computed only from information available at decision time. Preserve feature timestamps and source provenance.
+3. **Regime classification:** trend, range, transition and high-volatility/unstable states, with an explicit UNKNOWN/INSUFFICIENT_DATA outcome. Regime boundaries must be tested for stability, not selected only because they fit one sample.
+4. **Setup detection:** independently defined long/short setup families. Each setup must state the market hypothesis, required evidence, invalidation, holding horizon and conditions under which it is disabled.
+5. **Trade construction:** executable entry assumptions, stop placement, targets, risk/reward after estimated fees, slippage and funding. Reject geometrically invalid or uneconomic trades.
+6. **Risk veto:** independent of the signal score. Missing account configuration, stale data, excessive exposure, invalid sizing, or violated risk limits must veto entry.
+7. **Lifecycle and outcome attribution:** immutable signal snapshot, status transitions, venue, feature values, model/strategy version, decision timestamp, subsequent price path, costs and final outcome.
+8. **Evaluation and monitoring:** rolling and regime-conditioned performance, calibration, drift and data-quality monitoring. Degradation must reduce eligibility or disable a setup; it must not silently retrain itself.
+
+## 3. Feature families (avoid double-counting correlated evidence)
+
+Candidate families to research, not an instruction to add every indicator:
+
+- Price/trend: returns and slopes over multiple horizons, EMA separation normalized by ATR, trend persistence.
+- Momentum: RSI and rate-of-change; treat related oscillators as correlated evidence rather than independent votes.
+- Volatility: ATR, realized volatility, volatility expansion/contraction and shock detection.
+- Market structure: confirmed swing points, break/reclaim, range location, distance to structure normalized by volatility.
+- Volume/flow: relative volume, aggressor-side trade flow and cumulative delta only when source data is reliable.
+- Liquidity: spread, depth, depth imbalance and short-horizon book changes; account for spoofable/cancelled liquidity and snapshot sampling.
+- Derivatives: funding, open interest, mark/oracle basis and liquidation metrics only when the exact venue/instrument semantics and timestamps are verified.
+- Context: news/catalysts and cross-market context with source, publication time, ingestion time, relevance and confidence. Do not let unverified headlines directly create an entry.
+
+Each feature must document its formula, units, input source, lookback, warm-up, missing-data behavior, update cadence and whether it uses completed or forming candles. No feature may use future information.
+
+## 4. Mathematical and statistical standards
+
+- Use causally correct indicator definitions and explicitly document variants (for example, Wilder RSI versus simple-window RSI).
+- Normalize price-distance features by ATR or another justified volatility scale where appropriate.
+- Do not treat multiple correlated indicators as independent confirmation.
+- Keep heuristic evidence score separate from calibrated probability and expected value.
+- Calibrate probabilities only on chronologically held-out predictions; report reliability diagrams/Brier score or log loss, sample counts and uncertainty intervals.
+- Estimate expected value net of realistic fees, spread, slippage and funding. Model costs conservatively and test sensitivity to worse-than-baseline execution.
+- Include uncertainty intervals and sample size. Small samples must remain explicitly inconclusive.
+- Use block/bootstrap or other dependence-aware methods where appropriate; trades and candles are not independent observations.
+- Avoid selecting thresholds on the final test set. Record all strategy/parameter versions and experiment decisions.
+
+## 5. Backtest and validation protocol
+
+- Build an event-driven, chronological simulator using the same signal, risk and lifecycle code paths as paper trading wherever possible.
+- Enforce decision-time availability: completed candles only unless a separately specified intrabar model is used. Never fill at a price that was unknowable at the decision timestamp.
+- Model maker/taker fees according to the assumed execution type, bid/ask spread, slippage, funding timestamps/payments and latency sensitivity. State every assumption.
+- Resolve stop/target collisions conservatively using intrabar data where available; otherwise use an explicitly conservative rule.
+- Use chronological train/validation/test partitions, walk-forward evaluation and a final untouched holdout. Purge/embargo overlapping label horizons where required.
+- Include bull, bear, sideways, high-volatility, low-liquidity and transition regimes; test both long and short independently.
+- Compare against simple baselines and a no-trade baseline. Report trade count, coverage, expectancy, profit factor, win rate, average win/loss, maximum drawdown, exposure/time-in-market, turnover, Sharpe/Sortino with caveats, and per-regime/per-setup breakdowns.
+- Test robustness to parameter perturbations, delayed data, missing events, wider costs and venue failover. Reject fragile parameter peaks.
+- Preserve reproducible datasets, data checksums/version, code commit, configuration and report for every run.
+
+## 6. Minimum evidence before any strategy is described as having an edge
+
+A setup cannot be called profitable or production-ready from a single backtest or win rate. Acceptance requires:
+
+- No known look-ahead, leakage, survivorship or execution-model defects.
+- Adequate out-of-sample trade count and precision for the claimed conclusion; report uncertainty rather than inventing a universal minimum.
+- Positive net expectancy after conservative costs across the untouched test and walk-forward windows, not only in-sample.
+- Drawdown and tail loss within explicit owner-approved risk limits.
+- Results not dependent on one narrow date range, one market regime or one parameter value.
+- Paper-trading forward results that are consistent with the research assumptions, with discrepancies explained.
+- Independent adversarial review of code, mathematics, data and test methodology; resolve material findings and rerun affected tests.
+
+No finite test guarantees future profitability. If evidence is weak, the correct output is “unvalidated” or “NO TRADE”, not a stronger confidence label.
+
+## 7. Signal record and user-facing explanation
+
+Every emitted signal should retain:
+- Unique signal ID, instrument, venue, source status and exact decision timestamp.
+- Strategy/model version and feature snapshot with feature timestamps.
+- Setup family, direction, entry assumptions, stop, targets, expiry and explicit invalidation.
+- Evidence for and against the setup, missing/weak evidence and regime.
+- Heuristic score clearly named as such until calibrated.
+- Risk decision, sizing inputs, veto reasons and account configuration version.
+- Lifecycle transitions and final outcome, including costs and the evaluation horizon.
+
+Do not overwrite the original signal snapshot when later data changes the market view. Emit a new version/signal and link it to the prior one.
+
+## 8. Required tests
+
+- Unit tests for indicator formulas, warm-up, flat/monotonic series, zero volume, missing book, NaN/inf, timestamp boundaries and incomplete resampling buckets.
+- Property/invariant tests: no future data use; no signal on stale/invalid input; long/short symmetry where mathematically expected; stop/target ordering; finite values; deterministic output.
+- Synthetic market paths: trend, range, breakout, failed breakout, volatility shock, gap, illiquid book and conflicting timeframe conditions.
+- Regression tests for every discovered bug and every strategy version.
+- Integration tests proving venue provenance survives ingestion, persistence, API, signal, risk and paper-trade lifecycle without cross-venue candle mixing.
+
+## 9. Release gates
+
+1. **Research-ready:** data and feature correctness tests pass; no claim of profitability.
+2. **Backtest-validated:** walk-forward and untouched holdout reports satisfy documented criteria; still not live-trading authorization.
+3. **Paper-forward validated:** sustained live data and simulated execution show acceptable agreement with research assumptions.
+4. **Owner review:** Claude and Gemini receive the actual code, reproducible test/report package and explicit review questions. Their findings are triaged; material fixes are implemented and retested.
+5. **Operational acceptance:** monitoring, persistence, failover/failback, recovery and end-to-end checks pass.
+6. **Trading authorization:** separate explicit owner authorization is required. This specification does not authorize live orders or production trading.
+
+## 10. Current known gaps
+
+The current engine uses EMA/RSI threshold conjunctions and an arbitrary additive 0–100 score. It has not demonstrated calibrated probabilities, net expectancy, walk-forward performance or out-of-sample profitability. The current signal path also needs dedicated signal-specific tests; existing indicator tests cover only a narrow NO_TRADE range-extreme case. Treat current signals as experimental and non-actionable for real trading until the gates above are met.
+
+
+### Indicator implementation update — 2026-12-10
+The indicator layer now uses Wilder-smoothed RSI and ATR over the full available history, replacing simple trailing-window averages. Regression tests cover hand-calculated examples and RSI edge cases. This improves formula consistency but does not establish a trading edge; signal scoring, causal strategy evaluation, execution-cost modelling, walk-forward and untouched-holdout validation remain outstanding.
+
+
+### Higher-timeframe aggregation integrity — 2026-12-10
+Higher-timeframe candles are now emitted only when every expected UTC-aligned one-minute timestamp is present in the bucket. A bucket with the correct row count but shifted/misaligned timestamps is rejected, and non-positive resampling intervals raise an explicit error. This closes a data-integrity hole where row-count-only aggregation could accept a misaligned set of candles. Regression tests cover both cases. This is a data correctness safeguard, not evidence of predictive performance.
+
+ 
+### Signal input validation and score semantics — 2026-12-10
+Signal generation now rejects non-finite or out-of-domain feature values, invalid ATR/volatility, timezone-naive decision timestamps and support/resistance levels that do not bracket the reference price. Dedicated unit tests exercise both LONG and SHORT stop/target ordering and malformed/missing feature conditions. The UI explicitly identifies the additive score as an uncalibrated heuristic, not a win probability. This is input-safety and semantic clarity only; it does not establish signal quality or profitability.
+
+
+### Heuristic score scale correction — 2026-12-10
+The additive score's previous maximum could reach 105 despite being displayed on a 0–100 scale. Its baseline was adjusted so the defined maximum is exactly 100, and a regression test asserts the maximum-case score is 100 and the range remains bounded. This remains an uncalibrated evidence heuristic, not a probability or edge estimate. Commit: `d317a8bd2aff112e2a037359fd22ba289e9f153a`; regression test: `e3a8afd6326403929f85ee967122a8425ba45851`.
+
+### Low-relative-volume entry veto — 2026-12-10
+Directional LONG and SHORT setups now require relative volume of at least 0.8 (80% of the recent 20-candle baseline). Below that threshold the engine emits NO_TRADE with an explicit withholding rationale rather than merely attaching a warning to an otherwise active signal. A regression test covers an otherwise-aligned setup at 0.79. This is a provisional rule requiring later out-of-sample validation, not a proven profitability filter. Commits: `c02eb1f79882480f6d4e57335bbd2cd1acdda4a7`; test `9efdcca7be0c27a63b018244d05350d1e0956331`.
+
+### Final signal-input guard and test additions — 2026-12-10
+The signal validator now also rejects zero/negative EMA values across the 1m, 5m and 15m inputs. Dedicated tests cover that guard. Together with the previous low-relative-volume veto, directional setups now require at least 80% of baseline volume; weak-volume conditions return NO_TRADE instead of an active setup with a warning only. These remain provisional research filters and must be evaluated without holdout leakage. Commits: EMA guard `5eac41d1dd34d85fbb86a6e00c7d58706ed9be67`; test `fb7cab4893612506fbbe77f8dd71a52d24bda08b`.
+
+## 9. Implemented evaluator boundary
+
+The first causal single-signal evaluator is in `backend/nexus/domain/backtesting.py`. It is an intentionally narrow foundation, not the complete validation framework specified above.
+
+Current behavior:
+- Uses the first eligible candle strictly after the signal decision candle and enters at that candle's open; it does not fill at the signal's already-observed close.
+- Rejects non-chronological, duplicate-time, naive-time and invalid OHLC candles.
+- Limits evaluation to the signal expiry window.
+- Uses stop-first resolution when stop and target_1 are both touched in one candle.
+- Models one full exit at stop or target_1; if neither is reached, marks the trade at the last eligible candle close.
+- Applies explicit round-trip fee, spread and slippage assumptions in basis points, plus a caller-supplied total funding-cost assumption (positive means paid by a long; short receives the opposite sign).
+
+Known limitations that must remain visible in every report: this is not a portfolio simulator; it does not model partial fills, queue position, maker/taker selection, variable exchange fee tiers, candle-level spread, market impact, latency, liquidation, margin, leverage, position sizing or timestamped funding payments. Funding is currently an explicit total assumption, not reconstructed from historical funding events. No profitability inference is permitted from this evaluator alone.
+
+Next implementation work: historical data adapter and reproducible dataset manifest; chronological strategy replay using the production feature/signal/risk path; portfolio constraints and exposure accounting; timestamped venue fee/funding schedules; slippage sensitivity; walk-forward partitions and untouched holdout; performance statistics with uncertainty and regime attribution.
+
+## 10. Initial sequential-trade summary
+
+The evaluator now includes `summarize_sequential_trades`, reporting sample count, wins/losses/breakeven, win rate, mean net return (expectancy) in basis points, profit factor and peak-to-trough drawdown on a sequential cumulative-basis-point curve. It rejects overlapping trades rather than pretending that a sequential trade list is portfolio accounting. Profit factor is reported as undefined (`None`) when there are no losses, rather than emitting infinity.
+
+These descriptive statistics do not include confidence intervals, annualization, risk-free rate, capital/margin, exposure, leverage, concurrent positions, daily equity marking or regime attribution. They must not be presented as Sharpe/Sortino, portfolio drawdown or a complete strategy report.
+
+
+## 11. Chronological replay foundation
+
+Added `replay_signal_series` to apply a caller-supplied signal factory over an ordered candle series. At each decision point, the factory receives only the prefix ending at that decision candle; it cannot access later candles through the replay API. The returned signal's `based_on_candle_at` must equal that prefix's final timestamp. The replay evaluator then uses only later candles within signal expiry. A single active trade is enforced: new signal evaluation is suppressed until the prior simulated trade exits.
+
+The factory is deliberately injected rather than silently substituting a different strategy implementation. Integration with the production feature-generation, market snapshot, signal generation and risk approval path remains outstanding. The caller must enforce warm-up and risk policy. This is a causal replay harness, not yet the production strategy backtest.
+
+If the next candle opens beyond the target, the trade is skipped as a missed entry rather than recording an impossible fill. If the next open has already crossed either the stop or target, the setup is skipped as invalidated or missed before entry; no impossible opening fill is fabricated. Tests cover prefix-only history, decision timestamp matching, duplicate timestamps, missed target gaps and single-position lockout.
+
+
+### Historical path continuity guard — 2026-12-10
+
+The single-signal evaluator now fails closed when the eligible post-decision one-minute path is incomplete: the first eligible candle must immediately follow the decision candle, and each subsequent eligible candle must be exactly one minute later. A missing bar is not interpolated and cannot be silently treated as continuous exposure. Added regression tests for a missing first candle and an internal history gap. This is a data-integrity safeguard, not evidence of strategy performance. The replay still requires a production-path integration and historical venue-specific data with provenance; historical order-book imbalance is not reconstructed from OHLCV and must not be fabricated.
+
+
+### Production-path replay and censoring rules — 2026-12-10
+A new production replay runner composes the existing Wilder/EMA feature calculation, current signal generator and configured risk evaluator. It requires actual timestamped historical order-book observations from the same declared venue as the candle dataset. The runner selects the most recent book observation whose timestamp is not later than the completed decision candle and rejects observations older than the configured freshness ceiling. Cross-venue observations are rejected; no synthetic historical book imbalance is allowed. The result separates data coverage, NO_TRADE, risk rejection, risk approval, censored signals and completed trades.
+
+Signal expiry is aligned to the one-minute decision-candle boundary. If neither stop nor target is reached before expiry, the simulation exits at the open of the expiry-boundary candle. If that candle is absent, the outcome is censored rather than falsely recorded as an expiry exit. Intrabar stop/target exit timestamps use the candle's close boundary as a conservative upper bound. These mechanics improve causal integrity but do not model tick-level fills, queue position, latency, partial fills, historical funding events, margin or market impact.
+
+
+### Production replay accounting correction — 2026-12-11
+Production replay now distinguishes actual strategy evaluations from candles suppressed while an earlier simulated position remains open. `decisions` counts only evaluations for which the signal engine is invoked; `suppressed_while_open` separately counts skipped decision opportunities during an open position. `entry_skipped` counts risk-approved signals that fail to produce a valid entry (for example, a gap through the stop/target before next-open entry). This prevents the decision denominator and execution funnel from obscuring skipped opportunities. Censored end-of-dataset signals remain separately counted. Regression coverage exercises risk-approved directional signals, sequential position suppression, stop-first exits and end-of-sample censoring.
+
+
+### Historical book timestamp provenance — 2026-12-11
+The production replay now carries each selected historical order-book observation's original local receipt timestamp into `MarketSnapshot.book_received_at`. The replay decision timestamp remains the completed-candle decision boundary. `MarketSnapshot.validate` therefore verifies the book observation was not received after the decision, and freshness is measured against the actual recorded observation time. Regression coverage checks a book observed two seconds before the decision boundary and confirms that this timestamp is preserved rather than replaced with the decision timestamp. The current replay still assumes decision at the candle boundary and next-candle-open execution; live processing latency and quote-level fills remain limitations to model before treating results as execution-realistic.
+
+
+### Signal-generation latency guard — 2026-12-11
+The single-signal evaluator now uses the signal's actual `generated_at` timestamp when selecting an executable candle. If analysis finishes after the next one-minute candle has already opened, that partially elapsed candle is excluded from entry and from stop/target evaluation; entry waits for the first candle whose open timestamp is at or after signal generation. `generated_at` must be timezone-aware and cannot precede the completed decision-candle boundary. Regression tests cover delayed generation, ignored pre-entry intrabar extremes, absence of a later executable candle, naive timestamps and generation before the decision boundary. The production historical replay still intentionally stamps decisions at the completed-candle boundary, so this change fixes the evaluator's causal contract but does not yet reconstruct real historical processing latency. Quote-level fills, spread dynamics and market impact remain outstanding.

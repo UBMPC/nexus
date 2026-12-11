@@ -25,7 +25,7 @@ Workflow: [`.github/workflows/frontend.yml`](../.github/workflows/frontend.yml).
 
 Once the one-time setup below is complete:
 
-1. A push to `feat/p11-13-frontend-shell` that changes `frontend/**` or the frontend workflow starts the existing frontend CI. The workflow also declares `workflow_dispatch`; GitHub's UI may show **Run workflow** only when the workflow is available on the default branch. Until then, a workflow-file push on the feature branch can trigger the same CI/deployment path.
+1. A push to either `feat/p11-13-frontend-shell` or `feat/btc-intelligence-core` that changes `frontend/**` or the frontend workflow starts frontend CI and, after all checks pass, may deploy the verified static frontend to staging. The workflow also declares `workflow_dispatch`; GitHub's UI may show **Run workflow** only when the workflow is available on the default branch. Until then, a workflow-file push on the feature branch can trigger the same CI/deployment path.
 2. Locked dependency installation, seventeen UI tests, TypeScript/build, and Playwright/Chromium responsive and keyboard checks must all pass.
 3. The build job uploads the verified static files as a short-lived artifact. A separate deployment job downloads only that artifact and deploys it to `/opt/nexus/frontend/dist` over SSH; the SSH key is never exposed to npm, tests or the browser-check job.
 4. It verifies the deployed index file and checks the public HTTPS endpoint.
@@ -95,8 +95,8 @@ Do not create a GitHub secret for the host fingerprint or put any private key in
 
 - The `nexus-deploy` account has no sudo privilege. Its SSH key is dedicated to staging publication; it is not a root/server-administration credential.
 - The workflow uses strict SSH host-key checking; it does not trust an unverified `ssh-keyscan` result at runtime. The VPS must have `rsync` installed for the static-file transfer.
-- The workflow has read-only GitHub repository permissions. The build/test job receives no deployment credentials. A separate gated deployment job receives the deploy key only on pushes to the named frontend branch, after the build job succeeds; it downloads the static artifact and does not check out or execute project scripts.
-- The deployment target is only the existing static directory. No backend service, database, application secret, production host or live trading component is touched.
+- The workflow has read-only GitHub repository permissions. The build/test job receives no deployment credentials. A separate gated deployment job receives the deploy key only on pushes to the two explicitly allowed frontend development branches, after the build job succeeds; it downloads the static artifact and does not check out or execute project scripts.
+- The deployment target is only the existing static directory. The BTC branch can publish its frontend chart preview, but this does not deploy the backend, database, application secrets, production services or live trading components.
 - Automatic deployment does not merge PR #6 or mark P11-13 accepted. It only publishes the current frontend branch to the already-approved public staging preview.
 
 ## Manual recovery deployment
@@ -137,3 +137,8 @@ The staging deployment does not merge PR #6, approve P11-06/backend implementati
 ## Historical plan
 
 [`FRONTEND_VPS_PREVIEW_PLAN.md`](FRONTEND_VPS_PREVIEW_PLAN.md) records the earlier private loopback/SSH-tunnel proposal and is explicitly marked superseded. It is retained for history, not as the current operating procedure.
+
+
+## Public BTC chart preview (2026-12-10)
+
+The unauthenticated entry screen now offers **VIEW PUBLIC BTC CHART PREVIEW**. This opens a read-only Hyperliquid BTC perpetual candle chart without an access key. The authenticated Nexus workspace remains protected and still requires the backend auth service and a configured access key; neither is deployed/configured in this frontend-only staging environment. This preview exposes only public exchange market data and chart diagnostics, not private account data, signals, risk configuration or backend controls. The preview is for chart comparison only; OHLCV parity and timing against Hyperliquid's own UI still require manual owner verification.
