@@ -225,6 +225,30 @@ class HistoricalBacktestPayload(BaseModel):
     funding_bps_long: float = Field(ge=-10_000, le=10_000, allow_inf_nan=False)
 
 
+@router.get("/backtesting/coverage", dependencies=[Depends(require_token)])
+def historical_backtest_coverage(
+    payload_source: Source,
+    start_at: datetime,
+    end_at: datetime,
+    request: Request,
+    service: Annotated[MarketService, Depends(get_service)],
+    max_book_age_seconds: float = Query(default=10.0, gt=0, le=300),
+) -> dict[str, Any]:
+    repository = getattr(request.app.state, "repository", None)
+    if repository is None:
+        raise HTTPException(status_code=503, detail="Historical replay storage is unavailable")
+    try:
+        coverage = HistoricalBacktestService(repository).coverage(
+            source=payload_source,
+            start_at=start_at,
+            end_at=end_at,
+            max_book_age_seconds=max_book_age_seconds,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return coverage
+
+
 @router.post("/backtesting/run", dependencies=[Depends(require_token)])
 def run_historical_backtest(
     payload: HistoricalBacktestPayload,
