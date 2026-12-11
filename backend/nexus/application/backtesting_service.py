@@ -86,13 +86,11 @@ class HistoricalBacktestService:
             except ValueError:
                 invalid_candles += 1
 
-        missing_intervals = 0
-        for previous, current in zip(candles, candles[1:]):
-            delta = (current.timestamp - previous.timestamp).total_seconds()
-            if delta > 60 and delta % 60 == 0:
-                missing_intervals += int(delta // 60) - 1
-            elif delta != 60:
-                missing_intervals += 1
+        available_times = {candle.timestamp for candle in candles}
+        missing_intervals = sum(
+            start_utc + timedelta(minutes=minute) not in available_times
+            for minute in range(expected)
+        )
 
         complete = bool(
             len(candles) == expected
