@@ -389,7 +389,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 ### Historical replay data coverage report — 2026-12-11
 - [x] Add source-isolated historical candle/order-book coverage calculation with minute-gap and invalid-record detection.
-- [x] Measure fresh same-venue book availability at the actual production replay decision boundaries using the configured freshness ceiling.
+- [x] Measure fresh same-venue book availability at candidate replay decision boundaries (not strategy evaluations; open-position suppression is strategy-dependent) using the configured freshness ceiling.
 - [x] Expose the report through authenticated `GET /api/v1/backtesting/coverage` with explicit source and interval parameters.
 - [x] Add service tests for complete coverage, missing candles and stale order-book observations.
 - [ ] Verify latest Python CI and frontend CI; endpoint is not yet staging-verified.
