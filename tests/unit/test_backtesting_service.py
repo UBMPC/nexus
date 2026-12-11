@@ -124,9 +124,9 @@ def test_coverage_reports_complete_candles_and_fresh_book_decisions() -> None:
     assert coverage["replay_ready"] is True
     assert coverage["available_candle_count"] == 400
     assert coverage["expected_candle_count"] == 400
-    assert coverage["decision_count"] == 70
-    assert coverage["decisions_with_fresh_book"] == 70
-    assert coverage["fresh_book_coverage_pct"] == pytest.approx(100.0)
+    assert coverage["candidate_decision_boundary_count"] == 70
+    assert coverage["boundaries_with_fresh_book"] == 70
+    assert coverage["fresh_book_boundary_coverage_pct"] == pytest.approx(100.0)
 
 
 def test_coverage_detects_missing_candle_and_refuses_replay_ready_status() -> None:
@@ -153,9 +153,9 @@ def test_coverage_distinguishes_stale_book_data_from_candle_coverage() -> None:
     )
 
     assert coverage["interval_complete"] is True
-    assert coverage["decisions_with_fresh_book"] == 0
-    assert coverage["decisions_missing_fresh_book"] == 70
-    assert coverage["fresh_book_coverage_pct"] == 0.0
+    assert coverage["boundaries_with_fresh_book"] == 0
+    assert coverage["boundaries_missing_fresh_book"] == 70
+    assert coverage["fresh_book_boundary_coverage_pct"] == 0.0
     assert coverage["replay_ready"] is False
 
 
