@@ -159,4 +159,4 @@ def test_coverage_distinguishes_stale_book_data_from_candle_coverage() -> None:
     assert coverage["decisions_with_fresh_book"] == 0
     assert coverage["decisions_missing_fresh_book"] == 70
     assert coverage["fresh_book_coverage_pct"] == 0.0
-    assert coverage["replay_ready"] is True
+    assert coverage["replay_ready"] is False
