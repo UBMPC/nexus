@@ -111,15 +111,11 @@ def test_production_replay_preserves_historical_book_observation_timestamp(
     )
     observed_snapshots: list[MarketSnapshot] = []
 
-    def capture_snapshot(
-        snapshot: MarketSnapshot, indicators: IndicatorSet
-    ) -> TradingSignal:
+    def capture_snapshot(snapshot: MarketSnapshot, indicators: IndicatorSet) -> TradingSignal:
         observed_snapshots.append(snapshot)
         return generate_signal(snapshot, indicators)
 
-    monkeypatch.setattr(
-        "nexus.domain.production_replay.generate_signal", capture_snapshot
-    )
+    monkeypatch.setattr("nexus.domain.production_replay.generate_signal", capture_snapshot)
     replay_production_signal_series(
         candle_rows,
         book_rows,
