@@ -91,7 +91,6 @@ def test_production_replay_rejects_cross_venue_book_data() -> None:
         )
 
 
-
 def test_production_replay_preserves_historical_book_observation_timestamp(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -151,7 +150,6 @@ def test_production_replay_does_not_use_future_order_book_observation() -> None:
 
     assert result.missing_book > 0
     assert result.decisions_with_book < result.decisions
-
 
 
 def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_approved_setups(
