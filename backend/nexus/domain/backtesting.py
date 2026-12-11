@@ -109,9 +109,7 @@ def evaluate_signal_path(
     # partially elapsed candle is not an executable next-open fill and its earlier
     # high/low must not be used to judge a position that did not yet exist.
     eligible = tuple(
-        candle
-        for candle in path
-        if signal.generated_at <= candle.timestamp < signal.expires_at
+        candle for candle in path if signal.generated_at <= candle.timestamp < signal.expires_at
     )
     if not eligible:
         return None
