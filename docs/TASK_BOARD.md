@@ -391,6 +391,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Add source-isolated historical candle/order-book coverage calculation with minute-gap and invalid-record detection.
 - [x] Measure fresh same-venue book availability at candidate replay decision boundaries (not strategy evaluations; open-position suppression is strategy-dependent) using the configured freshness ceiling.
 - [x] Expose the report through authenticated `GET /api/v1/backtesting/coverage` with explicit source and interval parameters.
-- [x] Add service tests for complete coverage, missing candles and stale order-book observations.
+- [x] Add service tests for complete coverage, missing candles, stale order-book observations and cross-venue book rejection.
 - [ ] Verify latest Python CI and frontend CI; endpoint is not yet staging-verified.
-- [ ] Add route-level API tests and verify against persisted staging data after backend deployment.
+- [x] Add authenticated route-level API tests for success, missing authentication and invalid venue.
+- [ ] Verify against persisted staging data after backend deployment.
