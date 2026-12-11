@@ -173,7 +173,6 @@ def test_coverage_counts_missing_interval_edges(missing_edge: str) -> None:
     assert coverage["missing_minute_intervals"] == 1
 
 
-
 def test_coverage_rejects_order_book_observations_from_another_venue() -> None:
     candles, books = dataset(400)
     foreign_books = tuple(
