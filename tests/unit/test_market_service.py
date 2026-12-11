@@ -74,9 +74,7 @@ def test_transient_analysis_failure_retries_same_candle(
     original = calculate_indicators
     calls = 0
 
-    def fail_once(
-        candles: tuple[Candle, ...], book_imbalance: float | None = None
-    ) -> IndicatorSet:
+    def fail_once(candles: tuple[Candle, ...], book_imbalance: float | None = None) -> IndicatorSet:
         nonlocal calls
         calls += 1
         if calls == 1:
