@@ -231,7 +231,6 @@ def historical_backtest_coverage(
     start_at: datetime,
     end_at: datetime,
     request: Request,
-    service: Annotated[MarketService, Depends(get_service)],
     max_book_age_seconds: float = Query(default=10.0, gt=0, le=300),
 ) -> dict[str, Any]:
     repository = getattr(request.app.state, "repository", None)
