@@ -187,9 +187,7 @@ def test_coverage_rejects_order_book_observations_from_another_venue() -> None:
         )
         for book in books
     )
-    coverage = HistoricalBacktestService(
-        StubReplayRepository(candles, foreign_books)
-    ).coverage(
+    coverage = HistoricalBacktestService(StubReplayRepository(candles, foreign_books)).coverage(
         source="hyperliquid",
         start_at=candles[0].timestamp,
         end_at=candles[-1].timestamp + timedelta(minutes=1),
