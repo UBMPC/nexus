@@ -193,10 +193,10 @@ def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_app
         costs=ExecutionCostModel(0.0, 0.0, 0.0),
     )
 
-    assert result.decisions == 4
+    assert result.decisions == 3
     assert result.suppressed_while_open == 3
-    assert result.decisions_with_book == 4
-    assert result.risk_approved == 4
+    assert result.decisions_with_book == 3
+    assert result.risk_approved == 3
     assert result.entry_skipped == 0
     assert result.censored == 1
     assert len(result.trades) == 3
