@@ -78,3 +78,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 - Sidebar, sign-in branding, public chart header and browser favicon now reference that exact asset. The prior processed `frontend/public/nexus-logo.png` was removed from the branch.
 - Do not substitute or process this logo. Keep the original uploaded file as the single canonical brand asset.
 - Integration commit: `e3c0394e81abbb054fcd9f90dfbf58c3986042b3`. CI and staging deployment verification pending.
+
+
+### Historical BTC research data coverage
+The authenticated API now includes `GET /api/v1/backtesting/coverage`, which reports whether a requested single-venue interval has complete one-minute candles, enough production-indicator warm-up, valid timestamped order-book observations and fresh-book coverage at replay decision boundaries. It is a data-readiness report, not a profitability or strategy-validation result. Hyperliquid and Binance USDⓈ-M BTCUSDC coverage remain source-isolated.
