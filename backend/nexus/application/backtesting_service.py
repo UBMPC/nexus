@@ -3,6 +3,7 @@ from __future__ import annotations
 from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from math import isfinite
 from typing import Any, Protocol
 
 from nexus.domain.backtesting import ExecutionCostModel
@@ -67,8 +68,8 @@ class HistoricalBacktestService:
         duration_seconds = (end_utc - start_utc).total_seconds()
         if duration_seconds % 60:
             raise ValueError("Coverage interval must contain a whole number of minutes")
-        if max_book_age_seconds <= 0:
-            raise ValueError("Maximum order-book age must be positive")
+        if not isfinite(max_book_age_seconds) or max_book_age_seconds <= 0:
+            raise ValueError("Maximum order-book age must be finite and positive")
 
         candles, order_books = self.repository.historical_replay_data(
             source,
@@ -109,6 +110,7 @@ class HistoricalBacktestService:
                 invalid_books += 1
                 continue
             valid_books.append(book)
+        valid_books.sort(key=lambda book: book.timestamp)
         book_times = [book.timestamp.astimezone(UTC) for book in valid_books]
 
         decisions = max(0, len(candles) - MIN_PRODUCTION_HISTORY_CANDLES)
