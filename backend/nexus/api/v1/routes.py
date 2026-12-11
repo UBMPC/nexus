@@ -227,7 +227,7 @@ class HistoricalBacktestPayload(BaseModel):
 
 @router.get("/backtesting/coverage", dependencies=[Depends(require_token)])
 def historical_backtest_coverage(
-    payload_source: Source,
+    source: Source,
     start_at: datetime,
     end_at: datetime,
     request: Request,
@@ -239,7 +239,7 @@ def historical_backtest_coverage(
         raise HTTPException(status_code=503, detail="Historical replay storage is unavailable")
     try:
         coverage = HistoricalBacktestService(repository).coverage(
-            source=payload_source,
+            source=source,
             start_at=start_at,
             end_at=end_at,
             max_book_age_seconds=max_book_age_seconds,
