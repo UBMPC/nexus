@@ -81,4 +81,4 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 
 ### Historical BTC research data coverage
-The authenticated API now includes `GET /api/v1/backtesting/coverage`, which reports whether a requested single-venue interval has complete one-minute candles, enough production-indicator warm-up, valid timestamped order-book observations and fresh-book coverage at replay decision boundaries. It is a data-readiness report, not a profitability or strategy-validation result. Hyperliquid and Binance USDⓈ-M BTCUSDC coverage remain source-isolated.
+The authenticated API now includes `GET /api/v1/backtesting/coverage`, which reports whether a requested single-venue interval has complete one-minute candles, enough production-indicator warm-up, valid timestamped order-book observations, rejects cross-venue book records, and reports fresh-book coverage at candidate replay boundaries. It is a data-readiness report, not a profitability or strategy-validation result. Hyperliquid and Binance USDⓈ-M BTCUSDC coverage remain source-isolated.
