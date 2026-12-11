@@ -133,10 +133,10 @@ class HistoricalBacktestService:
             "order_book_observation_count": len(order_books),
             "valid_order_book_observation_count": len(valid_books),
             "invalid_order_book_observation_count": invalid_books,
-            "decision_count": decisions,
-            "decisions_with_fresh_book": decisions_with_book,
-            "decisions_missing_fresh_book": decisions - decisions_with_book,
-            "fresh_book_coverage_pct": (
+            "candidate_decision_boundary_count": decisions,
+            "boundaries_with_fresh_book": decisions_with_book,
+            "boundaries_missing_fresh_book": decisions - decisions_with_book,
+            "fresh_book_boundary_coverage_pct": (
                 decisions_with_book / decisions * 100.0 if decisions else 0.0
             ),
             "max_book_age_seconds": max_book_age_seconds,
