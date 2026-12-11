@@ -97,7 +97,11 @@ class HistoricalBacktestService:
         )
         valid_books: list[HistoricalOrderBookSnapshot] = []
         invalid_books = 0
+        mismatched_book_sources = 0
         for book in order_books:
+            if book.source != source:
+                mismatched_book_sources += 1
+                continue
             try:
                 book.validate()
             except ValueError:
@@ -133,6 +137,7 @@ class HistoricalBacktestService:
             "order_book_observation_count": len(order_books),
             "valid_order_book_observation_count": len(valid_books),
             "invalid_order_book_observation_count": invalid_books,
+            "mismatched_order_book_source_count": mismatched_book_sources,
             "candidate_decision_boundary_count": decisions,
             "boundaries_with_fresh_book": decisions_with_book,
             "boundaries_missing_fresh_book": decisions - decisions_with_book,
@@ -147,6 +152,7 @@ class HistoricalBacktestService:
                 and decisions_with_book > 0
                 and invalid_candles == 0
                 and invalid_books == 0
+                and mismatched_book_sources == 0
             ),
         }
 
