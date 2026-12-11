@@ -110,3 +110,53 @@ def test_historical_backtest_service_requires_risk_configuration() -> None:
             risk_config=RiskConfig(),
             costs=ExecutionCostModel(2.0, 1.0, 1.0),
         )
+
+
+
+def test_coverage_reports_complete_candles_and_fresh_book_decisions() -> None:
+    candles, books = dataset(400)
+    coverage = HistoricalBacktestService(StubReplayRepository(candles, books)).coverage(
+        source="hyperliquid",
+        start_at=candles[0].timestamp,
+        end_at=candles[-1].timestamp + timedelta(minutes=1),
+    )
+
+    assert coverage["interval_complete"] is True
+    assert coverage["replay_ready"] is True
+    assert coverage["available_candle_count"] == 400
+    assert coverage["expected_candle_count"] == 400
+    assert coverage["decision_count"] == 70
+    assert coverage["decisions_with_fresh_book"] == 70
+    assert coverage["fresh_book_coverage_pct"] == pytest.approx(100.0)
+
+
+def test_coverage_detects_missing_candle_and_refuses_replay_ready_status() -> None:
+    candles, books = dataset(400)
+    incomplete = candles[:200] + candles[201:]
+    coverage = HistoricalBacktestService(StubReplayRepository(incomplete, books)).coverage(
+        source="hyperliquid",
+        start_at=candles[0].timestamp,
+        end_at=candles[-1].timestamp + timedelta(minutes=1),
+    )
+
+    assert coverage["interval_complete"] is False
+    assert coverage["replay_ready"] is False
+    assert coverage["missing_minute_intervals"] == 1
+    assert coverage["available_candle_count"] == 399
+
+
+def test_coverage_distinguishes_stale_book_data_from_candle_coverage() -> None:
+    candles, books = dataset(400)
+    coverage = HistoricalBacktestService(
+        StubReplayRepository(candles, books[:1])
+    ).coverage(
+        source="hyperliquid",
+        start_at=candles[0].timestamp,
+        end_at=candles[-1].timestamp + timedelta(minutes=1),
+    )
+
+    assert coverage["interval_complete"] is True
+    assert coverage["decisions_with_fresh_book"] == 0
+    assert coverage["decisions_missing_fresh_book"] == 70
+    assert coverage["fresh_book_coverage_pct"] == 0.0
+    assert coverage["replay_ready"] is True
