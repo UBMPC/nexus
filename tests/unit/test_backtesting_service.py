@@ -160,3 +160,18 @@ def test_coverage_distinguishes_stale_book_data_from_candle_coverage() -> None:
     assert coverage["decisions_missing_fresh_book"] == 70
     assert coverage["fresh_book_coverage_pct"] == 0.0
     assert coverage["replay_ready"] is False
+
+
+
+@pytest.mark.parametrize("missing_edge", ["leading", "trailing"])
+def test_coverage_counts_missing_interval_edges(missing_edge: str) -> None:
+    candles, books = dataset(400)
+    incomplete = candles[1:] if missing_edge == "leading" else candles[:-1]
+    coverage = HistoricalBacktestService(StubReplayRepository(incomplete, books)).coverage(
+        source="hyperliquid",
+        start_at=candles[0].timestamp,
+        end_at=candles[-1].timestamp + timedelta(minutes=1),
+    )
+
+    assert coverage["interval_complete"] is False
+    assert coverage["missing_minute_intervals"] == 1
