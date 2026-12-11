@@ -178,7 +178,7 @@ def test_coverage_rejects_order_book_observations_from_another_venue() -> None:
     candles, books = dataset(400)
     foreign_books = tuple(
         HistoricalOrderBookSnapshot(
-            source="binance_btcusdc",
+            source="binance",
             timestamp=book.timestamp,
             best_bid=book.best_bid,
             best_ask=book.best_ask,
