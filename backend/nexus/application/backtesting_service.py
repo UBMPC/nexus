@@ -150,6 +150,7 @@ class HistoricalBacktestService:
                 complete
                 and len(candles) >= MIN_PRODUCTION_HISTORY_CANDLES + 6
                 and valid_books
+                and decisions_with_book > 0
                 and invalid_candles == 0
                 and invalid_books == 0
             ),
