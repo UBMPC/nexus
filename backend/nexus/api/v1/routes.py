@@ -268,9 +268,7 @@ def run_historical_backtest(
             "decisions_with_book": result.decisions_with_book,
             "missing_book": result.missing_book,
             "book_coverage_pct": (
-                result.decisions_with_book / result.decisions * 100.0
-                if result.decisions
-                else 0.0
+                result.decisions_with_book / result.decisions * 100.0 if result.decisions else 0.0
             ),
             "no_trade": result.no_trade,
             "risk_rejected": result.risk_rejected,
