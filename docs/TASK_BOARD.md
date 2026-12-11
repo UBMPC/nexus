@@ -385,3 +385,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Add regression tests for delayed generation, no later executable candle, naive timestamps and invalid generation chronology.
 - [ ] Verify Python CI on the resulting branch head.
 - [ ] Extend historical replay with actual processing-latency/decision timestamps and quote-level executable prices; the current production replay still decides at candle boundaries.
+
+
+### Historical replay data coverage report — 2026-12-11
+- [x] Add source-isolated historical candle/order-book coverage calculation with minute-gap and invalid-record detection.
+- [x] Measure fresh same-venue book availability at the actual production replay decision boundaries using the configured freshness ceiling.
+- [x] Expose the report through authenticated `GET /api/v1/backtesting/coverage` with explicit source and interval parameters.
+- [x] Add service tests for complete coverage, missing candles and stale order-book observations.
+- [ ] Verify latest Python CI and frontend CI; endpoint is not yet staging-verified.
+- [ ] Add route-level API tests and verify against persisted staging data after backend deployment.
