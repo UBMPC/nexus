@@ -62,8 +62,15 @@ def evaluate_signal_path(
         return None
     if signal.entry is None or signal.stop is None or signal.target_1 is None:
         raise ValueError("Directional signal is missing entry, stop or target")
-    if signal.based_on_candle_at.tzinfo is None or signal.expires_at.tzinfo is None:
+    if (
+        signal.based_on_candle_at.tzinfo is None
+        or signal.generated_at.tzinfo is None
+        or signal.expires_at.tzinfo is None
+    ):
         raise ValueError("Signal timestamps must be timezone-aware")
+    decision_boundary = signal.based_on_candle_at + timedelta(minutes=1)
+    if signal.generated_at < decision_boundary:
+        raise ValueError("Signal generation cannot precede the completed decision candle")
     if not all(
         isfinite(value) and value > 0 for value in (signal.entry, signal.stop, signal.target_1)
     ):
@@ -98,7 +105,14 @@ def evaluate_signal_path(
     ):
         raise ValueError("Backtest path contains a missing one-minute candle")
 
-    eligible = tuple(candle for candle in path if candle.timestamp < signal.expires_at)
+    # A live analysis can finish after the next minute has already opened. That
+    # partially elapsed candle is not an executable next-open fill and its earlier
+    # high/low must not be used to judge a position that did not yet exist.
+    eligible = tuple(
+        candle
+        for candle in path
+        if signal.generated_at <= candle.timestamp < signal.expires_at
+    )
     if not eligible:
         return None
     entry_candle = eligible[0]
