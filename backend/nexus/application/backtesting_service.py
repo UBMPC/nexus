@@ -56,11 +56,7 @@ class HistoricalBacktestService:
         max_book_age_seconds: float = 10.0,
     ) -> dict[str, Any]:
         """Report persisted candle continuity and fresh-book decision coverage."""
-        if (
-            start_at.utcoffset() is None
-            or end_at.utcoffset() is None
-            or start_at >= end_at
-        ):
+        if start_at.utcoffset() is None or end_at.utcoffset() is None or start_at >= end_at:
             raise ValueError("Coverage bounds must be timezone-aware and increasing")
         start_utc, end_utc = start_at.astimezone(UTC), end_at.astimezone(UTC)
         if any(value.second or value.microsecond for value in (start_utc, end_utc)):
