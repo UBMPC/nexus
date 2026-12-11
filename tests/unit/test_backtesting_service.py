@@ -171,3 +171,30 @@ def test_coverage_counts_missing_interval_edges(missing_edge: str) -> None:
 
     assert coverage["interval_complete"] is False
     assert coverage["missing_minute_intervals"] == 1
+
+
+
+def test_coverage_rejects_order_book_observations_from_another_venue() -> None:
+    candles, books = dataset(400)
+    foreign_books = tuple(
+        HistoricalOrderBookSnapshot(
+            source="binance_btcusdc",
+            timestamp=book.timestamp,
+            best_bid=book.best_bid,
+            best_ask=book.best_ask,
+            bid_depth=book.bid_depth,
+            ask_depth=book.ask_depth,
+        )
+        for book in books
+    )
+    coverage = HistoricalBacktestService(
+        StubReplayRepository(candles, foreign_books)
+    ).coverage(
+        source="hyperliquid",
+        start_at=candles[0].timestamp,
+        end_at=candles[-1].timestamp + timedelta(minutes=1),
+    )
+
+    assert coverage["mismatched_order_book_source_count"] == 400
+    assert coverage["boundaries_with_fresh_book"] == 0
+    assert coverage["replay_ready"] is False
