@@ -742,3 +742,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Execution realism caveat:** Replay still assumes decision at the candle boundary and next-candle-open fills. This is an idealized latency assumption, not a verified representation of live processing delay or quote-level execution. Model this before claiming execution-realistic performance.
 
 - **Live analysis retry fix:** `MarketService._recalculate` now updates `_last_analysis_key` only after indicators, signal generation and risk evaluation all complete. Previously, an exception after setting the key prevented retrying the same candle; the next poll could then clear the error without a fresh analysis. Added a transient-failure retry test and verified the intended behavior in test design; CI remains pending. Commits: implementation 336b7b6c3bf59f8ae6e4d008d3a32638220ec2c4; test 3f11e1b4de1e998dfd22d3835672d726a2c05226; typed test cleanup 7e5259389765f6eb7997cf00aae6ed3cd337361a.
+
+
+### Signal generation versus executable candle timing — 2026-12-11
+- **Problem:** Live signal analysis can finish seconds after the next one-minute candle has already opened. A replay that fills at that candle's open would use a price that occurred before the signal existed; its earlier high/low could also falsely trigger a stop or target.
+- **Change:** `evaluate_signal_path` now validates timezone-aware `generated_at`, rejects generation before the completed decision-candle boundary, and selects only candles whose open timestamp is at or after actual signal generation. A partially elapsed candle is excluded from both entry and exit-path evaluation.
+- **Tests added:** delayed generation skips the partially elapsed candle and its pre-entry extremes; no subsequent eligible candle yields no fill; naive generation timestamps and pre-boundary generation are rejected.
+- **Scope caveat:** The production replay still assigns decision time to the completed-candle boundary. Historical processing latency, timestamped executable bid/ask fills and market impact remain to be implemented before execution realism can be claimed.
+- **Commits:** evaluator b1d6c03903b1f6f6178dcfa3a31df18b3e0ffdaf; tests f66b2ea2ab88552a769ad5556801e7b8c5a09e9a.
+- **Verification:** Python CI is pending for the latest commits; do not treat the regression tests as passing until CI completes.
