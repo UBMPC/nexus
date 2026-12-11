@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Protocol
+from typing import Any, Protocol
 
 from nexus.domain.backtesting import ExecutionCostModel
 from nexus.domain.market_data import Candle, Source
@@ -44,6 +45,113 @@ class HistoricalBacktestService:
 
     def __init__(self, repository: HistoricalReplayRepository) -> None:
         self.repository = repository
+
+    def coverage(
+        self,
+        *,
+        source: Source,
+        start_at: datetime,
+        end_at: datetime,
+        max_book_age_seconds: float = 10.0,
+    ) -> dict[str, Any]:
+        """Report persisted candle continuity and fresh-book decision coverage."""
+        if (
+            start_at.utcoffset() is None
+            or end_at.utcoffset() is None
+            or start_at >= end_at
+        ):
+            raise ValueError("Coverage bounds must be timezone-aware and increasing")
+        start_utc, end_utc = start_at.astimezone(UTC), end_at.astimezone(UTC)
+        if any(value.second or value.microsecond for value in (start_utc, end_utc)):
+            raise ValueError("Coverage bounds must align to UTC one-minute boundaries")
+        duration_seconds = (end_utc - start_utc).total_seconds()
+        if duration_seconds % 60:
+            raise ValueError("Coverage interval must contain a whole number of minutes")
+        if max_book_age_seconds <= 0:
+            raise ValueError("Maximum order-book age must be positive")
+
+        candles, order_books = self.repository.historical_replay_data(
+            source,
+            start_utc,
+            end_utc,
+            candle_limit=500_000,
+            order_book_limit=2_000_000,
+        )
+        expected = int(duration_seconds // 60)
+        invalid_candles = 0
+        for candle in candles:
+            try:
+                candle.validate()
+            except ValueError:
+                invalid_candles += 1
+
+        missing_intervals = 0
+        for previous, current in zip(candles, candles[1:]):
+            delta = (current.timestamp - previous.timestamp).total_seconds()
+            if delta > 60 and delta % 60 == 0:
+                missing_intervals += int(delta // 60) - 1
+            elif delta != 60:
+                missing_intervals += 1
+
+        complete = bool(
+            len(candles) == expected
+            and candles
+            and candles[0].timestamp == start_utc
+            and candles[-1].timestamp + timedelta(minutes=1) == end_utc
+            and missing_intervals == 0
+        )
+        valid_books: list[HistoricalOrderBookSnapshot] = []
+        invalid_books = 0
+        for book in order_books:
+            try:
+                book.validate()
+            except ValueError:
+                invalid_books += 1
+                continue
+            valid_books.append(book)
+        book_times = [book.timestamp.astimezone(UTC) for book in valid_books]
+
+        decisions = max(0, len(candles) - MIN_PRODUCTION_HISTORY_CANDLES)
+        decisions_with_book = 0
+        for index in range(MIN_PRODUCTION_HISTORY_CANDLES - 1, len(candles) - 1):
+            decision_at = candles[index].timestamp + timedelta(minutes=1)
+            book_index = bisect_right(book_times, decision_at) - 1
+            if book_index >= 0:
+                age = (decision_at - book_times[book_index]).total_seconds()
+                if 0 <= age <= max_book_age_seconds:
+                    decisions_with_book += 1
+
+        return {
+            "source": source,
+            "requested_start_at": start_utc.isoformat(),
+            "requested_end_at": end_utc.isoformat(),
+            "expected_candle_count": expected,
+            "available_candle_count": len(candles),
+            "candle_coverage_pct": min(100.0, len(candles) / expected * 100.0),
+            "first_candle_at": candles[0].timestamp.isoformat() if candles else None,
+            "last_candle_at": candles[-1].timestamp.isoformat() if candles else None,
+            "missing_minute_intervals": missing_intervals,
+            "invalid_candle_count": invalid_candles,
+            "interval_complete": complete,
+            "minimum_history_met": len(candles) >= MIN_PRODUCTION_HISTORY_CANDLES + 6,
+            "order_book_observation_count": len(order_books),
+            "valid_order_book_observation_count": len(valid_books),
+            "invalid_order_book_observation_count": invalid_books,
+            "decision_count": decisions,
+            "decisions_with_fresh_book": decisions_with_book,
+            "decisions_missing_fresh_book": decisions - decisions_with_book,
+            "fresh_book_coverage_pct": (
+                decisions_with_book / decisions * 100.0 if decisions else 0.0
+            ),
+            "max_book_age_seconds": max_book_age_seconds,
+            "replay_ready": bool(
+                complete
+                and len(candles) >= MIN_PRODUCTION_HISTORY_CANDLES + 6
+                and valid_books
+                and invalid_candles == 0
+                and invalid_books == 0
+            ),
+        }
 
     def run(
         self,
