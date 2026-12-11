@@ -751,3 +751,11 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Scope caveat:** The production replay still assigns decision time to the completed-candle boundary. Historical processing latency, timestamped executable bid/ask fills and market impact remain to be implemented before execution realism can be claimed.
 - **Commits:** evaluator b1d6c03903b1f6f6178dcfa3a31df18b3e0ffdaf; tests f66b2ea2ab88552a769ad5556801e7b8c5a09e9a.
 - **Verification:** Python CI is pending for the latest commits; do not treat the regression tests as passing until CI completes.
+
+
+### Historical replay coverage visibility — 2026-12-11
+- **Problem:** The backtest endpoint required a complete interval and fresh same-venue order-book observations, but users had no direct way to inspect stored coverage before requesting a replay.
+- **Change:** Added a coverage report in `HistoricalBacktestService` and authenticated `GET /api/v1/backtesting/coverage`. It reports expected/available candles, continuity/gaps, invalid records, order-book observations, and fresh-book availability at the same decision boundaries used by production replay. Hyperliquid and Binance BTCUSDC remain isolated.
+- **Readiness semantics:** `replay_ready` means the interval is complete, minimum warm-up history exists, stored candle/book records validate, and at least one decision has a fresh book. It is not an edge/profitability assessment and does not require 100% book coverage; callers must inspect the explicit coverage percentage and missing-book count.
+- **Tests:** Added service tests for complete candle/book coverage, a missing minute, and stale book observations. Route-level API tests are still pending.
+- **Verification:** Latest CI pending; no staging or persisted-data verification yet.
