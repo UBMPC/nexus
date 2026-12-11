@@ -376,3 +376,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 - [x] Fix same-candle retry after transient analysis failure: commit the last-analyzed key only after indicator, signal and risk calculations all succeed.
 - [x] Add regression test proving a transient failure retries successfully without switching venues.
+
+
+### Execution timing and delayed signal generation — 2026-12-11
+- [x] Require timezone-aware `generated_at` and reject signal timestamps preceding the completed decision-candle boundary.
+- [x] Exclude a partially elapsed one-minute candle when signal generation occurs after that candle opened; use the first subsequent candle open as the earliest candle-based entry.
+- [x] Ensure pre-generation highs/lows in the skipped candle cannot trigger stop/target outcomes for a position that did not yet exist.
+- [x] Add regression tests for delayed generation, no later executable candle, naive timestamps and invalid generation chronology.
+- [ ] Verify Python CI on the resulting branch head.
+- [ ] Extend historical replay with actual processing-latency/decision timestamps and quote-level executable prices; the current production replay still decides at candle boundaries.
