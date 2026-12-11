@@ -67,7 +67,6 @@ def test_binance_is_used_only_after_primary_failure() -> None:
     assert "Hyperliquid" in (service.feed_status().last_error or "")
 
 
-
 def test_transient_analysis_failure_retries_same_candle(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
