@@ -112,7 +112,6 @@ def test_historical_backtest_service_requires_risk_configuration() -> None:
         )
 
 
-
 def test_coverage_reports_complete_candles_and_fresh_book_decisions() -> None:
     candles, books = dataset(400)
     coverage = HistoricalBacktestService(StubReplayRepository(candles, books)).coverage(
@@ -147,9 +146,7 @@ def test_coverage_detects_missing_candle_and_refuses_replay_ready_status() -> No
 
 def test_coverage_distinguishes_stale_book_data_from_candle_coverage() -> None:
     candles, books = dataset(400)
-    coverage = HistoricalBacktestService(
-        StubReplayRepository(candles, books[:1])
-    ).coverage(
+    coverage = HistoricalBacktestService(StubReplayRepository(candles, books[:1])).coverage(
         source="hyperliquid",
         start_at=candles[0].timestamp,
         end_at=candles[-1].timestamp + timedelta(minutes=1),
@@ -160,7 +157,6 @@ def test_coverage_distinguishes_stale_book_data_from_candle_coverage() -> None:
     assert coverage["decisions_missing_fresh_book"] == 70
     assert coverage["fresh_book_coverage_pct"] == 0.0
     assert coverage["replay_ready"] is False
-
 
 
 @pytest.mark.parametrize("missing_edge", ["leading", "trailing"])
