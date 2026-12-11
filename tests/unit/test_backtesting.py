@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -305,3 +306,53 @@ def test_short_entry_is_skipped_when_next_open_is_above_stop() -> None:
         ZERO_COST,
     )
     assert result is None
+
+
+
+def test_delayed_signal_skips_partially_elapsed_candle_before_entry() -> None:
+    delayed = replace(signal(), generated_at=datetime(2026, 1, 1, 0, 1, 30, tzinfo=UTC))
+    result = evaluate_signal_path(
+        delayed,
+        (
+            candle(1, 100.0, 104.0, 97.0, 101.0),
+            candle(2, 100.0, 104.0, 99.0, 103.0),
+            candle(3, 103.0, 103.5, 102.0, 103.0),
+            candle(4, 103.0, 103.5, 102.0, 103.0),
+            candle(5, 103.0, 103.5, 102.0, 103.0),
+        ),
+        ZERO_COST,
+    )
+
+    assert result is not None
+    assert result.entry_time == candle(2, 100.0, 104.0, 99.0, 103.0).timestamp
+    assert result.entry_price == 100.0
+    assert result.exit_reason == "TARGET_1"
+
+
+def test_delayed_signal_without_a_later_full_candle_is_not_filled() -> None:
+    delayed = replace(signal(), generated_at=datetime(2026, 1, 1, 0, 1, 30, tzinfo=UTC))
+    assert evaluate_signal_path(
+        delayed,
+        (candle(1, 100.0, 104.0, 97.0, 101.0),),
+        ZERO_COST,
+    ) is None
+
+
+def test_backtest_rejects_naive_signal_generation_timestamp() -> None:
+    invalid = replace(signal(), generated_at=datetime(2026, 1, 1, 0, 1))
+    with pytest.raises(ValueError, match="timezone-aware"):
+        evaluate_signal_path(
+            invalid,
+            (candle(1, 100.0, 101.0, 99.0, 100.0),),
+            ZERO_COST,
+        )
+
+
+def test_backtest_rejects_signal_generated_before_decision_boundary() -> None:
+    invalid = replace(signal(), generated_at=datetime(2026, 1, 1, 0, 0, 59, tzinfo=UTC))
+    with pytest.raises(ValueError, match="cannot precede"):
+        evaluate_signal_path(
+            invalid,
+            (candle(1, 100.0, 101.0, 99.0, 100.0),),
+            ZERO_COST,
+        )
