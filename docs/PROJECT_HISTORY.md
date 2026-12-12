@@ -793,3 +793,13 @@ The previous generated/approximate logo asset was removed and must not be reused
 ### HIST-20261213-003 — Clarify portfolio drawdown basis
 - **Change:** The historical replay API now explicitly states that portfolio maximum drawdown is calculated from closed-trade realized equity only.
 - **Limitation:** Intratrade unrealized adverse excursion, liquidation and margin depletion are not captured. This is not a full account-level maximum drawdown measure.
+
+
+### HIST-20261213-004 — Production replay exit-boundary lockout correction
+- **Failure:** Python CI exposed a mismatch in the controlled production-replay fixture: the implementation counted four suppressed opportunities where the documented replay funnel expected three.
+- **Root cause:** The open-position lockout compared the decision candle's opening timestamp with the prior trade's exit timestamp, even though strategy decisions are available at the completed-candle boundary one minute later. This suppressed the first eligible post-exit decision as well as the decision made at the exit boundary.
+- **Correction:** Compare the actual decision timestamp (`decision_at`) with the prior exit timestamp. A decision at the exit boundary remains suppressed conservatively; the next completed-candle decision is eligible.
+- **Regression expectations:** The fixture now expects three suppressed opportunities, four evaluated/risk-checked decisions, three completed trades and one final censored setup. It also verifies the fourth risk check receives equity after all three realised losses (approximately 9,940.11992 from 10,000 initial capital).
+- **Commits:** implementation bdf43a5825cc29e4047f718f18e6646ed4236c9e; regression test 837f98c6ea393a499a8ac909071940baddb97dea.
+- **Verification:** CI has been triggered by the latest branch commits; results pending. No pass is claimed until the latest head completes.
+- **Scope:** Historical simulation only. No merge, production deployment, live orders or live trading.
