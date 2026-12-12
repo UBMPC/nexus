@@ -184,3 +184,40 @@ The production replay now carries each selected historical order-book observatio
 
 ### Signal-generation latency guard — 2026-12-11
 The single-signal evaluator now uses the signal's actual `generated_at` timestamp when selecting an executable candle. If analysis finishes after the next one-minute candle has already opened, that partially elapsed candle is excluded from entry and from stop/target evaluation; entry waits for the first candle whose open timestamp is at or after signal generation. `generated_at` must be timezone-aware and cannot precede the completed decision-candle boundary. Regression tests cover delayed generation, ignored pre-entry intrabar extremes, absence of a later executable candle, naive timestamps and generation before the decision boundary. The production historical replay still intentionally stamps decisions at the completed-candle boundary, so this change fixes the evaluator's causal contract but does not yet reconstruct real historical processing latency. Quote-level fills, spread dynamics and market impact remain outstanding.
+
+
+
+## 12. Current portfolio replay status and execution-realism work remaining — 2026-12-13
+
+The production-path replay now includes sequential portfolio accounting. Each completed trade is sized using current simulated equity, the actual candle-evaluator fill, the signal stop distance, the configured risk fraction and maximum-notional fraction. Realised net PnL is applied before the next risk approval. The API reports per-trade quantity, notional, risk amount, equity before/after and PnL, plus final equity, return, wins/losses and closed-trade peak-to-trough drawdown. The drawdown is explicitly **realised closed-trade drawdown only**; intratrade unrealised equity, margin, leverage and liquidation remain excluded.
+
+The current execution-cost model still applies fixed caller-supplied per-side fees, round-trip spread, per-side slippage and a flat total funding assumption. It is useful for transparent sensitivity analysis, but it is not a reconstruction of historical venue costs. Do not describe current results as execution-realistic or exchange-account performance.
+
+### Timestamped funding data requirements
+
+Funding must be reconstructed from the exact instrument and venue history, not inferred from the current funding rate or a constant rate. The official venue interfaces currently documented for this system are:
+
+- Hyperliquid: POST https://api.hyperliquid.xyz/info with type=fundingHistory, coin=BTC, and inclusive startTime/endTime millisecond bounds. Preserve each returned event timestamp and funding rate (and premium where supplied). Reference: https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals.
+- Binance USDⓈ-M BTCUSDC perpetual: GET https://fapi.binance.com/fapi/v1/fundingRate with symbol=BTCUSDC, inclusive millisecond bounds and pagination respecting the endpoint's maximum page size. Preserve fundingTime, fundingRate, markPrice and rateType. Query /fapi/v1/fundingInfo as well; do not assume a fixed funding interval where the venue reports adjusted intervals. Reference: https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-m-futures/api/rest-api/market-data.
+
+Store funding events with venue, canonical instrument, event timestamp, rate, mark price where available, raw-source provenance and retrieval timestamp. Reject duplicates, out-of-order records, non-finite values, mismatched venue/instrument and incomplete interval coverage. Funding applies only when the simulated position is open at the venue's funding event; define and test exact entry/exit boundary semantics. For event rate r, event mark M, quantity q, and side sign s (+1 long, -1 short), the signed funding amount paid by the position is s × q × M × r; convert to return basis points against entry notional only after calculating the currency amount. Preserve negative funding correctly (it can be a receipt rather than a cost). A missing event history must remain an explicit data-quality failure or use a clearly labelled non-historical estimate; never silently substitute zero.
+
+### Quote-level execution requirements
+
+The repository currently persists timestamped best bid/ask and top-five depth observations, but the replay still uses candle next-open fills and fixed spread/slippage assumptions. Before claiming quote-level execution realism:
+
+1. Verify the actual quote persistence cadence and coverage by venue and time range; polling snapshots are not tick-level order-book history.
+2. At entry and exit, select only same-venue observations available at or before the simulated order-arrival time, with a documented maximum age. Never use a future quote.
+3. Apply side-correct executable prices (long entry at ask / long exit at bid; short entry at bid / short exit at ask), while distinguishing market, stop-trigger and target-limit assumptions.
+4. If quote coverage is stale or absent, fail closed, censor the fill, or explicitly fall back to a conservative documented model; do not fabricate a quote.
+5. Model processing/network latency, order arrival, spread widening, depth-based partial fills and market impact only when the underlying historical data supports them. Do not imply that top-five snapshot depth guarantees execution.
+6. Keep venue datasets and funding/fee schedules isolated. Hyperliquid remains primary; Binance BTCUSDC perpetual remains fallback-only.
+
+### Validation gates
+
+- Add source-manifested funding-history fixtures and adapter tests for both venues, including pagination, inclusive bounds, duplicate events, missing coverage, negative rates and venue/instrument mismatch.
+- Verify funding cash-flow calculations for long and short positions, including exact funding-time entry/exit boundaries and mark-price conversion.
+- Measure persisted quote cadence and stale-gap distributions before choosing any executable quote freshness threshold.
+- Add deterministic quote-selection and side-correct fill tests, followed by sensitivity analysis for latency, depth and impact.
+- Keep realised closed-trade drawdown distinct from intratrade mark-to-market drawdown, maintenance-margin breach and liquidation.
+- Only after the above data and execution assumptions are validated, proceed to walk-forward and untouched holdout evaluation with a reproducible dataset manifest. No profitability claim before those gates.
