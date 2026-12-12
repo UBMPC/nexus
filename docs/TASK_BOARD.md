@@ -434,3 +434,16 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Verify the fourth risk evaluation uses equity after the three completed losses (approximately 9,940.11992 from 10,000 initial capital).
 - [ ] Verify Python CI, including strict MyPy, pytest and dependency audit, on the latest branch head.
 - [ ] Reassess execution timing with historical processing latency and quote-level executable fills; this correction does not remove the existing idealized candle-boundary assumption.
+
+
+
+### Historical funding and quote-level execution realism — 2026-12-13
+- [x] Record venue-specific historical funding endpoints and data semantics for Hyperliquid BTC and Binance USDⓈ-M BTCUSDC perpetual.
+- [x] Specify signed funding cash-flow calculation using event rate, event mark price, position quantity and direction; require explicit funding-time boundary tests.
+- [x] Specify same-venue, timestamp-causal quote selection and side-correct executable prices; prohibit future quotes and fabricated fills.
+- [ ] Implement source-isolated historical funding adapters, persistence and complete-coverage validation.
+- [ ] Measure actual persisted quote cadence and coverage before setting execution freshness assumptions.
+- [ ] Implement timestamped quote selection, side-correct fills and explicit stale/missing-quote behavior.
+- [ ] Add latency, depth/partial-fill and market-impact sensitivity only where source data supports the model.
+- [ ] Add intratrade mark-to-market equity and adverse-excursion tracking; keep it distinct from realised drawdown, margin breach and liquidation.
+- [ ] Run source-manifested walk-forward and untouched holdout validation only after historical funding and execution-data gates pass.
