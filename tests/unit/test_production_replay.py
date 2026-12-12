@@ -201,6 +201,11 @@ def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_app
     assert result.censored == 1
     assert len(result.trades) == 3
     assert all(trade.exit_reason == "STOP" for trade in result.trades)
+    assert result.portfolio_summary.initial_equity == 10_000.0
+    assert result.portfolio_summary.trade_count == 3
+    assert result.portfolio_trades[0].notional == pytest.approx(2_000.0)
+    assert result.portfolio_trades[0].risk_amount == pytest.approx(20.0)
+    assert result.portfolio_trades[1].equity_before < result.portfolio_trades[0].equity_before
 
 
 def test_production_replay_applies_manual_risk_configuration(
