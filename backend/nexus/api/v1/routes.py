@@ -301,6 +301,25 @@ def run_historical_backtest(
             "censored": result.censored,
         },
         "summary": asdict(result.summary),
+        "portfolio_summary": asdict(result.portfolio_summary),
+        "portfolio_trades": [
+            {
+                "entry_time": trade.entry_time.isoformat(),
+                "exit_time": trade.exit_time.isoformat(),
+                "direction": trade.direction,
+                "entry_price": trade.entry_price,
+                "exit_price": trade.exit_price,
+                "stop_price": trade.stop_price,
+                "quantity": trade.quantity,
+                "notional": trade.notional,
+                "risk_amount": trade.risk_amount,
+                "equity_before": trade.equity_before,
+                "pnl": trade.pnl,
+                "equity_after": trade.equity_after,
+                "net_return_bps": trade.net_return_bps,
+            }
+            for trade in result.portfolio_trades
+        ],
         "trades": [
             {
                 "direction": trade.direction,
@@ -317,7 +336,7 @@ def run_historical_backtest(
             for trade in result.trades
         ],
         "limitations": [
-            "Sequential trade returns in basis points are not a portfolio equity curve.",
+            "Portfolio accounting compounds sequential position PnL but does not model exchange margin, liquidation, partial fills, queue position or market impact.",
             "Funding is a caller-supplied per-trade assumption, not reconstructed historical funding events.",
             "No live orders are submitted by this endpoint.",
         ],
