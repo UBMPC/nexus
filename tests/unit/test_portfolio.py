@@ -48,7 +48,7 @@ def test_portfolio_respects_risk_budget_when_stop_is_tight() -> None:
         (PortfolioTradeInput(trade(0, -200.0), 99.0),),
         initial_equity=10_000.0,
         risk_fraction=0.01,
-        max_notional_fraction=0.5,
+        max_notional_fraction=1.0,
     )
 
     assert rows[0].risk_amount == pytest.approx(100.0)
@@ -67,14 +67,14 @@ def test_portfolio_calculates_percentage_drawdown_from_equity_peak() -> None:
     )
 
     assert rows[1].equity_before == pytest.approx(10_020.0)
-    assert summary.max_drawdown_pct == pytest.approx(0.4004)
-    assert summary.final_equity == pytest.approx(10_012.0)
+    assert summary.max_drawdown_pct == pytest.approx(0.4)
+    assert summary.final_equity == pytest.approx(9_979.92)
 
 
 def test_portfolio_stops_opening_positions_after_equity_is_depleted() -> None:
     rows, summary = simulate_sequential_portfolio(
         (
-            PortfolioTradeInput(trade(0, -20_000.0), 98.0),
+            PortfolioTradeInput(trade(0, -30_000.0), 98.0),
             PortfolioTradeInput(trade(2, 100.0), 98.0),
         ),
         initial_equity=10_000.0,
