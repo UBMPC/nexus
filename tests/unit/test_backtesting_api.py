@@ -101,8 +101,7 @@ def request(
                 else b""
             ),
             "headers": [
-                (key.lower().encode(), value.encode())
-                for key, value in (headers or {}).items()
+                (key.lower().encode(), value.encode()) for key, value in (headers or {}).items()
             ],
             "server": ("testserver", 80),
             "client": ("testclient", 12345),
@@ -125,9 +124,7 @@ def test_backtesting_coverage_endpoint_returns_source_scoped_report() -> None:
     status_code, body = request(
         app(),
         "/api/v1/backtesting/coverage",
-        headers={
-            "Authorization": "Bearer test-api-token-with-at-least-thirty-two-characters"
-        },
+        headers={"Authorization": "Bearer test-api-token-with-at-least-thirty-two-characters"},
     )
 
     assert status_code == 200
