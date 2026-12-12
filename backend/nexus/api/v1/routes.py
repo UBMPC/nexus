@@ -336,6 +336,7 @@ def run_historical_backtest(
             for trade in result.trades
         ],
         "limitations": [
+            "Portfolio maximum drawdown is based on closed-trade realized equity only; intratrade unrealized drawdown is not included.",
             "Portfolio accounting compounds sequential position PnL but does not model exchange margin, liquidation, partial fills, queue position or market impact.",
             "Funding is a caller-supplied per-trade assumption, not reconstructed historical funding events.",
             "No live orders are submitted by this endpoint.",
