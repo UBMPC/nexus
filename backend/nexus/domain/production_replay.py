@@ -120,7 +120,7 @@ def replay_production_signal_series(
         history = candles[: index + 1]
         decision_candle = history[-1]
         decision_at = decision_candle.timestamp + timedelta(minutes=1)
-        if last_exit_time is not None and decision_candle.timestamp <= last_exit_time:
+        if last_exit_time is not None and decision_at <= last_exit_time:
             suppressed_while_open += 1
             continue
         decisions += 1
