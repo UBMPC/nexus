@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 from math import isfinite
@@ -108,6 +108,8 @@ def replay_production_signal_series(
 
     trades: list[BacktestTrade] = []
     portfolio_inputs: list[PortfolioTradeInput] = []
+    portfolio_initial_equity = risk_config.configured_capital
+    portfolio_equity = portfolio_initial_equity
     decisions = decisions_with_book = missing_book = 0
     no_trade = risk_rejected = risk_approved = 0
     suppressed_while_open = entry_skipped = censored = 0
@@ -160,7 +162,12 @@ def replay_production_signal_series(
             no_trade += 1
             continue
 
-        risk = evaluate_risk(signal, risk_config)
+        decision_risk_config = (
+            replace(risk_config, configured_capital=portfolio_equity)
+            if portfolio_equity is not None
+            else risk_config
+        )
+        risk = evaluate_risk(signal, decision_risk_config)
         if not risk.approved:
             risk_rejected += 1
             continue
@@ -177,7 +184,21 @@ def replay_production_signal_series(
             trades.append(trade)
             if signal.stop is None:
                 raise ValueError("Risk-approved production signal has no stop price")
-            portfolio_inputs.append(PortfolioTradeInput(trade=trade, stop_price=signal.stop))
+            portfolio_input = PortfolioTradeInput(trade=trade, stop_price=signal.stop)
+            portfolio_inputs.append(portfolio_input)
+            if (
+                portfolio_equity is not None
+                and portfolio_equity > 0
+                and risk_config.risk_fraction is not None
+                and risk_config.max_notional_fraction is not None
+            ):
+                _, interim_summary = simulate_sequential_portfolio(
+                    (portfolio_input,),
+                    initial_equity=portfolio_equity,
+                    risk_fraction=risk_config.risk_fraction,
+                    max_notional_fraction=risk_config.max_notional_fraction,
+                )
+                portfolio_equity = interim_summary.final_equity
             last_exit_time = trade.exit_time
         else:
             entry_skipped += 1
@@ -193,7 +214,7 @@ def replay_production_signal_series(
     else:
         portfolio_rows, portfolio_summary = simulate_sequential_portfolio(
             tuple(portfolio_inputs),
-            initial_equity=risk_config.configured_capital,
+            initial_equity=portfolio_initial_equity,
             risk_fraction=risk_config.risk_fraction,
             max_notional_fraction=risk_config.max_notional_fraction,
         )
