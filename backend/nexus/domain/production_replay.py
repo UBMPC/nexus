@@ -212,6 +212,9 @@ def replay_production_signal_series(
         portfolio_rows: tuple[PortfolioTrade, ...] = ()
         portfolio_summary = PortfolioSummary(0.0, 0.0, 0.0, 0, 0, 0, 0.0, False)
     else:
+        assert portfolio_initial_equity is not None
+        assert risk_config.risk_fraction is not None
+        assert risk_config.max_notional_fraction is not None
         portfolio_rows, portfolio_summary = simulate_sequential_portfolio(
             tuple(portfolio_inputs),
             initial_equity=portfolio_initial_equity,
