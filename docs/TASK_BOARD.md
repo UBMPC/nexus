@@ -422,3 +422,6 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Apply completed trade PnL to running equity before evaluating the next eligible signal.
 - [x] Add a regression assertion that consecutive losing trades reduce the capital used by later risk checks.
 - [ ] Verify Python CI and frontend CI on the latest head.
+
+
+- [ ] Add intratrade mark-to-market equity and adverse-excursion tracking; current portfolio drawdown is closed-trade realized only.
