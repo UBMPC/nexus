@@ -147,7 +147,7 @@ def test_backtesting_coverage_endpoint_rejects_unknown_venue() -> None:
         async def receive() -> dict[str, Any]:
             return {"type": "http.request", "body": b"", "more_body": False}
 
-        async def send(message: dict[str, Any]) -> None:
+        async def send(message: MutableMapping[str, Any]) -> None:
             nonlocal response_status
             if message["type"] == "http.response.start":
                 response_status = message["status"]
