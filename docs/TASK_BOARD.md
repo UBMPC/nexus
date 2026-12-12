@@ -415,3 +415,10 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [ ] Verify latest Python CI (strict typing, unit tests, environment smoke tests and dependency audit) on the current head; no pass claimed yet.
 - [ ] Extend the model with historical funding events and derivatives margin/liquidation assumptions before interpreting results as exchange-account performance.
 - [ ] Obtain source-manifested historical Hyperliquid candle and order-book data and run walk-forward/untouched holdout validation.
+
+
+### Dynamic-equity risk gate — 2026-12-13
+- [x] Feed current simulated equity into each subsequent production replay risk evaluation.
+- [x] Apply completed trade PnL to running equity before evaluating the next eligible signal.
+- [x] Add a regression assertion that consecutive losing trades reduce the capital used by later risk checks.
+- [ ] Verify Python CI and frontend CI on the latest head.

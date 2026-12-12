@@ -79,3 +79,6 @@ The historical replay response now adds `portfolio_summary` and `portfolio_trade
 - The current replay permits one position at a time. It stops opening new positions if equity is depleted.
 
 This is a meaningful improvement over additive basis-point drawdown, but it is not a complete derivatives account simulator. It does not yet model exchange margin tiers, leverage, maintenance margin, liquidation, funding timestamps, partial fills, queue position, market impact or concurrent positions. Results remain historical research, not a profitability claim or live-trading authorization.
+
+
+Dynamic-equity risk approval — 2026-12-13: Production replay now evaluates each subsequent signal against the portfolio's current simulated equity after the preceding completed trade, not the original static balance. The replay applies each trade's actual-fill-based portfolio PnL immediately to its running equity before evaluating the next signal. The final portfolio report is independently recomputed over the complete sequential trade list. This keeps the risk veto, position sizing and compounded equity path aligned. A regression test captures the capital passed into each risk evaluation after consecutive losses.

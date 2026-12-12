@@ -94,3 +94,6 @@ The authenticated API now includes `GET /api/v1/backtesting/coverage`, which rep
 ### Compounded portfolio replay — 2026-12-13
 
 Historical BTC replay now has sequential portfolio accounting in addition to the original basis-point trade statistics. Position sizing compounds from current equity and uses the actual simulated fill, stop distance, risk fraction and maximum notional fraction. The API reports per-trade PnL/equity and portfolio return/percentage drawdown. This is still a research simulator—not a full derivatives margin/liquidation/funding/market-impact model and not evidence of profitability. Latest CI remains pending.
+
+
+Replay risk consistency: Each subsequent historical signal is now risk-checked against the simulated account equity after prior completed trade PnL, rather than reusing the initial balance. This aligns replay risk approvals with compounded position sizing. The regression test verifies declining equity is passed into later risk checks.

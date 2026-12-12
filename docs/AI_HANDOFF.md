@@ -403,3 +403,6 @@ Added `nexus.domain.portfolio` and integrated it into production-faithful histor
 The authenticated `POST /api/v1/backtesting/run` response now includes `portfolio_summary` and `portfolio_trades`. The existing bps summary remains as a separate descriptive statistic. Tests cover compounding, changing equity, risk/notional caps, percentage drawdown, invalid configuration and halting after equity depletion, plus integration assertions in production replay.
 
 Important limits: one sequential position only; no exchange leverage/margin tiers, maintenance margin, liquidation, partial fills, queue position, market impact or timestamped funding schedule. This is not yet a complete Hyperliquid derivatives account simulation and does not establish profitability. Latest Python CI is queued/pending on the current branch head; verify before treating as passed.
+
+
+- Fixed a consistency gap in portfolio replay: production signal risk approval previously used the original account balance while portfolio sizing compounded equity. Each next signal now receives a RiskConfig copy containing current simulated equity after prior closed-trade PnL. Actual-fill portfolio sizing remains the final sizing calculation. Regression coverage asserts the capital sequence across consecutive losses.

@@ -780,3 +780,11 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Limitations:** No exchange leverage/margin tiers, maintenance margin, liquidation, partial fills, queue position, market impact, historical funding schedule or concurrent positions. Not a complete derivatives-account simulator; no profitability claim.
 - **Verification:** Latest Python and Frontend workflows were queued on the current branch head at documentation time. Do not treat as CI-verified until completed.
 - **Scope:** Historical simulation only. No live order execution, production trading, merge or VPS change.
+
+
+### HIST-20261213-002 — Dynamic-equity risk approvals
+- **Problem:** Portfolio sizing compounded equity after each closed trade, but subsequent signal risk approval still received the original configured capital. This made the risk gate inconsistent with the simulated account path.
+- **Change:** Production replay now updates running portfolio equity immediately after each completed trade and passes that current equity into the next risk evaluation. The immutable owner-configured risk fraction and max-notional fraction are preserved. Actual-fill sizing remains calculated by the portfolio accounting model.
+- **Regression:** Added an integration assertion proving that consecutive losing trades reduce the capital supplied to subsequent risk evaluations.
+- **Scope:** Sequential historical simulation only; no live trading, merge, or VPS change.
+- **Verification:** Latest CI pending; no pass claimed until the current head completes.
