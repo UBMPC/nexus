@@ -155,9 +155,17 @@ def test_production_replay_does_not_use_future_order_book_observation() -> None:
 def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_approved_setups(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from nexus.domain.risk import evaluate_risk
     from nexus.domain.signals import TradingSignal
 
     candle_rows = candles(337)
+    observed_capital: list[float | None] = []
+
+    def capture_risk(signal: TradingSignal, config: RiskConfig):
+        observed_capital.append(config.configured_capital)
+        return evaluate_risk(signal, config)
+
+    monkeypatch.setattr("nexus.domain.production_replay.evaluate_risk", capture_risk)
 
     def directional_signal(snapshot: MarketSnapshot, _indicators: IndicatorSet) -> TradingSignal:
         timestamp = snapshot.candles[-1].timestamp
@@ -206,6 +214,7 @@ def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_app
     assert result.portfolio_trades[0].notional == pytest.approx(2_000.0)
     assert result.portfolio_trades[0].risk_amount == pytest.approx(20.0)
     assert result.portfolio_trades[1].equity_before < result.portfolio_trades[0].equity_before
+    assert observed_capital == pytest.approx([10_000.0, 9_980.0, 9_960.04])
 
 
 def test_production_replay_applies_manual_risk_configuration(
