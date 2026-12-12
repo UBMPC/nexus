@@ -97,3 +97,6 @@ Historical BTC replay now has sequential portfolio accounting in addition to the
 
 
 Replay risk consistency: Each subsequent historical signal is now risk-checked against the simulated account equity after prior completed trade PnL, rather than reusing the initial balance. This aligns replay risk approvals with compounded position sizing. The regression test verifies declining equity is passed into later risk checks.
+
+
+Portfolio drawdown currently reflects closed-trade realized equity only; it excludes intratrade unrealized adverse excursion and liquidation/margin risk.
