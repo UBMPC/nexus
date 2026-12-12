@@ -79,6 +79,10 @@ def simulate_sequential_portfolio(
         values = (item.stop_price, trade.entry_price, trade.exit_price, trade.net_return_bps)
         if not all(isfinite(value) for value in values):
             raise ValueError("Portfolio trade contains a non-finite value")
+        if trade.entry_time.tzinfo is None or trade.exit_time.tzinfo is None:
+            raise ValueError("Portfolio trade timestamps must be timezone-aware")
+        if trade.entry_time >= trade.exit_time:
+            raise ValueError("Portfolio trade exit must follow its entry")
         if trade.entry_price <= 0 or trade.exit_price <= 0 or item.stop_price <= 0:
             raise ValueError("Portfolio trade prices must be positive")
         if trade.direction == "LONG":
