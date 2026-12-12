@@ -9,7 +9,7 @@ from nexus.domain.production_replay import (
     HistoricalOrderBookSnapshot,
     replay_production_signal_series,
 )
-from nexus.domain.risk import RiskConfig
+from nexus.domain.risk import RiskConfig, RiskDecision
 
 
 def candles(count: int) -> tuple[Candle, ...]:
@@ -161,7 +161,7 @@ def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_app
     candle_rows = candles(337)
     observed_capital: list[float | None] = []
 
-    def capture_risk(signal: TradingSignal, config: RiskConfig):
+    def capture_risk(signal: TradingSignal, config: RiskConfig) -> RiskDecision:
         observed_capital.append(config.configured_capital)
         return evaluate_risk(signal, config)
 
