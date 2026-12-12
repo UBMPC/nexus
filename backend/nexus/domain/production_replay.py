@@ -12,6 +12,12 @@ from nexus.domain.backtesting import (
     evaluate_signal_path,
     summarize_sequential_trades,
 )
+from nexus.domain.portfolio import (
+    PortfolioSummary,
+    PortfolioTrade,
+    PortfolioTradeInput,
+    simulate_sequential_portfolio,
+)
 from nexus.domain.indicators import calculate_indicators
 from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot, Source
 from nexus.domain.risk import RiskConfig, evaluate_risk
@@ -59,6 +65,8 @@ class ProductionReplayResult:
     censored: int
     trades: tuple[BacktestTrade, ...]
     summary: BacktestSummary
+    portfolio_trades: tuple[PortfolioTrade, ...]
+    portfolio_summary: PortfolioSummary
 
 
 def replay_production_signal_series(
@@ -99,6 +107,7 @@ def replay_production_signal_series(
         raise ValueError("Historical order-book timestamps must be strictly increasing")
 
     trades: list[BacktestTrade] = []
+    portfolio_inputs: list[PortfolioTradeInput] = []
     decisions = decisions_with_book = missing_book = 0
     no_trade = risk_rejected = risk_approved = 0
     suppressed_while_open = entry_skipped = censored = 0
@@ -166,11 +175,28 @@ def replay_production_signal_series(
             continue
         if trade is not None:
             trades.append(trade)
+            if signal.stop is None:
+                raise ValueError("Risk-approved production signal has no stop price")
+            portfolio_inputs.append(PortfolioTradeInput(trade=trade, stop_price=signal.stop))
             last_exit_time = trade.exit_time
         else:
             entry_skipped += 1
 
     trade_tuple = tuple(trades)
+    if (
+        risk_config.configured_capital is None
+        or risk_config.risk_fraction is None
+        or risk_config.max_notional_fraction is None
+    ):
+        portfolio_rows: tuple[PortfolioTrade, ...] = ()
+        portfolio_summary = PortfolioSummary(0.0, 0.0, 0.0, 0, 0, 0, 0.0, False)
+    else:
+        portfolio_rows, portfolio_summary = simulate_sequential_portfolio(
+            tuple(portfolio_inputs),
+            initial_equity=risk_config.configured_capital,
+            risk_fraction=risk_config.risk_fraction,
+            max_notional_fraction=risk_config.max_notional_fraction,
+        )
     return ProductionReplayResult(
         source=source,
         decisions=decisions,
@@ -184,4 +210,6 @@ def replay_production_signal_series(
         censored=censored,
         trades=trade_tuple,
         summary=summarize_sequential_trades(trade_tuple),
+        portfolio_trades=portfolio_rows,
+        portfolio_summary=portfolio_summary,
     )
