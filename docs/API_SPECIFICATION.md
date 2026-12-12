@@ -82,3 +82,6 @@ This is a meaningful improvement over additive basis-point drawdown, but it is n
 
 
 Dynamic-equity risk approval — 2026-12-13: Production replay now evaluates each subsequent signal against the portfolio's current simulated equity after the preceding completed trade, not the original static balance. The replay applies each trade's actual-fill-based portfolio PnL immediately to its running equity before evaluating the next signal. The final portfolio report is independently recomputed over the complete sequential trade list. This keeps the risk veto, position sizing and compounded equity path aligned. A regression test captures the capital passed into each risk evaluation after consecutive losses.
+
+
+**Drawdown interpretation:** The portfolio replay's maximum drawdown is calculated from the closed-trade realized equity curve. It does not include unrealized intratrade adverse excursion, liquidation risk or intrabar margin depletion. Treat it as realized closed-trade drawdown, not maximum account drawdown.
