@@ -406,3 +406,6 @@ Important limits: one sequential position only; no exchange leverage/margin tier
 
 
 - Fixed a consistency gap in portfolio replay: production signal risk approval previously used the original account balance while portfolio sizing compounded equity. Each next signal now receives a RiskConfig copy containing current simulated equity after prior closed-trade PnL. Actual-fill portfolio sizing remains the final sizing calculation. Regression coverage asserts the capital sequence across consecutive losses.
+
+
+- Portfolio maximum drawdown currently measures the closed-trade realized equity curve only. It does not capture unrealized intratrade adverse excursion or liquidation/margin drawdown; keep this limitation explicit in all performance interpretation.
