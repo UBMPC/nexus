@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -107,4 +108,29 @@ def test_portfolio_rejects_invalid_capital_or_limits(
             initial_equity=initial_equity,
             risk_fraction=risk_fraction,
             max_notional_fraction=max_notional_fraction,
+        )
+
+
+def test_portfolio_sizing_uses_actual_fill_price_not_signal_reference_price() -> None:
+    actual_fill = replace(trade(0, 100.0), entry_price=110.0, exit_price=111.1)
+    rows, _ = simulate_sequential_portfolio(
+        (PortfolioTradeInput(actual_fill, 108.0),),
+        initial_equity=10_000.0,
+        risk_fraction=0.01,
+        max_notional_fraction=0.2,
+    )
+
+    assert rows[0].entry_price == 110.0
+    assert rows[0].notional == pytest.approx(2_000.0)
+    assert rows[0].quantity == pytest.approx(2_000.0 / 110.0)
+    assert rows[0].risk_amount == pytest.approx((2_000.0 / 110.0) * 2.0)
+
+
+def test_portfolio_rejects_stop_on_wrong_side_of_actual_fill() -> None:
+    with pytest.raises(ValueError, match="stop must remain"):
+        simulate_sequential_portfolio(
+            (PortfolioTradeInput(trade(0, 100.0), 101.0),),
+            initial_equity=10_000.0,
+            risk_fraction=0.01,
+            max_notional_fraction=0.2,
         )
