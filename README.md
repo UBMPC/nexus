@@ -89,3 +89,8 @@ The authenticated API now includes `GET /api/v1/backtesting/coverage`, which rep
 - The historical coverage API tests now use a direct ASGI harness rather than Starlette TestClient, avoiding an undeclared httpx2 dependency.
 - The Hyperliquid-only chart now closes a WebSocket whose candle stream is stale for more than 15 seconds, including the case where the socket opens but no valid candle arrives, so its reconnect/backoff logic can recover.
 - Latest Python and Frontend CI checks are pending on the current PR head. This remains an in-progress BTC build, not an operational or profitability-validated trading system.
+
+
+### Compounded portfolio replay — 2026-12-13
+
+Historical BTC replay now has sequential portfolio accounting in addition to the original basis-point trade statistics. Position sizing compounds from current equity and uses the actual simulated fill, stop distance, risk fraction and maximum notional fraction. The API reports per-trade PnL/equity and portfolio return/percentage drawdown. This is still a research simulator—not a full derivatives margin/liquidation/funding/market-impact model and not evidence of profitability. Latest CI remains pending.

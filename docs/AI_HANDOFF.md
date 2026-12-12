@@ -394,3 +394,12 @@ Added authenticated `GET /api/v1/backtesting/coverage` for one explicitly select
 - The Hyperliquid chart now actively closes a socket whose candle stream has been stale for over 15 seconds, including the no-first-message case, so the reconnect/backoff handler can recover rather than leaving the UI permanently marked reconnecting.
 - Latest Python and Frontend workflows are pending on the latest PR head. Do not claim CI verification until both finish.
 - The next major quantitative gap is portfolio-level replay accounting: dynamic equity, fill-price-based position sizing, notional caps and percentage drawdown. Current basis-point sequential trade statistics are not a portfolio equity curve.
+
+
+## Compounded portfolio replay — 2026-12-13
+
+Added `nexus.domain.portfolio` and integrated it into production-faithful historical replay. For every completed sequential trade, position size is recomputed from current equity, configured risk fraction, configured max-notional fraction, actual replay fill price and signal stop. It reports quantity, notional, stop-risk amount, equity before/after and realized PnL. Equity compounds after each trade; summary reports net return percentage, win/loss counts, peak-to-trough percentage drawdown and account depletion.
+
+The authenticated `POST /api/v1/backtesting/run` response now includes `portfolio_summary` and `portfolio_trades`. The existing bps summary remains as a separate descriptive statistic. Tests cover compounding, changing equity, risk/notional caps, percentage drawdown, invalid configuration and halting after equity depletion, plus integration assertions in production replay.
+
+Important limits: one sequential position only; no exchange leverage/margin tiers, maintenance margin, liquidation, partial fills, queue position, market impact or timestamped funding schedule. This is not yet a complete Hyperliquid derivatives account simulation and does not establish profitability. Latest Python CI is queued/pending on the current branch head; verify before treating as passed.

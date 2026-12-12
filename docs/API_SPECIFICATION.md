@@ -66,3 +66,16 @@ These are distinct categories; they should not be collapsed into one denominator
 | GET /api/v1/backtesting/coverage?source=hyperliquid&start_at=...&end_at=...&max_book_age_seconds=10 | Required session/Bearer token | Reports persisted 1m candle coverage/continuity, invalid candle/book counts, historical book observation count, and fresh same-venue book availability at candidate decision boundaries. | Implemented; CI pending |
 
 The response includes requested bounds, expected/available candle counts, coverage percentage, first/last candle timestamps, missing-minute interval count, interval completeness, minimum-history status, order-book observation/validity counts, cross-venue order-book mismatch count (mismatched_order_book_source_count), candidate decision-boundary count, boundaries with/without fresh books, freshness coverage percentage and replay_ready. The mismatched_order_book_source_count metric counts observations returned for a venue other than the selected source; any mismatch blocks readiness. Candidate boundaries are not actual strategy evaluations: production replay may suppress evaluations while a paper position is open. Replay readiness requires a complete interval, sufficient warm-up history, valid historical book data and at least one decision with a fresh book. The endpoint reports readiness only for the selected venue; mismatched-venue order-book observations are excluded and block readiness. It does not mix Hyperliquid and Binance datasets. It does not imply that a replay has positive expectancy or that the strategy is validated.
+
+
+### Compounded portfolio accounting — 2026-12-13
+
+The historical replay response now adds `portfolio_summary` and `portfolio_trades` alongside the existing basis-point-only sequential trade summary.
+
+- Position quantity is recomputed at each entry from current simulated equity and the actual next-candle fill price:
+  `min((current_equity × risk_fraction) / abs(fill_price − stop_price), (current_equity × max_notional_fraction) / fill_price)`.
+- Each portfolio trade reports quantity, notional, stop-risk amount, equity before/after and realized net PnL. Net PnL is calculated as actual entry notional multiplied by the trade's net return in basis points.
+- Equity compounds sequentially after each closed trade. The summary reports initial/final equity, net return percentage, trade count, winning/losing trades, peak-to-trough percentage drawdown and a bankruptcy flag.
+- The current replay permits one position at a time. It stops opening new positions if equity is depleted.
+
+This is a meaningful improvement over additive basis-point drawdown, but it is not a complete derivatives account simulator. It does not yet model exchange margin tiers, leverage, maintenance margin, liquidation, funding timestamps, partial fills, queue position, market impact or concurrent positions. Results remain historical research, not a profitability claim or live-trading authorization.

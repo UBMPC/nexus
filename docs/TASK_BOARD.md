@@ -404,3 +404,14 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Improve Hyperliquid chart recovery: if the WebSocket remains open but candle updates stop for more than 15 seconds, close the stale connection and let the existing reconnect/backoff path establish a fresh subscription. The timeout also covers a socket that opens but never delivers its first valid candle.
 - [ ] Verify Python CI and frontend CI on the latest branch head; checks are running and no pass is claimed yet.
 - [ ] Add an automated chart-level regression test for stale-feed reconnection and continue portfolio-aware replay/risk accounting.
+
+
+### Compounded portfolio replay — 2026-12-13
+- [x] Add sequential portfolio accounting using current simulated equity after each closed trade.
+- [x] Recalculate quantity from actual next-open fill, stop distance, risk fraction and maximum notional fraction.
+- [x] Expose per-trade quantity/notional/risk/PnL/equity before and after, plus portfolio return and percentage drawdown in the authenticated replay response.
+- [x] Add tests for compounding, dynamic sizing, risk/notional caps, percentage drawdown, invalid capital/limits and stopping after equity depletion.
+- [x] Add production-replay assertions proving portfolio accounting is connected to the production signal/risk replay path.
+- [ ] Verify latest Python CI (strict typing, unit tests, environment smoke tests and dependency audit) on the current head; no pass claimed yet.
+- [ ] Extend the model with historical funding events and derivatives margin/liquidation assumptions before interpreting results as exchange-account performance.
+- [ ] Obtain source-manifested historical Hyperliquid candle and order-book data and run walk-forward/untouched holdout validation.

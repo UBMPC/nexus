@@ -769,3 +769,14 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Verification:** Latest Python CI and Frontend CI are running on the current branch head. Earlier runs are superseded/cancelled; no passing result is claimed yet.
 - **Scope:** No Binance/Hyperliquid source hierarchy change, no live orders, no production trading, no PR merge and no VPS action.
 - **Next:** Add a dedicated chart stale-feed regression test; build portfolio-aware replay accounting and continue statistical validation.
+
+
+### HIST-20261213-001 — Compounded portfolio accounting in production replay
+- **Date:** 2026-12-13.
+- **Change:** Added `backend/nexus/domain/portfolio.py` and connected it to the production-faithful historical replay. Each sequential trade is sized from the current simulated equity, configured risk fraction, maximum notional fraction, actual next-open fill and signal stop distance. Realized PnL is applied to equity before the next trade is sized.
+- **Outputs:** Per-trade quantity, notional, stop-risk amount, equity before/after and net PnL; portfolio summary includes initial/final equity, net return percentage, trade count, wins/losses, peak-to-trough percentage drawdown and a bankruptcy flag. The authenticated replay API exposes `portfolio_summary` and `portfolio_trades`.
+- **Tests:** Added deterministic coverage for equity compounding, dynamic sizing, risk and notional limits, percentage drawdown, invalid configuration, depleted-equity stop and production-replay integration.
+- **Method:** Quantity = minimum of risk-budget quantity and max-notional quantity. PnL = actual entry notional × net trade return bps / 10,000. The replay remains one position at a time.
+- **Limitations:** No exchange leverage/margin tiers, maintenance margin, liquidation, partial fills, queue position, market impact, historical funding schedule or concurrent positions. Not a complete derivatives-account simulator; no profitability claim.
+- **Verification:** Latest Python and Frontend workflows were queued on the current branch head at documentation time. Do not treat as CI-verified until completed.
+- **Scope:** Historical simulation only. No live order execution, production trading, merge or VPS change.
