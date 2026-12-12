@@ -82,3 +82,10 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 ### Historical BTC research data coverage
 The authenticated API now includes `GET /api/v1/backtesting/coverage`, which reports whether a requested single-venue interval has complete one-minute candles, enough production-indicator warm-up, valid timestamped order-book observations, rejects cross-venue book records, and reports fresh-book coverage at candidate replay boundaries. It is a data-readiness report, not a profitability or strategy-validation result. Hyperliquid and Binance USDⓈ-M BTCUSDC coverage remain source-isolated.
+
+
+## Latest BTC engineering update — 2026-12-13
+
+- The historical coverage API tests now use a direct ASGI harness rather than Starlette TestClient, avoiding an undeclared httpx2 dependency.
+- The Hyperliquid-only chart now closes a WebSocket whose candle stream is stale for more than 15 seconds, including the case where the socket opens but no valid candle arrives, so its reconnect/backoff logic can recover.
+- Latest Python and Frontend CI checks are pending on the current PR head. This remains an in-progress BTC build, not an operational or profitability-validated trading system.

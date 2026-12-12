@@ -759,3 +759,13 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Readiness semantics:** `replay_ready` means the interval is complete, minimum warm-up history exists, stored candle/book records validate, and at least one decision has a fresh book. It is not an edge/profitability assessment and does not require 100% book coverage; callers must inspect the explicit coverage percentage and missing-book count.
 - **Tests:** Added service tests for complete candle/book coverage, a missing minute, and stale book observations. Route-level API tests are still pending.
 - **Verification:** Latest CI pending; no staging or persisted-data verification yet.
+
+
+## 2026-12-13 — API test independence and chart stale-feed recovery
+
+- **API test harness:** Replaced the new historical coverage API tests' dependency on FastAPI TestClient with a direct ASGI request harness. The installed Starlette version required httpx2, which was not part of the locked development dependencies; the test now exercises the actual FastAPI router without adding that dependency.
+- **Formatting follow-up:** The first rerun reached Ruff formatting and identified one test-file formatting difference. Applied the exact formatter layout and started a new Python CI run.
+- **Chart recovery:** The Hyperliquid chart previously changed its status to reconnecting when candle messages became stale but did not close the still-open WebSocket. It now closes a stale open socket after 15 seconds, allowing the existing close handler and exponential retry path to reconnect. The timeout also detects a socket that opened but never delivered a valid candle.
+- **Verification:** Latest Python CI and Frontend CI are running on the current branch head. Earlier runs are superseded/cancelled; no passing result is claimed yet.
+- **Scope:** No Binance/Hyperliquid source hierarchy change, no live orders, no production trading, no PR merge and no VPS action.
+- **Next:** Add a dedicated chart stale-feed regression test; build portfolio-aware replay accounting and continue statistical validation.

@@ -386,3 +386,11 @@ The single-signal evaluator now checks `TradingSignal.generated_at`, not only `b
 
 ## Historical replay data coverage endpoint — 2026-12-11
 Added authenticated `GET /api/v1/backtesting/coverage` for one explicitly selected venue and UTC-aligned interval. The service reports expected/available one-minute candles, interval completeness and gaps, invalid candles, historical order-book counts/validity, mismatched-venue observation count, candidate decision-boundary count, fresh-book coverage at each candidate boundary and a conservative replay_ready flag. Readiness requires a complete interval, minimum warm-up history, valid book observations and at least one fresh book at a decision boundary. These candidate boundaries are not actual strategy evaluations because production replay can suppress evaluations while a position is open. This does not mean every candidate boundary has a book or that the strategy is profitable. Service tests cover complete data, a missing minute, stale books and cross-venue book rejection. Authenticated API tests cover successful response, missing authentication and invalid venue. API specification and README updated. Route-level API tests and CI verification remain pending; backend deployment and real persisted-data verification remain outstanding.
+
+
+## 2026-12-13 continuation notes
+
+- The API coverage tests now exercise the FastAPI ASGI application directly and no longer import Starlette TestClient, avoiding an undeclared httpx2 test dependency.
+- The Hyperliquid chart now actively closes a socket whose candle stream has been stale for over 15 seconds, including the no-first-message case, so the reconnect/backoff handler can recover rather than leaving the UI permanently marked reconnecting.
+- Latest Python and Frontend workflows are pending on the latest PR head. Do not claim CI verification until both finish.
+- The next major quantitative gap is portfolio-level replay accounting: dynamic equity, fill-price-based position sizing, notional caps and percentage drawdown. Current basis-point sequential trade statistics are not a portfolio equity curve.

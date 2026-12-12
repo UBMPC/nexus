@@ -395,3 +395,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [ ] Verify latest Python CI and frontend CI; endpoint is not yet staging-verified.
 - [x] Add authenticated route-level API tests for success, missing authentication and invalid venue.
 - [ ] Verify against persisted staging data after backend deployment.
+
+
+## BTC engineering update — 2026-12-13
+
+- [x] Replace the API coverage route tests' dependency on Starlette TestClient/httpx2 with a small direct ASGI request harness; this keeps the test-only path independent of an additional HTTP client package.
+- [x] Correct the Ruff formatting finding from the first harness run.
+- [x] Improve Hyperliquid chart recovery: if the WebSocket remains open but candle updates stop for more than 15 seconds, close the stale connection and let the existing reconnect/backoff path establish a fresh subscription. The timeout also covers a socket that opens but never delivers its first valid candle.
+- [ ] Verify Python CI and frontend CI on the latest branch head; checks are running and no pass is claimed yet.
+- [ ] Add an automated chart-level regression test for stale-feed reconnection and continue portfolio-aware replay/risk accounting.
