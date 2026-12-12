@@ -425,3 +425,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 
 - [ ] Add intratrade mark-to-market equity and adverse-excursion tracking; current portfolio drawdown is closed-trade realized only.
+
+
+### Production replay exit-boundary lockout correction — 2026-12-13
+- [x] Compare the completed-candle decision timestamp, rather than the candle opening timestamp, against the previous trade exit time.
+- [x] Preserve conservative boundary semantics: suppress a decision exactly at the exit timestamp; allow the next completed-candle decision.
+- [x] Update the controlled replay fixture to expect three suppressed opportunities, four strategy/risk evaluations, three completed trades and one final censored setup.
+- [x] Verify the fourth risk evaluation uses equity after the three completed losses (approximately 9,940.11992 from 10,000 initial capital).
+- [ ] Verify Python CI, including strict MyPy, pytest and dependency audit, on the latest branch head.
+- [ ] Reassess execution timing with historical processing latency and quote-level executable fills; this correction does not remove the existing idealized candle-boundary assumption.
