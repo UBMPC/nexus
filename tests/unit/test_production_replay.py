@@ -201,10 +201,10 @@ def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_app
         costs=ExecutionCostModel(0.0, 0.0, 0.0),
     )
 
-    assert result.decisions == 3
+    assert result.decisions == 4
     assert result.suppressed_while_open == 3
-    assert result.decisions_with_book == 3
-    assert result.risk_approved == 3
+    assert result.decisions_with_book == 4
+    assert result.risk_approved == 4
     assert result.entry_skipped == 0
     assert result.censored == 1
     assert len(result.trades) == 3
@@ -214,7 +214,7 @@ def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_app
     assert result.portfolio_trades[0].notional == pytest.approx(2_000.0)
     assert result.portfolio_trades[0].risk_amount == pytest.approx(20.0)
     assert result.portfolio_trades[1].equity_before < result.portfolio_trades[0].equity_before
-    assert observed_capital == pytest.approx([10_000.0, 9_980.0, 9_960.04])
+    assert observed_capital == pytest.approx([10_000.0, 9_980.0, 9_960.04, 9_940.11992])
 
 
 def test_production_replay_applies_manual_risk_configuration(
