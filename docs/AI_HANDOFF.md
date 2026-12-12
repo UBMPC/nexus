@@ -367,7 +367,7 @@ The service's repository call was wrapped unnecessarily; CI's formatter requeste
 
 
 ## Authenticated historical backtest API — 2026-12-10
-Added `POST /api/v1/backtesting/run`, protected by the existing bearer/session auth. Request requires a single venue (`hyperliquid` or `binance`), aware start/end timestamps, and explicit fee-per-side, round-trip spread, slippage-per-side and funding assumptions. The service uses the active account's stored manual risk configuration and source-isolated repository history. Response includes requested/actual bounds, candle and book counts, book coverage, no-trade/risk/censored counts, sequential summary metrics and per-trade basis-point outcomes. It explicitly states that the result is not a portfolio equity curve and funding is a supplied per-trade assumption. This endpoint performs historical analysis only; it does not submit live orders. Route tests and CI verification remain pending.
+Added `POST /api/v1/backtesting/run`, protected by the existing bearer/session auth. Request requires a single venue (`hyperliquid` or `binance`), aware start/end timestamps, and explicit fee-per-side, round-trip spread, slippage-per-side and funding assumptions. The service uses the active account's stored manual risk configuration and source-isolated repository history. Initial response included requested/actual bounds, candle and book counts, replay funnel metrics, sequential summary and per-trade basis-point outcomes. The original lack of portfolio accounting was addressed on 2026-12-13 by adding compounded `portfolio_summary` and `portfolio_trades`; historical funding remains a supplied per-trade assumption. This endpoint performs historical analysis only; it does not submit live orders. Route tests and CI verification remain pending.
 
 
 ## Production replay metrics clarification — 2026-12-11
@@ -393,7 +393,7 @@ Added authenticated `GET /api/v1/backtesting/coverage` for one explicitly select
 - The API coverage tests now exercise the FastAPI ASGI application directly and no longer import Starlette TestClient, avoiding an undeclared httpx2 test dependency.
 - The Hyperliquid chart now actively closes a socket whose candle stream has been stale for over 15 seconds, including the no-first-message case, so the reconnect/backoff handler can recover rather than leaving the UI permanently marked reconnecting.
 - Latest Python and Frontend workflows are pending on the latest PR head. Do not claim CI verification until both finish.
-- The next major quantitative gap is portfolio-level replay accounting: dynamic equity, fill-price-based position sizing, notional caps and percentage drawdown. Current basis-point sequential trade statistics are not a portfolio equity curve.
+- Portfolio-level sequential accounting has now been added: dynamic equity, actual-fill position sizing, stop-risk and notional caps, realized PnL and percentage drawdown. Remaining major quantitative gaps include timestamped funding, exchange margin/liquidation mechanics, partial fills/market impact, walk-forward and untouched holdout validation, and statistical uncertainty.
 
 
 ## Compounded portfolio replay — 2026-12-13
