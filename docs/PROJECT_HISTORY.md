@@ -788,3 +788,8 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Regression:** Added an integration assertion proving that consecutive losing trades reduce the capital supplied to subsequent risk evaluations.
 - **Scope:** Sequential historical simulation only; no live trading, merge, or VPS change.
 - **Verification:** Latest CI pending; no pass claimed until the current head completes.
+
+
+### HIST-20261213-003 — Clarify portfolio drawdown basis
+- **Change:** The historical replay API now explicitly states that portfolio maximum drawdown is calculated from closed-trade realized equity only.
+- **Limitation:** Intratrade unrealized adverse excursion, liquidation and margin depletion are not captured. This is not a full account-level maximum drawdown measure.
