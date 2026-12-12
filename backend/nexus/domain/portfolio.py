@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from itertools import pairwise
 from math import isfinite
 
@@ -15,8 +16,8 @@ class PortfolioTradeInput:
 
 @dataclass(frozen=True, slots=True)
 class PortfolioTrade:
-    entry_time: object
-    exit_time: object
+    entry_time: datetime
+    exit_time: datetime
     direction: str
     entry_price: float
     exit_price: float
