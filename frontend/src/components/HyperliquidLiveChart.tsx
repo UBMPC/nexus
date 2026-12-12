@@ -42,6 +42,8 @@ export function HyperliquidLiveChart() {
     let staleTimer:number|undefined;
     let heartbeatTimer:number|undefined;
     let retry=0;
+    let socketOpenedAt:number|null=null;
+    let staleCloseRequested=false;
     let current=new Map<number,Candle>();
     lastMessageRef.current=null;
     setLastMessageAt(null);
@@ -63,6 +65,8 @@ export function HyperliquidLiveChart() {
       setConnection(retry===0?"loading":"reconnecting");
       const ws=new WebSocket(WS_URL); socket=ws;
       ws.onopen=()=>{
+        socketOpenedAt=Date.now();
+        staleCloseRequested=false;
         setError("");
         ws.send(JSON.stringify({method:"subscribe",subscription:{type:"candle",coin:"BTC",interval}}));
       };
@@ -77,11 +81,13 @@ export function HyperliquidLiveChart() {
           if(!accepted)return;
           const ordered=[...current.values()].sort((a,b)=>a.timestamp-b.timestamp);
           setCandles(ordered.slice(-500));
-          const receivedAt=Date.now();lastMessageRef.current=receivedAt;setLastMessageAt(receivedAt);setConnection("live");retry=0;
+          const receivedAt=Date.now();lastMessageRef.current=receivedAt;setLastMessageAt(receivedAt);setConnection("live");retry=0;staleCloseRequested=false;
         }catch{setError("Received an unreadable candle update; waiting for the next valid update.");}
       };
       ws.onerror=()=>{if(!disposed)setError("Hyperliquid WebSocket error; reconnecting.");};
       ws.onclose=()=>{
+        socketOpenedAt=null;
+        staleCloseRequested=false;
         if(disposed)return;
         setConnection("reconnecting");retry+=1;
         reconnectTimer=window.setTimeout(connect,Math.min(1_000*2**Math.min(retry,5),30_000));
@@ -90,7 +96,17 @@ export function HyperliquidLiveChart() {
     void loadHistory().then(()=>{if(!disposed)connect();}).catch((reason:unknown)=>{
       if(!disposed){setError(reason instanceof Error?reason.message:"Unable to load Hyperliquid candles");setConnection("error");connect();}
     });
-    staleTimer=window.setInterval(()=>{if(lastMessageRef.current&&Date.now()-lastMessageRef.current>15_000)setConnection("reconnecting");},2_000);
+    staleTimer=window.setInterval(()=>{
+      const lastActivity=Math.max(lastMessageRef.current??0,socketOpenedAt??0);
+      if(lastActivity>0&&Date.now()-lastActivity>15_000){
+        setConnection("reconnecting");
+        if(socket?.readyState===WebSocket.OPEN&&!staleCloseRequested){
+          staleCloseRequested=true;
+          setError("Hyperliquid candle updates are stale; reconnecting the data feed.");
+          socket.close();
+        }
+      }
+    },2_000);
     heartbeatTimer=window.setInterval(()=>setNow(Date.now()),1_000);
     return()=>{
       disposed=true;
