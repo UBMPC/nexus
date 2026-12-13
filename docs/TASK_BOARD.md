@@ -441,7 +441,11 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [x] Record venue-specific historical funding endpoints and data semantics for Hyperliquid BTC and Binance USDⓈ-M BTCUSDC perpetual.
 - [x] Specify venue-specific signed funding cashflow and event-time boundaries: Hyperliquid requires historical oracle price (not mark price); Binance USDⓈ-M uses event mark price returned with funding history.
 - [x] Specify same-venue, timestamp-causal quote selection and side-correct executable prices; prohibit future quotes and fabricated fills.
-- [ ] Implement source-isolated historical funding adapters, persistence and complete-coverage validation.
+- [x] Add a venue-aware funding-event domain model with explicit Hyperliquid-oracle versus Binance-mark price basis and signed long/short cashflow calculation.
+- [x] Implement Hyperliquid `fundingHistory` and paginated Binance USDⓈ-M BTCUSDC `fundingRate` adapters with timestamp, instrument, venue, order and event validation.
+- [x] Persist historical funding events, raw payload, rate type, retrieval time and optional venue-correct reference price through migration `0004_historical_funding_events`; add source-isolated historical retrieval.
+- [ ] Implement complete funding-event and reference-price coverage validation; Hyperliquid's public funding history does not provide historical oracle prices, so a separately verified historical oracle series or account-specific funding ledger is still required.
+- [ ] Integrate exact timestamped funding cashflows into production replay/API; the current replay still uses the explicit flat funding-cost assumption.
 - [ ] Measure actual persisted quote cadence and coverage before setting execution freshness assumptions.
 - [ ] Implement timestamped quote selection, side-correct fills and explicit stale/missing-quote behavior.
 - [ ] Add latency, depth/partial-fill and market-impact sensitivity only where source data supports the model.
