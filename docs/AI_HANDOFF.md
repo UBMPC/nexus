@@ -452,3 +452,9 @@ This is not yet integrated into production replay. Existing replay remains candl
 
 ### Quote validation hardening — 2026-12-13
 The causal quote selector now validates every supplied row, including records after the simulated arrival boundary, so a cross-venue or malformed later record cannot hide behind an early loop break. Executable-price selection rejects unsupported direction/action values. Regression tests cover both cases. Commits: `c61e2a20da22fcb401b194ba9577390dcb4b0853`, `01a92aee7a0a03c09664caa86aaa1541e454c77d`. Latest Python CI was pending; recheck before claiming verification.
+
+
+## Event-driven quote execution evaluator — 2026-12-13
+Added a standalone `backend/nexus/domain/quote_replay.py` evaluator using timestamped same-venue quotes, simulated order-arrival latency and executable bid/ask sides. LONG entry uses ask and exit uses bid; SHORT entry uses bid and exit uses ask. Subsequent quote observations trigger stop/target exits; otherwise the latest fresh causal quote at expiry is used. The evaluator rejects stale/missing/future/cross-venue data and non-zero separate spread cost because observed bid/ask already contains spread. Explicit per-side fee and adverse-slippage assumptions remain visible. Tests are in `tests/unit/test_quote_replay.py`.
+
+**Important:** this is not yet wired into `replay_production_signal_series` or the API. Existing production replay remains candle-based. The new evaluator does not model queue position, partial fills, market impact, maker/taker selection or liquidation. Latest CI must pass before this work is considered verified. Next: inspect actual persisted quote cadence/depth coverage, validate latency/freshness assumptions, then integrate into replay with separate tests and maintain strict venue isolation. See HIST-20261213-012 and Task Board.
