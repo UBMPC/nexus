@@ -1,6 +1,5 @@
-import pytest
-
 from datetime import UTC, datetime, timedelta
+import pytest
 
 from nexus.domain.quote_execution import (
     HistoricalQuote,
