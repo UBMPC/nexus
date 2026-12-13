@@ -112,7 +112,13 @@ def test_binance_funding_adapter_rejects_wrong_symbol_and_bad_page_size(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def fake_request(*_args: object, **_kwargs: object) -> list[dict[str, str]]:
-        return [{"symbol": "BTCUSDT", "fundingTime": str(int(START.timestamp() * 1000)), "fundingRate": "0.1"}]
+        return [
+            {
+                "symbol": "BTCUSDT",
+                "fundingTime": str(int(START.timestamp() * 1000)),
+                "fundingRate": "0.1",
+            }
+        ]
 
     monkeypatch.setattr("nexus.infrastructure.market_data.binance.request_json", fake_request)
     with pytest.raises(ValueError, match="page size"):
