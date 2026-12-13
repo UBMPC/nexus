@@ -881,3 +881,10 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Verification status:** Implemented; CI verification pending on the latest branch head. Do not mark verified until Ruff, format, strict MyPy, PostgreSQL checks, full pytest and dependency audit pass.
 - **Boundary:** This evaluator is a standalone domain foundation and is not yet integrated into `replay_production_signal_series` or the API. Existing production replay remains candle-based. It does not model queue position, partial fills, depth impact, maker/taker selection or liquidation.
 - **Scope:** Initial BTC quantitative-research scope only. No provider, paid service, new asset, PR merge, VPS deployment, live order or production trading authorization.
+
+### HIST-20261213-013 — Apply simulated latency to quote exits
+- **Date:** 2026-12-13.
+- **Correction:** The quote-path evaluator now applies the configured order latency to both entry and exit. A stop/target trigger is detected from a quote observation; the simulated exit fill is selected from the latest same-venue quote available at trigger time plus latency. Expiry exits are submitted at expiry and filled from the latest causal quote available at expiry plus latency.
+- **Tests:** Added a regression proving that an exit uses a newer quote observed during the exit-latency window, and adjusted expected exit timestamps for latency.
+- **Verification:** Python CI is pending on the latest code commit; do not mark verified until the complete workflow passes.
+- **Boundary:** The evaluator remains standalone and is not integrated into production replay/API. This models sampled quote observations, not exchange queue position, partial fills, guaranteed depth, or target-limit queue priority.
