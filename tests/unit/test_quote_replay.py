@@ -48,8 +48,8 @@ def quote(
         observed_at=T0 + timedelta(seconds=seconds),
         best_bid=bid,
         best_ask=ask,
-        bid_size=2.0,
-        ask_size=2.0,
+        bid_depth=2.0,
+        ask_depth=2.0,
     )
 
 
