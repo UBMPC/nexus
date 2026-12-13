@@ -61,8 +61,6 @@ def select_causal_quote(
         previous = quote.observed_at
         if quote.observed_at <= order_arrival_at:
             eligible = quote
-        else:
-            break
     if eligible is None:
         raise ValueError("No causal quote exists at or before order arrival")
     age = order_arrival_at - eligible.observed_at
@@ -79,8 +77,10 @@ def executable_quote_price(
 ) -> float:
     """Return the conservative top-of-book price for a marketable order."""
     quote.validate()
+    if direction not in ("LONG", "SHORT"):
+        raise ValueError("Unsupported trade direction")
+    if action not in ("ENTRY", "EXIT"):
+        raise ValueError("Unsupported order action")
     if direction == "LONG":
         return quote.best_ask if action == "ENTRY" else quote.best_bid
-    if direction == "SHORT":
-        return quote.best_bid if action == "ENTRY" else quote.best_ask
-    raise ValueError("Unsupported trade direction")
+    return quote.best_bid if action == "ENTRY" else quote.best_ask
