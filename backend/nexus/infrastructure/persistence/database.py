@@ -15,12 +15,15 @@ def verify_database(engine: Engine) -> None:
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
     inspector = inspect(engine)
-    required = {"market_candles", "market_quotes", "risk_configs", "signals", "system_settings"}
+    required = {"funding_events", "market_candles", "market_quotes", "risk_configs", "signals", "system_settings"}
     missing = required.difference(inspector.get_table_names())
     if missing:
         raise RuntimeError(
             f"Database migrations are incomplete; missing tables: {', '.join(sorted(missing))}"
         )
+    funding_columns = {column["name"] for column in inspector.get_columns("funding_events")}
+    if not {"funding_time", "funding_rate", "reference_price", "price_basis"}.issubset(funding_columns):
+        raise RuntimeError("Database migrations are missing required funding event columns")
     quote_columns = {column["name"] for column in inspector.get_columns("market_quotes")}
     if "book_received_at" not in quote_columns:
         raise RuntimeError("Database migrations are missing market_quotes.book_received_at")
