@@ -432,3 +432,7 @@ This is a clarification of existing news/catalyst scope and the BTC MOBE order, 
 
 The previous Python CI failure was isolated to the final-censored-setup test fixture: its last candle touched the configured LONG stop, so production replay correctly counted a fourth completed trade. The test intended to exercise a censored, not-yet-expired setup. Commit `e2666fe96cdf8aa7c5fc5e7555a00d49f33a2b45` changes only the final fixture candle to avoid both stop and target, leaving insufficient post-decision candles to reach expiry. No production replay logic was changed for this failure. Recheck all CI on the latest branch head before marking the task verified.
 
+## Funding price-basis correction — 2026-12-13
+
+Important venue distinction confirmed from official documentation: Hyperliquid funding payments use position size × oracle price × funding rate, but its public `fundingHistory` records do not include the historical oracle price. Never substitute mark price; exact backtest funding requires a timestamp-matched historical oracle series with verified coverage (or an actual account-specific funding ledger). Binance USDⓈ-M `/fapi/v1/fundingRate` supplies the mark price associated with each charge; use that event mark price for linear BTCUSDC funding. Check `/fapi/v1/fundingInfo` for adjusted intervals/caps/floors. The research spec was corrected accordingly. Adapter implementation must fail closed on missing price/schedule coverage. See HIST-20261213-008 and official links in the research spec.
+
