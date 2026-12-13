@@ -1,9 +1,12 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from typing import cast
 
 from nexus.domain.quote_execution import (
     HistoricalQuote,
+    OrderAction,
+    TradeDirection,
     executable_quote_price,
     select_causal_quote,
 )
@@ -76,7 +79,7 @@ def test_quote_selection_rejects_cross_venue_and_non_monotonic_history() -> None
     ],
 )
 def test_executable_quote_price_uses_correct_bid_ask_side(
-    direction: str, action: str, expected: float
+    direction: TradeDirection, action: OrderAction, expected: float
 ) -> None:
     assert (
         executable_quote_price(
@@ -108,8 +111,8 @@ def test_executable_quote_price_rejects_unknown_action_or_direction() -> None:
     with pytest.raises(ValueError, match="trade direction"):
         executable_quote_price(
             quote(0),
-            direction="SIDEWAYS",
-            action="ENTRY",  # type: ignore[arg-type]
+            direction=cast(TradeDirection, "SIDEWAYS"),
+            action="ENTRY"
         )
 
 
