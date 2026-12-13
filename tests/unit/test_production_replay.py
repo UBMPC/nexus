@@ -158,7 +158,17 @@ def test_production_replay_counts_only_evaluated_decisions_and_executes_risk_app
     from nexus.domain.risk import evaluate_risk
     from nexus.domain.signals import TradingSignal
 
-    candle_rows = candles(337)
+    candle_rows_list = list(candles(337))
+    final = candle_rows_list[-1]
+    candle_rows_list[-1] = Candle(
+        timestamp=final.timestamp,
+        open=100.0,
+        high=100.5,
+        low=99.5,
+        close=100.0,
+        volume=10.0,
+    )
+    candle_rows = tuple(candle_rows_list)
     observed_capital: list[float | None] = []
 
     def capture_risk(signal: TradingSignal, config: RiskConfig) -> RiskDecision:
