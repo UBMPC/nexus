@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 
+from nexus.domain.funding import FundingEvent
 from nexus.domain.indicators import calculate_indicators
 from nexus.domain.market_data import Candle, MarketSnapshot
 from nexus.domain.risk import RiskConfig, evaluate_risk
@@ -11,6 +12,7 @@ from nexus.domain.signals import generate_signal
 from nexus.infrastructure.persistence.models import (
     Base,
     CandleRecord,
+    FundingEventRecord,
     MarketQuoteRecord,
     SignalRecord,
 )
@@ -88,4 +90,44 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
     assert repository.get_risk_config("main") == risk_config
     repository.save_setting("active_account_id", "main")
     assert repository.get_setting("active_account_id", "fallback") == "main"
+    engine.dispose()
+
+
+def test_repository_persists_and_loads_funding_events_by_venue_and_time() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    sessions = sessionmaker(bind=engine, expire_on_commit=False)
+    repository = MarketRepository(sessions)
+    now = datetime.now(UTC)
+    event = FundingEvent(
+        source="binance",
+        instrument="BTC-USDC-PERP",
+        timestamp=now,
+        funding_rate=0.0001,
+        reference_price=100_000.0,
+        price_basis="mark",
+        retrieved_at=now + timedelta(seconds=1),
+        rate_type="Regular",
+        raw_payload={"symbol": "BTCUSDC", "fundingRate": "0.0001"},
+    )
+    repository.save_funding_events((event,))
+    repository.save_funding_events((event,))
+
+    with sessions() as session:
+        count = session.scalar(select(func.count()).select_from(FundingEventRecord))
+    assert count == 1
+
+    loaded = repository.historical_funding_events(
+        "binance", now - timedelta(seconds=1), now + timedelta(seconds=2)
+    )
+    assert loaded == (event,)
+    assert repository.historical_funding_events(
+        "hyperliquid", now - timedelta(seconds=1), now + timedelta(seconds=2)
+    ) == ()
+    assert repository.historical_funding_events(
+        "binance", now, now + timedelta(seconds=2)
+    ) == (event,)
+    assert repository.historical_funding_events(
+        "binance", now - timedelta(seconds=1), now
+    ) == ()
     engine.dispose()
