@@ -827,3 +827,12 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Performance honesty:** Timely detection and sound analysis are goals, not guarantees. Nexus cannot promise detection of every event, predictability or profitable trades; latency, coverage gaps and uncertainty must be explicit and performance must be validated.
 - **Scope relationship:** This expands the specificity of the existing news/catalyst and integrated market-intelligence requirement already covered by DEC-002 and the 2026-12-10 MOBE authorization. Initial operational asset remains BTC. No new data provider, paid service, unrelated asset class, live order execution or production trading is authorized by this clarification.
 - **Documentation:** Owner Requirements, Decision Register, Task Board and AI Handoff updated to preserve this requirement and identify remaining work.
+
+### HIST-20261213-007 — Correct final-censored-setup regression fixture
+- **Date:** 2026-12-13.
+- **Finding:** The PR #7 Python CI run on the previous head failed one assertion in `test_production_replay_counts_only_evaluated_decisions_and_executes_risk_approved_setups`. The test expected the final eligible setup to be censored, but the fixture's final candle also touched the LONG stop, so the replay correctly recorded a fourth completed trade instead.
+- **Correction:** Changed only the final candle in the controlled fixture to a narrow range that touches neither stop nor target and leaves insufficient candles to reach signal expiry. This preserves the intended end-of-sample censoring scenario without changing production replay logic or weakening assertions.
+- **Commit:** `e2666fe96cdf8aa7c5fc5e7555a00d49f33a2b45`.
+- **Verification:** New Python and frontend PR checks were triggered on this code head. Results pending; do not claim CI pass until completed.
+- **Scope:** Regression-test fixture only. No strategy behavior, live execution, merge, staging deployment or production authorization changed.
+
