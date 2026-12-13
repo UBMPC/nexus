@@ -11,6 +11,7 @@ from nexus.domain.funding import FundingEvent, FundingPriceBasis
 from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot, Source
 from nexus.domain.paper_trading import eligible_for_paper_trade, gross_pnl, resolve_paper_exit
 from nexus.domain.production_replay import HistoricalOrderBookSnapshot
+from nexus.domain.quote_execution import HistoricalQuote
 from nexus.domain.risk import RiskConfig, RiskDecision
 from nexus.domain.signals import TradingSignal
 from nexus.infrastructure.persistence.models import (
@@ -485,6 +486,67 @@ class MarketRepository:
             )
         order_books = tuple(order_books_list)
         return candles, order_books
+
+    def historical_execution_quotes(
+        self,
+        source: Source,
+        start_at: datetime,
+        end_at: datetime,
+        *,
+        limit: int = 2_000_000,
+    ) -> tuple[HistoricalQuote, ...]:
+        """Load one venue's timestamped executable top-of-book history.
+
+        Only records with an explicit book receipt timestamp are eligible. Legacy
+        rows without that timestamp are excluded rather than assigned a fabricated
+        observation time. Depth fields retain their aggregate-depth meaning and are
+        not treated as guaranteed fillable size.
+        """
+        if start_at.utcoffset() is None or end_at.utcoffset() is None or start_at >= end_at:
+            raise ValueError("Historical quote bounds must be aware and increasing")
+        if not 1 <= limit <= 2_000_000:
+            raise ValueError("Historical quote limit is outside permitted bounds")
+        start_utc, end_utc = start_at.astimezone(UTC), end_at.astimezone(UTC)
+        with self.sessions() as session:
+            rows = session.scalars(
+                select(MarketQuoteRecord)
+                .where(
+                    MarketQuoteRecord.instrument == INSTRUMENT,
+                    MarketQuoteRecord.source == source,
+                    MarketQuoteRecord.book_received_at.is_not(None),
+                    MarketQuoteRecord.book_received_at >= start_utc,
+                    MarketQuoteRecord.book_received_at < end_utc,
+                )
+                .order_by(MarketQuoteRecord.book_received_at)
+                .limit(limit + 1)
+            ).all()
+        if len(rows) > limit:
+            raise ValueError("Historical quote limit exceeded; narrow the interval")
+
+        def as_utc(value: datetime) -> datetime:
+            return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+        quotes = tuple(
+            HistoricalQuote(
+                source=cast(Source, row.source),
+                observed_at=as_utc(row.book_received_at),
+                best_bid=row.best_bid,
+                best_ask=row.best_ask,
+                bid_depth=row.bid_depth,
+                ask_depth=row.ask_depth,
+            )
+            for row in rows
+            if row.book_received_at is not None
+        )
+        previous: datetime | None = None
+        for quote in quotes:
+            quote.validate()
+            if quote.source != source:
+                raise ValueError("Historical quote venue does not match requested source")
+            if previous is not None and quote.observed_at <= previous:
+                raise ValueError("Historical quote timestamps must be strictly increasing")
+            previous = quote.observed_at
+        return quotes
 
     def recent_candles(
         self, instrument: str, source: str, limit: int = 500
