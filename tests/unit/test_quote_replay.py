@@ -78,7 +78,7 @@ def test_long_entry_uses_ask_and_target_exit_uses_bid() -> None:
     assert trade.exit_price == 103.0
     assert trade.exit_reason == "TARGET_1"
     assert trade.entry_time == T0 + timedelta(seconds=12)
-    assert trade.exit_time == T0 + timedelta(seconds=20)
+    assert trade.exit_time == T0 + timedelta(seconds=22)
 
 
 def test_short_entry_uses_bid_and_target_exit_uses_ask() -> None:
@@ -120,7 +120,7 @@ def test_expiry_uses_latest_fresh_quote_and_explicit_costs() -> None:
     )
     assert trade is not None
     assert trade.exit_reason == "EXPIRY"
-    assert trade.exit_time == T0 + timedelta(seconds=60)
+    assert trade.exit_time == T0 + timedelta(seconds=62)
     assert trade.entry_price == pytest.approx(101.0101)
     assert trade.exit_price == pytest.approx(100.9899)
     assert trade.execution_cost_bps == 6.0
@@ -169,3 +169,19 @@ def test_quote_replay_rejects_negative_latency() -> None:
             order_latency=timedelta(seconds=-1),
             max_quote_age=timedelta(seconds=5),
         )
+
+
+
+def test_exit_fill_uses_quote_available_after_exit_latency() -> None:
+    trade = evaluate(
+        "LONG",
+        (
+            quote(11, 100.0, 101.0),
+            quote(20, 103.0, 103.5),
+            quote(21, 103.5, 104.0),
+        ),
+    )
+    assert trade is not None
+    assert trade.exit_reason == "TARGET_1"
+    assert trade.exit_time == T0 + timedelta(seconds=22)
+    assert trade.exit_price == 103.5
