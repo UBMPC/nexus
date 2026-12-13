@@ -15,7 +15,14 @@ def verify_database(engine: Engine) -> None:
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
     inspector = inspect(engine)
-    required = {"funding_events", "market_candles", "market_quotes", "risk_configs", "signals", "system_settings"}
+    required = {
+        "funding_events",
+        "market_candles",
+        "market_quotes",
+        "risk_configs",
+        "signals",
+        "system_settings",
+    }
     missing = required.difference(inspector.get_table_names())
     if missing:
         raise RuntimeError(
