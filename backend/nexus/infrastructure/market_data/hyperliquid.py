@@ -49,6 +49,8 @@ class HyperliquidAdapter:
             or start_at >= end_at
         ):
             raise ValueError("Funding history bounds must be aware and increasing")
+        if self.coin != "BTC":
+            raise ValueError("Only Hyperliquid BTC funding is permitted")
         start_ms = int(start_at.timestamp() * 1000)
         end_ms = int(end_at.timestamp() * 1000)
         payload = await asyncio.to_thread(
@@ -77,8 +79,7 @@ class HyperliquidAdapter:
             if previous_at is not None and timestamp <= previous_at:
                 raise ValueError("Hyperliquid funding events are not strictly chronological")
             previous_at = timestamp
-            events.append(
-                FundingEvent(
+            event = FundingEvent(
                     source="hyperliquid",
                     instrument=INSTRUMENT,
                     timestamp=timestamp,
@@ -88,7 +89,8 @@ class HyperliquidAdapter:
                     retrieved_at=retrieved_at,
                     raw_payload=dict(row),
                 )
-            )
+            event.validate()
+            events.append(event)
         return tuple(events)
 
     async def fetch_snapshot(self, limit: int = 500) -> MarketSnapshot:
