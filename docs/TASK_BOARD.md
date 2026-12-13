@@ -447,3 +447,18 @@ The previous generated/approximate logo asset was removed and must not be reused
 - [ ] Add latency, depth/partial-fill and market-impact sensitivity only where source data supports the model.
 - [ ] Add intratrade mark-to-market equity and adverse-excursion tracking; keep it distinct from realised drawdown, margin breach and liquidation.
 - [ ] Run source-manifested walk-forward and untouched holdout validation only after historical funding and execution-data gates pass.
+
+### Comprehensive event-aware market intelligence — owner clarification, 2026-12-13
+The owner clarified that the target is a strong integrated trading-analysis system that researches the full relevant context and generates defensible LONG/SHORT/NO TRADE signals. This is an elaboration of the already-authorized BTC news/catalyst and market-intelligence scope, not permission to add providers, paid services, assets or live execution.
+
+- [ ] Define the BTC event/news intelligence pipeline: source registry, source reliability tiers, polling/streaming cadence, publication/update/retrieval timestamps, deduplication, correction handling and outage/freshness states. Do not add a provider without required approval.
+- [ ] Implement source-grounded breaking-event ingestion for approved sources, with URL and timestamp provenance and prompt alerting for potentially market-moving developments.
+- [ ] Add corroboration and claim classification: confirmed, independently corroborated, unconfirmed, disputed, corrected, stale or false; retain evidence and uncertainty rather than treating headlines as facts.
+- [ ] Build event-to-market impact analysis: affected asset/venue/protocol, causal mechanism, likely horizon, severity/uncertainty and possible second-order effects.
+- [ ] Correlate event timelines with market response: price/returns, volume, volatility, spreads, liquidity/order book, funding/open interest and cross-market moves where reliable data exists; preserve causal timestamps and avoid look-ahead leakage.
+- [ ] Integrate event evidence with technical, multi-timeframe, market-structure, derivatives, macro and sentiment analysis in one signal-decision pipeline; record supporting/opposing evidence, thesis invalidation and NO TRADE rationale.
+- [ ] Add tests for delayed/out-of-order news, duplicate reports, corrections, contradictory sources, stale feeds, source outages, false-positive headlines and event/market timestamp leakage.
+- [ ] Evaluate event detection latency, source coverage, event classification quality and incremental out-of-sample signal value separately; do not claim profitability from headline examples or in-sample results.
+- [ ] Add UI visibility for catalyst timeline, source links/timestamps, verification status, impact assessment, confidence/uncertainty and how each event affected the signal.
+- [ ] Keep the current PR #7 historical replay/portfolio simulator clearly labelled as one research component; do not let it substitute for the broader live market-intelligence system or claim it validates event-driven profitability.
+
