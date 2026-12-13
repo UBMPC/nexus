@@ -3,8 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from math import isfinite
-from typing import Any
-from typing import Literal
+from typing import Any, Literal
 
 from nexus.domain.market_data import INSTRUMENT, Source
 
