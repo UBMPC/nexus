@@ -526,18 +526,21 @@ class MarketRepository:
         def as_utc(value: datetime) -> datetime:
             return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
-        quotes = tuple(
-            HistoricalQuote(
-                source=cast(Source, row.source),
-                observed_at=as_utc(row.book_received_at),
-                best_bid=row.best_bid,
-                best_ask=row.best_ask,
-                bid_depth=row.bid_depth,
-                ask_depth=row.ask_depth,
+        quote_rows: list[HistoricalQuote] = []
+        for row in rows:
+            if row.book_received_at is None:
+                raise ValueError("Historical quote is missing its book-receipt timestamp")
+            quote_rows.append(
+                HistoricalQuote(
+                    source=cast(Source, row.source),
+                    observed_at=as_utc(row.book_received_at),
+                    best_bid=row.best_bid,
+                    best_ask=row.best_ask,
+                    bid_depth=row.bid_depth,
+                    ask_depth=row.ask_depth,
+                )
             )
-            for row in rows
-            if row.book_received_at is not None
-        )
+        quotes = tuple(quote_rows)
         previous: datetime | None = None
         for quote in quotes:
             quote.validate()
