@@ -21,11 +21,7 @@ class BinanceFallbackAdapter:
     async def fetch_funding_history(
         self, start_at: datetime, end_at: datetime, *, page_size: int = 1000
     ) -> tuple[FundingEvent, ...]:
-        if (
-            start_at.tzinfo is None
-            or end_at.tzinfo is None
-            or start_at >= end_at
-        ):
+        if start_at.tzinfo is None or end_at.tzinfo is None or start_at >= end_at:
             raise ValueError("Funding history bounds must be aware and increasing")
         if not 1 <= page_size <= 1000:
             raise ValueError("Binance funding page size must be between 1 and 1000")
