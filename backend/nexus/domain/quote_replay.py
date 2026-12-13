@@ -106,15 +106,28 @@ def evaluate_quote_signal_path(
             elif raw_exit <= signal.target_1:
                 exit_reason = "TARGET_1"
         if exit_reason is not None:
-            exit_price = raw_exit * (1.0 - slippage if signal.direction == "LONG" else 1.0 + slippage)
-            exit_time = quote.observed_at
+            exit_arrival_at = quote.observed_at + order_latency
+            fill_quote = select_causal_quote(
+                quotes,
+                source=signal.source,
+                order_arrival_at=exit_arrival_at,
+                max_age=max_quote_age,
+            )
+            raw_fill = executable_quote_price(
+                fill_quote, direction=signal.direction, action="EXIT"
+            )
+            exit_price = raw_fill * (
+                1.0 - slippage if signal.direction == "LONG" else 1.0 + slippage
+            )
+            exit_time = exit_arrival_at
             break
 
     if exit_price is None:
+        expiry_arrival_at = signal.expires_at + order_latency
         expiry_quote = select_causal_quote(
             quotes,
             source=signal.source,
-            order_arrival_at=signal.expires_at,
+            order_arrival_at=expiry_arrival_at,
             max_age=max_quote_age,
         )
         if expiry_quote.observed_at <= order_arrival_at:
@@ -125,7 +138,7 @@ def evaluate_quote_signal_path(
         exit_price = raw_exit * (
             1.0 - slippage if signal.direction == "LONG" else 1.0 + slippage
         )
-        exit_time = signal.expires_at
+        exit_time = expiry_arrival_at
         exit_reason = "EXPIRY"
 
     sign = 1.0 if signal.direction == "LONG" else -1.0
