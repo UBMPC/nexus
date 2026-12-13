@@ -107,3 +107,21 @@ def test_executable_quote_price_rejects_unknown_action_or_direction() -> None:
         executable_quote_price(
             quote(0), direction="SIDEWAYS", action="ENTRY"  # type: ignore[arg-type]
         )
+
+
+
+def test_quote_selection_rejects_naive_arrival_and_non_positive_age() -> None:
+    with pytest.raises(ValueError, match="timezone-aware"):
+        select_causal_quote(
+            (quote(1),),
+            source="hyperliquid",
+            order_arrival_at=datetime(2026, 1, 1),
+            max_age=timedelta(seconds=1),
+        )
+    with pytest.raises(ValueError, match="positive"):
+        select_causal_quote(
+            (quote(1),),
+            source="hyperliquid",
+            order_arrival_at=T0 + timedelta(seconds=2),
+            max_age=timedelta(0),
+        )
