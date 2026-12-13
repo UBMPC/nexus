@@ -870,3 +870,14 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Tests:** Added regression coverage for cross-venue data appearing after the arrival boundary and invalid direction/action values.
 - **Commits:** `c61e2a20da22fcb401b194ba9577390dcb4b0853` and `01a92aee7a0a03c09664caa86aaa1541e454c77d`.
 - **Verification:** Python CI for latest head was pending at documentation time. Do not mark verified until workflow completion.
+
+
+### HIST-20261213-012 — Event-driven quote execution evaluator foundation
+- **Date:** 2026-12-13.
+- **Implementation:** Added `backend/nexus/domain/quote_replay.py`, a standalone evaluator for timestamped quote paths. It selects a causal same-venue entry quote at simulated order arrival, applies LONG-entry ask / SHORT-entry bid fills, and triggers stop/target exits from the executable side of subsequent observations (LONG exit bid; SHORT exit ask). If no trigger occurs, it uses the latest fresh causal quote at expiry.
+- **Cost treatment:** Observed bid/ask already embeds spread, so the evaluator rejects a separate non-zero spread assumption to prevent double counting. It applies explicit per-side fees and adverse slippage; the existing flat funding assumption remains clearly separate and is not exact venue funding reconstruction.
+- **Safeguards:** Rejects future/stale/missing quotes, cross-venue histories, invalid timestamp ordering, negative latency and unaligned signal state. Missing or stale expiry data raises rather than fabricating a fill.
+- **Tests:** Added `tests/unit/test_quote_replay.py` for LONG/SHORT executable sides, stop/target behavior, expiry, latency, slippage/fees, spread double-counting and data-quality failures.
+- **Verification status:** Implemented; CI verification pending on the latest branch head. Do not mark verified until Ruff, format, strict MyPy, PostgreSQL checks, full pytest and dependency audit pass.
+- **Boundary:** This evaluator is a standalone domain foundation and is not yet integrated into `replay_production_signal_series` or the API. Existing production replay remains candle-based. It does not model queue position, partial fills, depth impact, maker/taker selection or liquidation.
+- **Scope:** Initial BTC quantitative-research scope only. No provider, paid service, new asset, PR merge, VPS deployment, live order or production trading authorization.
