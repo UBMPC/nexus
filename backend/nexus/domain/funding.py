@@ -40,13 +40,9 @@ class FundingEvent:
             return
         if not isfinite(self.reference_price) or self.reference_price <= 0:
             raise ValueError("Funding reference price must be finite and positive")
-        expected_basis: FundingPriceBasis = (
-            "oracle" if self.source == "hyperliquid" else "mark"
-        )
+        expected_basis: FundingPriceBasis = "oracle" if self.source == "hyperliquid" else "mark"
         if self.price_basis != expected_basis:
-            raise ValueError(
-                f"{self.source} funding requires {expected_basis} price basis"
-            )
+            raise ValueError(f"{self.source} funding requires {expected_basis} price basis")
 
 
 def funding_event_applies(
