@@ -409,3 +409,13 @@ Important limits: one sequential position only; no exchange leverage/margin tier
 
 
 - Portfolio maximum drawdown currently measures the closed-trade realized equity curve only. It does not capture unrealized intratrade adverse excursion or liquidation/margin drawdown; keep this limitation explicit in all performance interpretation.
+
+
+
+## Product purpose and research terminology — owner clarification, 2026-12-13
+
+Nexus is UBMPC's cloud-first, venue-agnostic, multi-asset trading-intelligence/control platform, not an exchange. Nexus Terminal is the interface. BTC is the first operational instrument, not the permanent asset limit. The intended system combines chart/market-structure analysis with news, catalysts, macro, sentiment and cross-market context; ranks LONG/SHORT/NO TRADE opportunities; applies risk controls; and records outcomes for quantitative evaluation and improvement. Future execution is separately authorization-gated.
+
+The current research is **quantitative financial/trading research**, not quantum-computing research. The active PR #7 replay/portfolio work is a conventional Python-based historical research foundation for causal replay, dynamic equity, risk sizing, simulated execution assumptions and drawdown. It is one component of the broader BTC intelligence system, not the entire Nexus product and not evidence of profitability. Quantum computing is not in the current approved implementation scope; future quantum work would require a separate owner-authorized scope.
+
+Record every material discussion/outcome in the relevant canonical GitHub records: History, Decisions, Owner Requirements, Approvals, Open Questions, Task Board and technical/product specifications as applicable. Do not claim verbatim chat transcription or invent AI reviews/owner approvals. Distinguish discussed, proposed, agreed, owner-decided, approved, implemented, verified and owner-accepted states.
