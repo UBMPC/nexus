@@ -3,6 +3,7 @@ from typing import cast
 
 import pytest
 
+from nexus.domain.market_data import Source
 from nexus.domain.quote_execution import (
     HistoricalQuote,
     OrderAction,
@@ -14,9 +15,9 @@ from nexus.domain.quote_execution import (
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
 
-def quote(seconds: int, *, source: str = "hyperliquid") -> HistoricalQuote:
+def quote(seconds: int, *, source: Source = "hyperliquid") -> HistoricalQuote:
     return HistoricalQuote(
-        source=source,  # type: ignore[arg-type]
+        source=source,
         observed_at=T0 + timedelta(seconds=seconds),
         best_bid=99.0 + seconds,
         best_ask=101.0 + seconds,
