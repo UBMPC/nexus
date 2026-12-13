@@ -100,9 +100,7 @@ def test_binance_funding_adapter_paginates_and_uses_event_mark_price(
 
     assert len(calls) == 2
     assert calls[0]["symbol"] == ["BTCUSDC"]
-    assert calls[1]["startTime"] == [
-        str(int((START + timedelta(hours=9)).timestamp() * 1000) + 1)
-    ]
+    assert calls[1]["startTime"] == [str(int((START + timedelta(hours=9)).timestamp() * 1000) + 1)]
     assert [row.reference_price for row in rows] == [100000.0, 101000.0, 102000.0]
     assert [row.price_basis for row in rows] == ["mark", "mark", "mark"]
     assert rows[-1].rate_type == "Special"
