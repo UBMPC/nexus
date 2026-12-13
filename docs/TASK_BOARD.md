@@ -471,3 +471,12 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [ ] Verify Python CI and frontend CI on the latest branch head, including strict typing, tests, database checks and dependency audit.
 - [ ] Preserve the existing production replay behavior unless further evidence identifies a production-code defect.
 
+
+
+### Causal quote execution primitives — 2026-12-13
+- [x] Add a standalone, venue-isolated historical quote model with strict timestamp/order validation.
+- [x] Select the latest same-venue quote observed no later than simulated order arrival; reject future-only, stale, cross-venue and non-monotonic histories.
+- [x] Add conservative side-correct top-of-book price selection: LONG entry ask/exit bid; SHORT entry bid/exit ask.
+- [x] Add deterministic unit tests for causal selection, stale/missing quote rejection, venue isolation, ordering and all four bid/ask execution sides.
+- [ ] Measure persisted quote cadence and coverage before integrating the primitive into replay or choosing a freshness threshold.
+- [ ] Integrate quote-level fills into production replay, including order-arrival latency and explicit stop/target execution semantics. Current production replay remains candle-next-open based.
