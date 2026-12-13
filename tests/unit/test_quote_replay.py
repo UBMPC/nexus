@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from nexus.domain.backtesting import BacktestTrade, ExecutionCostModel
@@ -56,12 +57,12 @@ def evaluate(
     direction: str,
     rows: tuple[HistoricalQuote, ...],
     *,
-    costs: ExecutionCostModel = ExecutionCostModel(1.0, 0.0, 0.0),
+    costs: ExecutionCostModel | None = None,
 ) -> BacktestTrade | None:
     return evaluate_quote_signal_path(
         signal(direction),
         rows,
-        costs,
+        costs or ExecutionCostModel(1.0, 0.0, 0.0),
         order_latency=timedelta(seconds=2),
         max_quote_age=timedelta(seconds=5),
     )
