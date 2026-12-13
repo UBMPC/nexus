@@ -482,3 +482,15 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [ ] Integrate quote-level fills into production replay, including order-arrival latency and explicit stop/target execution semantics. Current production replay remains candle-next-open based.
 
 - [x] Harden quote selection to validate the complete supplied history (including records after arrival) and reject unsupported direction/action values; added regression tests. CI verification pending on latest branch head.
+
+
+### Quote-driven signal path evaluator — 2026-12-13
+- [x] Add a standalone event-driven quote evaluator for directional signals using simulated order-arrival latency and the latest causal same-venue quote for entry.
+- [x] Trigger stop/target exits from the executable side of subsequent quote observations: LONG exits use bid; SHORT exits use ask. If neither is touched, use the latest fresh causal quote at expiry.
+- [x] Apply adverse per-side slippage and fees without double-counting the spread already embedded in observed bid/ask; reject a non-zero separate spread assumption.
+- [x] Fail closed on stale/missing entry or expiry quotes, cross-venue history, invalid timing and unsupported execution assumptions.
+- [x] Add tests for LONG/SHORT entry and exit sides, stop/target triggers, expiry marking, latency, stale/future/cross-venue data, spread double-counting and explicit costs.
+- [ ] Verify latest Python CI, strict typing and tests before marking this implementation verified.
+- [ ] Measure persisted quote cadence/depth coverage and calibrate latency/freshness assumptions from real collected data.
+- [ ] Integrate this evaluator into production replay only after data coverage and trigger/limit-order semantics are validated. Existing replay remains candle-based; this standalone evaluator is not yet used by production replay or the API.
+- [ ] Add depth-aware partial-fill and impact modelling only where historical data supports it.
