@@ -20,8 +20,8 @@ def quote(seconds: int, *, source: str = "hyperliquid") -> HistoricalQuote:
         observed_at=T0 + timedelta(seconds=seconds),
         best_bid=99.0 + seconds,
         best_ask=101.0 + seconds,
-        bid_size=2.0,
-        ask_size=3.0,
+        bid_depth=2.0,
+        ask_depth=3.0,
     )
 
 
