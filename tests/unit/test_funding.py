@@ -60,14 +60,15 @@ def test_rate_only_hyperliquid_history_cannot_claim_exact_cashflow() -> None:
     ("event_minute", "expected"),
     [(0, False), (1, False), (2, True), (3, False), (4, False)],
 )
-def test_funding_requires_event_strictly_inside_position(
-    event_minute: int, expected: bool
-) -> None:
-    assert funding_event_applies(
-        T0 + timedelta(minutes=event_minute),
-        position_opened_at=T0 + timedelta(minutes=1),
-        position_closed_at=T0 + timedelta(minutes=3),
-    ) is expected
+def test_funding_requires_event_strictly_inside_position(event_minute: int, expected: bool) -> None:
+    assert (
+        funding_event_applies(
+            T0 + timedelta(minutes=event_minute),
+            position_opened_at=T0 + timedelta(minutes=1),
+            position_closed_at=T0 + timedelta(minutes=3),
+        )
+        is expected
+    )
 
 
 def test_position_funding_cashflow_filters_events_and_sums_correctly() -> None:
