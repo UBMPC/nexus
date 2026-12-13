@@ -862,3 +862,11 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Important boundary:** This is a tested domain primitive only. It is not yet wired into `replay_production_signal_series`; production replay still enters/exits using candle paths and fixed spread/slippage assumptions. No quote-cadence/freshness threshold has been selected because persisted quote coverage must first be measured. Top-of-book size is not a guarantee of fill capacity; partial fills, latency, stop/target order semantics and impact remain unimplemented.
 - **Verification:** Commits `599afe08c45e66cba1f9af8b120ccfa627d3e768` (implementation) and `df1365387b89ee623efe189c4ee42a608e60dcb5` (tests) were pushed to PR #7 branch. CI was triggered; results must be checked on the latest head before marking verified.
 - **Scope:** Initial BTC quantitative-research foundation only. No new provider, paid service, asset, merge, deployment, live order or production trading authorization.
+
+
+### HIST-20261213-011 — Harden causal quote validation
+- **Date:** 2026-12-13.
+- **Correction:** Quote selection now validates the entire supplied chronological history and venue provenance rather than stopping validation at the first future observation. Executable-price selection explicitly rejects unknown trade directions and order actions.
+- **Tests:** Added regression coverage for cross-venue data appearing after the arrival boundary and invalid direction/action values.
+- **Commits:** `c61e2a20da22fcb401b194ba9577390dcb4b0853` and `01a92aee7a0a03c09664caa86aaa1541e454c77d`.
+- **Verification:** Python CI for latest head was pending at documentation time. Do not mark verified until workflow completion.
