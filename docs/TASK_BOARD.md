@@ -494,3 +494,4 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [ ] Measure persisted quote cadence/depth coverage and calibrate latency/freshness assumptions from real collected data.
 - [ ] Integrate this evaluator into production replay only after data coverage and trigger/limit-order semantics are validated. Existing replay remains candle-based; this standalone evaluator is not yet used by production replay or the API.
 - [ ] Add depth-aware partial-fill and impact modelling only where historical data supports it.
+- [x] Apply the configured order latency to both entry and exit: after a stop/target trigger, select the latest causal quote at simulated exit arrival; at expiry, submit the exit at expiry and select the latest quote available at expiry plus latency. Added regression coverage for the exit-latency window.
