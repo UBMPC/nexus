@@ -81,3 +81,12 @@ When the owner adds, changes or clarifies a requirement, append the event to [PR
 - The BTC signal engine must be treated as a quantitative research and validation system, not a simple indicator-trigger generator. See [BTC Signal Engine Research Specification](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md).
 - A heuristic score must never be presented as a win probability or evidence of profitability. Signals remain experimental until chronological backtesting, realistic costs, walk-forward and untouched holdout validation, uncertainty reporting and paper-forward checks support a defensible edge. NO TRADE is a valid outcome.
 - Claude and Gemini independent adversarial reviews are expected once the implementation and reproducible evidence package are ready. No live orders or production trading are authorized by this requirement.
+
+
+
+## Product purpose and quantitative research clarification — 2026-12-13
+- UBMPC Nexus is a cloud-first, venue-agnostic, multi-asset trading-intelligence and control platform; Nexus Terminal is its main interface. It is not an exchange. BTC is the first operational instrument, not a permanent BTC-only limitation.
+- Intended intelligence combines technical/chart and market-structure analysis with news, macro, catalysts, sentiment and cross-market context; ranks LONG, SHORT or NO TRADE; applies independent risk controls; and records predictions/outcomes for quantitative evaluation and improvement.
+- The current research is conventional **quantitative financial/trading research**, not quantum-computing research. PR #7's replay/portfolio development is a classical Python research foundation for causal historical replay, dynamic equity, risk sizing, simulated execution assumptions and drawdown analysis. It is not the entire Nexus product and does not prove profitability.
+- Quantum computing is not part of the currently approved implementation scope. Any future quantum-computing research requires a separately defined and authorized scope; do not silently add it to the current BTC build.
+- This clarification records the existing product direction and current scope; it does not grant new implementation, production deployment or live-trading approval.
