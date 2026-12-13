@@ -61,7 +61,7 @@ class BinanceFallbackAdapter:
                     raise ValueError("Binance funding events are not strictly chronological")
                 previous_at = timestamp
                 mark_raw = row.get("markPrice")
-                reference_price = float(mark_raw) if mark_raw not in (None, "") else None
+                reference_price = float(str(mark_raw)) if mark_raw not in (None, "") else None
                 event = FundingEvent(
                     source="binance",
                     instrument=INSTRUMENT,
