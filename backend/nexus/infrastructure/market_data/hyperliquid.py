@@ -43,11 +43,7 @@ class HyperliquidAdapter:
     async def fetch_funding_history(
         self, start_at: datetime, end_at: datetime
     ) -> tuple[FundingEvent, ...]:
-        if (
-            start_at.tzinfo is None
-            or end_at.tzinfo is None
-            or start_at >= end_at
-        ):
+        if start_at.tzinfo is None or end_at.tzinfo is None or start_at >= end_at:
             raise ValueError("Funding history bounds must be aware and increasing")
         if self.coin != "BTC":
             raise ValueError("Only Hyperliquid BTC funding is permitted")
