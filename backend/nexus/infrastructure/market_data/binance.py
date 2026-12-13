@@ -66,8 +66,7 @@ class BinanceFallbackAdapter:
                 previous_at = timestamp
                 mark_raw = row.get("markPrice")
                 reference_price = float(mark_raw) if mark_raw not in (None, "") else None
-                events.append(
-                    FundingEvent(
+                event = FundingEvent(
                         source="binance",
                         instrument=INSTRUMENT,
                         timestamp=timestamp,
@@ -78,7 +77,8 @@ class BinanceFallbackAdapter:
                         rate_type=str(row["rateType"]) if row.get("rateType") else None,
                         raw_payload=dict(row),
                     )
-                )
+                event.validate()
+                events.append(event)
                 page_last_ms = event_ms
             if len(payload) < page_size:
                 break
