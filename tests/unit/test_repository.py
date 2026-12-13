@@ -121,13 +121,14 @@ def test_repository_persists_and_loads_funding_events_by_venue_and_time() -> Non
         "binance", now - timedelta(seconds=1), now + timedelta(seconds=2)
     )
     assert loaded == (event,)
-    assert repository.historical_funding_events(
-        "hyperliquid", now - timedelta(seconds=1), now + timedelta(seconds=2)
-    ) == ()
-    assert repository.historical_funding_events(
-        "binance", now, now + timedelta(seconds=2)
-    ) == (event,)
-    assert repository.historical_funding_events(
-        "binance", now - timedelta(seconds=1), now
-    ) == ()
+    assert (
+        repository.historical_funding_events(
+            "hyperliquid", now - timedelta(seconds=1), now + timedelta(seconds=2)
+        )
+        == ()
+    )
+    assert repository.historical_funding_events("binance", now, now + timedelta(seconds=2)) == (
+        event,
+    )
+    assert repository.historical_funding_events("binance", now - timedelta(seconds=1), now) == ()
     engine.dispose()
