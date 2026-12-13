@@ -113,7 +113,6 @@ def test_executable_quote_price_rejects_unknown_action_or_direction() -> None:
         )
 
 
-
 def test_quote_selection_rejects_naive_arrival_and_non_positive_age() -> None:
     with pytest.raises(ValueError, match="timezone-aware"):
         select_causal_quote(
