@@ -72,7 +72,13 @@ def test_funding_requires_event_strictly_inside_position(event_minute: int, expe
 
 
 def test_position_funding_cashflow_filters_events_and_sums_correctly() -> None:
-    rows = (event(minute=1), event(rate=-0.0005, minute=2), event(minute=3))
+    rows = (
+        event(minute=0),
+        event(minute=1),
+        event(rate=-0.0005, minute=2),
+        event(minute=3),
+        event(minute=4),
+    )
     paid = position_funding_cashflow_paid(
         rows,
         source="binance",
@@ -82,7 +88,7 @@ def test_position_funding_cashflow_filters_events_and_sums_correctly() -> None:
         position_opened_at=T0,
         position_closed_at=T0 + timedelta(minutes=4),
     )
-    assert paid == pytest.approx(10.0)
+    assert paid == pytest.approx(30.0)
 
 
 def test_position_funding_rejects_cross_venue_and_out_of_order_data() -> None:
