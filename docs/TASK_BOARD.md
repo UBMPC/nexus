@@ -439,7 +439,7 @@ The previous generated/approximate logo asset was removed and must not be reused
 
 ### Historical funding and quote-level execution realism — 2026-12-13
 - [x] Record venue-specific historical funding endpoints and data semantics for Hyperliquid BTC and Binance USDⓈ-M BTCUSDC perpetual.
-- [x] Specify signed funding cash-flow calculation using event rate, event mark price, position quantity and direction; require explicit funding-time boundary tests.
+- [x] Specify venue-specific signed funding cashflow and event-time boundaries: Hyperliquid requires historical oracle price (not mark price); Binance USDⓈ-M uses event mark price returned with funding history.
 - [x] Specify same-venue, timestamp-causal quote selection and side-correct executable prices; prohibit future quotes and fabricated fills.
 - [ ] Implement source-isolated historical funding adapters, persistence and complete-coverage validation.
 - [ ] Measure actual persisted quote cadence and coverage before setting execution freshness assumptions.
