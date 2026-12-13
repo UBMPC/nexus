@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from nexus.domain.quote_execution import (
@@ -6,7 +7,6 @@ from nexus.domain.quote_execution import (
     executable_quote_price,
     select_causal_quote,
 )
-
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
