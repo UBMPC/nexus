@@ -100,3 +100,13 @@ Replay risk consistency: Each subsequent historical signal is now risk-checked a
 
 
 Portfolio drawdown currently reflects closed-trade realized equity only; it excludes intratrade unrealized adverse excursion and liquidation/margin risk.
+
+
+
+## What Nexus is being built to do
+
+UBMPC Nexus is a cloud-first, venue-agnostic, multi-asset trading-intelligence and control platform; Nexus Terminal is its main interface. It is not an exchange. BTC is the first operational instrument, not a permanent BTC-only restriction. The intended intelligence combines chart/technical and market-structure analysis with catalysts, news, macro, sentiment and cross-market context; evaluates and ranks LONG, SHORT or NO TRADE opportunities; applies independent risk controls; and records predictions and outcomes for quantitative evaluation and improvement. Any future venue-connected execution remains subject to explicit authorization and the product's staged testing boundaries.
+
+### Quantitative research is not quantum computing
+
+The current BTC research work is conventional quantitative financial/trading research implemented with ordinary software and statistical/algorithmic methods. PR #7's current historical replay and portfolio work is a classical Python foundation for testing causal signal decisions, sequential trades, dynamic equity, risk sizing, simulated execution assumptions and drawdown. It is not quantum-computing research, is not the entire Nexus product, and does not establish profitability. Quantum-computing research is not in the currently approved implementation scope; any future proposal would require a separate scope and authorization decision.
