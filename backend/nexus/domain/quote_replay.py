@@ -136,6 +136,9 @@ def evaluate_quote_signal_path(
         if signal.direction == "LONG"
         else -costs.funding_bps_long
     )
+    if exit_time is None or exit_reason is None:
+        raise RuntimeError("Quote replay exit state was not resolved")
+
     return BacktestTrade(
         direction=signal.direction,
         entry_time=order_arrival_at,
