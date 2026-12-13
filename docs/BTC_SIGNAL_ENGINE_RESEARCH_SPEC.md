@@ -226,3 +226,14 @@ The repository currently persists timestamped best bid/ask and top-five depth ob
 - Add deterministic quote-selection and side-correct fill tests, followed by sensitivity analysis for latency, depth and impact.
 - Keep realised closed-trade drawdown distinct from intratrade mark-to-market drawdown, maintenance-margin breach and liquidation.
 - Only after the above data and execution assumptions are validated, proceed to walk-forward and untouched holdout evaluation with a reproducible dataset manifest. No profitability claim before those gates.
+
+
+### Causal quote execution primitive — 2026-12-13
+
+Implemented `backend/nexus/domain/quote_execution.py` as a standalone, tested foundation:
+- Select the latest same-venue quote timestamped at or before order arrival.
+- Reject future-only, stale, cross-venue, naive-time and non-monotonic observations.
+- Apply side-correct marketable top-of-book prices: LONG entry ask / exit bid; SHORT entry bid / exit ask.
+- Tests cover causal selection, data-quality rejection and all four side/action combinations.
+
+**Not yet integrated:** `replay_production_signal_series` still uses candle-next-open fills and fixed spread/slippage assumptions. Do not describe the replay as quote-level or execution-realistic. First measure actual persisted quote cadence and coverage; then integrate with defensible latency and stop/target semantics. Top-of-book depth alone does not establish fill capacity or partial-fill behavior.
