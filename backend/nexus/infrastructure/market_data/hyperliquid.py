@@ -80,16 +80,16 @@ class HyperliquidAdapter:
                 raise ValueError("Hyperliquid funding events are not strictly chronological")
             previous_at = timestamp
             event = FundingEvent(
-                    source="hyperliquid",
-                    instrument=INSTRUMENT,
-                    timestamp=timestamp,
-                    funding_rate=float(row["fundingRate"]),
-                    reference_price=None,
-                    price_basis=None,
-                    retrieved_at=retrieved_at,
-                    raw_payload=dict(row),
-                )
-            event.validate()
+                source="hyperliquid",
+                instrument=INSTRUMENT,
+                timestamp=timestamp,
+                funding_rate=float(row["fundingRate"]),
+                reference_price=None,
+                price_basis=None,
+                retrieved_at=retrieved_at,
+                raw_payload=dict(row),
+            )
+            event.validate()()
             events.append(event)
         return tuple(events)
 
