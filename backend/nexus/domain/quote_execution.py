@@ -19,18 +19,18 @@ class HistoricalQuote:
     observed_at: datetime
     best_bid: float
     best_ask: float
-    bid_size: float
-    ask_size: float
+    bid_depth: float
+    ask_depth: float
 
     def validate(self) -> None:
         if self.observed_at.tzinfo is None:
             raise ValueError("Quote timestamp must be timezone-aware")
-        values = (self.best_bid, self.best_ask, self.bid_size, self.ask_size)
+        values = (self.best_bid, self.best_ask, self.bid_depth, self.ask_depth)
         if not all(isfinite(value) for value in values):
             raise ValueError("Quote values must be finite")
         if self.best_bid <= 0 or self.best_ask < self.best_bid:
             raise ValueError("Quote bid/ask is invalid")
-        if self.bid_size < 0 or self.ask_size < 0:
+        if self.bid_depth < 0 or self.ask_depth < 0:
             raise ValueError("Quote sizes cannot be negative")
 
 
