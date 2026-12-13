@@ -836,3 +836,11 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Verification:** New Python and frontend PR checks were triggered on this code head. Results pending; do not claim CI pass until completed.
 - **Scope:** Regression-test fixture only. No strategy behavior, live execution, merge, staging deployment or production authorization changed.
 
+### HIST-20261213-008 — Correct venue-specific historical funding price basis
+- **Date:** 2026-12-13.
+- **Finding:** Review against the official venue documentation showed that a generic event-mark-price formula is incorrect for Hyperliquid. Hyperliquid's funding mechanics define payment using position size, oracle price and funding rate; its public `fundingHistory` response supplies the rate/time but not the historical oracle price. The current `metaAndAssetCtxs` endpoint's oracle price cannot be substituted for a historical event price. See [Hyperliquid funding mechanics](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding) and [perpetual info endpoint](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals).
+- **Binance distinction:** Binance USDⓈ-M `/fapi/v1/fundingRate` returns the mark price associated with each funding charge, along with funding time, rate and rate type; `/fapi/v1/fundingInfo` reports adjusted interval/cap/floor information. See [official Binance USDⓈ-M market-data documentation](https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-m-futures/api/rest-api/market-data).
+- **Correction:** Research specification now requires Hyperliquid historical oracle-price coverage (or account-specific actual funding ledger where appropriate) and Binance event mark price. If the correct reference price or schedule is missing, funding-adjusted PnL is unavailable/invalid; do not substitute mark for oracle or silently use zero.
+- **Implementation status:** Specification corrected; adapters, persistence, event coverage validation and cashflow implementation remain outstanding.
+- **Scope:** Documentation/mathematical correctness correction within existing BTC research scope. No new provider, paid service, asset, execution or production authorization.
+
