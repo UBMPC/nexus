@@ -495,3 +495,6 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [ ] Integrate this evaluator into production replay only after data coverage and trigger/limit-order semantics are validated. Existing replay remains candle-based; this standalone evaluator is not yet used by production replay or the API.
 - [ ] Add depth-aware partial-fill and impact modelling only where historical data supports it.
 - [x] Apply the configured order latency to both entry and exit: after a stop/target trigger, select the latest causal quote at simulated exit arrival; at expiry, submit the exit at expiry and select the latest quote available at expiry plus latency. Added regression coverage for the exit-latency window.
+- [x] Add source-isolated `historical_execution_quotes()` persistence retrieval using explicit book-receipt timestamps, exclusive end bounds, bounded queries, chronological validation and fail-closed handling; legacy rows without a book timestamp are excluded rather than assigned synthetic times.
+- [x] Preserve aggregate bid/ask depth semantics in the quote domain model; these fields are not represented as guaranteed executable top-level size.
+- [ ] Verify this persistence/retrieval extension and the complete quote suite in CI; do not mark verified until all checks pass.
