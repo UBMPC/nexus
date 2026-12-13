@@ -67,16 +67,16 @@ class BinanceFallbackAdapter:
                 mark_raw = row.get("markPrice")
                 reference_price = float(mark_raw) if mark_raw not in (None, "") else None
                 event = FundingEvent(
-                        source="binance",
-                        instrument=INSTRUMENT,
-                        timestamp=timestamp,
-                        funding_rate=float(row["fundingRate"]),
-                        reference_price=reference_price,
-                        price_basis="mark" if reference_price is not None else None,
-                        retrieved_at=retrieved_at,
-                        rate_type=str(row["rateType"]) if row.get("rateType") else None,
-                        raw_payload=dict(row),
-                    )
+                    source="binance",
+                    instrument=INSTRUMENT,
+                    timestamp=timestamp,
+                    funding_rate=float(row["fundingRate"]),
+                    reference_price=reference_price,
+                    price_basis="mark" if reference_price is not None else None,
+                    retrieved_at=retrieved_at,
+                    rate_type=str(row["rateType"]) if row.get("rateType") else None,
+                    raw_payload=dict(row),
+                )
                 event.validate()
                 events.append(event)
                 page_last_ms = event_ms
