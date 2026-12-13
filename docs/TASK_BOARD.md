@@ -462,3 +462,8 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [ ] Add UI visibility for catalyst timeline, source links/timestamps, verification status, impact assessment, confidence/uncertainty and how each event affected the signal.
 - [ ] Keep the current PR #7 historical replay/portfolio simulator clearly labelled as one research component; do not let it substitute for the broader live market-intelligence system or claim it validates event-driven profitability.
 
+### Final-censored-setup fixture correction — 2026-12-13
+- [x] Correct the replay regression fixture so the final setup's remaining candle touches neither stop nor target and cannot reach expiry; this tests true end-of-sample censoring rather than a completed stop-out.
+- [ ] Verify Python CI and frontend CI on the latest branch head, including strict typing, tests, database checks and dependency audit.
+- [ ] Preserve the existing production replay behavior unless further evidence identifies a production-code defect.
+
