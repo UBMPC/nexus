@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, sessionmaker
 
+from nexus.domain.funding import FundingEvent, FundingPriceBasis
 from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot, Source
 from nexus.domain.paper_trading import eligible_for_paper_trade, gross_pnl, resolve_paper_exit
 from nexus.domain.production_replay import HistoricalOrderBookSnapshot
@@ -14,6 +15,7 @@ from nexus.domain.risk import RiskConfig, RiskDecision
 from nexus.domain.signals import TradingSignal
 from nexus.infrastructure.persistence.models import (
     CandleRecord,
+    FundingEventRecord,
     MarketQuoteRecord,
     PaperTradeRecord,
     RiskConfigRecord,
@@ -174,6 +176,80 @@ class MarketRepository:
                 )
             )
             session.commit()
+
+    def save_funding_events(self, events: tuple[FundingEvent, ...]) -> None:
+        for event in events:
+            event.validate()
+        with self.sessions() as session:
+            for event in events:
+                identity = (
+                    f"{event.instrument}|{event.source}|{event.timestamp.isoformat()}"
+                )
+                event_id = hashlib.sha256(identity.encode()).hexdigest()
+                session.merge(
+                    FundingEventRecord(
+                        id=event_id,
+                        instrument=event.instrument,
+                        source=event.source,
+                        funding_time=event.timestamp,
+                        funding_rate=event.funding_rate,
+                        reference_price=event.reference_price,
+                        price_basis=event.price_basis,
+                        rate_type=event.rate_type,
+                        retrieved_at=event.retrieved_at,
+                        raw_payload=event.raw_payload,
+                    )
+                )
+            session.commit()
+
+    def historical_funding_events(
+        self,
+        source: Source,
+        start_at: datetime,
+        end_at: datetime,
+        *,
+        limit: int = 10_000,
+    ) -> tuple[FundingEvent, ...]:
+        if start_at.utcoffset() is None or end_at.utcoffset() is None or start_at >= end_at:
+            raise ValueError("Historical funding bounds must be aware and increasing")
+        if not 1 <= limit <= 500_000:
+            raise ValueError("Historical funding event limit is outside permitted bounds")
+        start_utc, end_utc = start_at.astimezone(UTC), end_at.astimezone(UTC)
+        with self.sessions() as session:
+            rows = session.scalars(
+                select(FundingEventRecord)
+                .where(
+                    FundingEventRecord.instrument == INSTRUMENT,
+                    FundingEventRecord.source == source,
+                    FundingEventRecord.funding_time >= start_utc,
+                    FundingEventRecord.funding_time < end_utc,
+                )
+                .order_by(FundingEventRecord.funding_time)
+                .limit(limit + 1)
+            ).all()
+        if len(rows) > limit:
+            raise ValueError("Historical funding event limit exceeded; narrow the interval")
+
+        def as_utc(value: datetime) -> datetime:
+            return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+        events = tuple(
+            FundingEvent(
+                source=cast(Source, row.source),
+                instrument=row.instrument,
+                timestamp=as_utc(row.funding_time),
+                funding_rate=row.funding_rate,
+                reference_price=row.reference_price,
+                price_basis=cast(FundingPriceBasis | None, row.price_basis),
+                retrieved_at=as_utc(row.retrieved_at),
+                rate_type=row.rate_type,
+                raw_payload=row.raw_payload,
+            )
+            for row in rows
+        )
+        for event in events:
+            event.validate()
+        return events
 
     def save_signal_state(self, signal: TradingSignal, risk: RiskDecision) -> None:
         identity = f"{signal.instrument}|{signal.source}|{signal.based_on_candle_at.isoformat()}"
