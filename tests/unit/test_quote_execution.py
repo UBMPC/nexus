@@ -85,3 +85,25 @@ def test_executable_quote_price_uses_correct_bid_ask_side(
         )
         == expected
     )
+
+
+
+def test_quote_selection_validates_entire_history_after_arrival_boundary() -> None:
+    with pytest.raises(ValueError, match="venue"):
+        select_causal_quote(
+            (quote(1), quote(5, source="binance"), quote(6)),
+            source="hyperliquid",
+            order_arrival_at=T0 + timedelta(seconds=3),
+            max_age=timedelta(seconds=3),
+        )
+
+
+def test_executable_quote_price_rejects_unknown_action_or_direction() -> None:
+    with pytest.raises(ValueError, match="order action"):
+        executable_quote_price(
+            quote(0), direction="LONG", action="UNKNOWN"  # type: ignore[arg-type]
+        )
+    with pytest.raises(ValueError, match="trade direction"):
+        executable_quote_price(
+            quote(0), direction="SIDEWAYS", action="ENTRY"  # type: ignore[arg-type]
+        )
