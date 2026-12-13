@@ -88,7 +88,6 @@ def test_executable_quote_price_uses_correct_bid_ask_side(
     )
 
 
-
 def test_quote_selection_validates_entire_history_after_arrival_boundary() -> None:
     with pytest.raises(ValueError, match="venue"):
         select_causal_quote(
