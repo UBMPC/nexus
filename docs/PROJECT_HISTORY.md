@@ -888,3 +888,11 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Tests:** Added a regression proving that an exit uses a newer quote observed during the exit-latency window, and adjusted expected exit timestamps for latency.
 - **Verification:** Python CI is pending on the latest code commit; do not mark verified until the complete workflow passes.
 - **Boundary:** The evaluator remains standalone and is not integrated into production replay/API. This models sampled quote observations, not exchange queue position, partial fills, guaranteed depth, or target-limit queue priority.
+
+### HIST-20261213-014 — Persisted historical quote retrieval for execution replay
+- **Date:** 2026-12-13.
+- **Implementation:** Added `MarketRepository.historical_execution_quotes()` to load BTC quote observations for exactly one requested venue, using the persisted `book_received_at` as the observation timestamp. Bounds are timezone-aware and end-exclusive; query limits are bounded and fail closed; rows are ordered and validated before returning domain quotes.
+- **Data integrity:** Legacy records without an explicit book receipt timestamp are excluded rather than assigned a synthetic time. Aggregate `bid_depth` / `ask_depth` retain their meaning in `HistoricalQuote`; they are not treated as guaranteed top-of-book executable size or proof of fill capacity.
+- **Tests:** Extended repository round-trip coverage to assert timestamps, bid/ask, depth, source isolation and empty results for another venue; added invalid-bound and invalid-limit tests.
+- **Verification:** CI pending for the latest commit; do not mark verified until PostgreSQL migration/schema checks, Ruff, strict MyPy, pytest, smoke tests and dependency audit pass.
+- **Boundary:** This makes persisted quote history available to research code; it does not yet connect `evaluate_quote_signal_path()` to `replay_production_signal_series()`. Production replay remains candle-based.
