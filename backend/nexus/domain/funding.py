@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from math import isfinite
+from typing import Any
 from typing import Literal
 
 from nexus.domain.market_data import INSTRUMENT, Source
@@ -22,6 +23,8 @@ class FundingEvent:
     reference_price: float | None
     price_basis: FundingPriceBasis | None
     retrieved_at: datetime
+    rate_type: str | None = None
+    raw_payload: dict[str, Any] | None = None
 
     def validate(self) -> None:
         if self.source not in ("hyperliquid", "binance"):
