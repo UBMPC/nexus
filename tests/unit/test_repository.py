@@ -2,9 +2,8 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import create_engine, func, select
-from sqlalchemy.orm import sessionmaker
-
 import pytest
+from sqlalchemy.orm import sessionmaker
 
 from nexus.domain.funding import FundingEvent
 from nexus.domain.indicators import calculate_indicators
