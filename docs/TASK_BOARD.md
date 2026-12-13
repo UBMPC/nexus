@@ -480,3 +480,5 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [x] Add deterministic unit tests for causal selection, stale/missing quote rejection, venue isolation, ordering and all four bid/ask execution sides.
 - [ ] Measure persisted quote cadence and coverage before integrating the primitive into replay or choosing a freshness threshold.
 - [ ] Integrate quote-level fills into production replay, including order-arrival latency and explicit stop/target execution semantics. Current production replay remains candle-next-open based.
+
+- [x] Harden quote selection to validate the complete supplied history (including records after arrival) and reject unsupported direction/action values; added regression tests. CI verification pending on latest branch head.
