@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
+from typing import cast
 
 import pytest
-from typing import cast
 
 from nexus.domain.quote_execution import (
     HistoricalQuote,
