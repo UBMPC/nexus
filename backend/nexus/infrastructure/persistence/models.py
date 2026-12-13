@@ -81,6 +81,27 @@ class MarketQuoteRecord(Base):
     ask_depth: Mapped[float] = mapped_column(Float, nullable=False)
 
 
+class FundingEventRecord(Base):
+    __tablename__ = "funding_events"
+    __table_args__ = (
+        UniqueConstraint(
+            "instrument", "source", "funding_time", name="uq_funding_event_identity"
+        ),
+        Index("ix_funding_events_instrument_source_time", "instrument", "source", "funding_time"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    instrument: Mapped[str] = mapped_column(String(64), nullable=False)
+    source: Mapped[str] = mapped_column(String(24), nullable=False)
+    funding_time: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    funding_rate: Mapped[float] = mapped_column(Float, nullable=False)
+    reference_price: Mapped[float | None] = mapped_column(Float)
+    price_basis: Mapped[str | None] = mapped_column(String(16))
+    rate_type: Mapped[str | None] = mapped_column(String(24))
+    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    raw_payload: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+
+
 class RiskConfigRecord(Base):
     __tablename__ = "risk_configs"
 
