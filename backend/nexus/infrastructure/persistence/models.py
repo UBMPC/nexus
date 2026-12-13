@@ -85,9 +85,7 @@ class MarketQuoteRecord(Base):
 class FundingEventRecord(Base):
     __tablename__ = "funding_events"
     __table_args__ = (
-        UniqueConstraint(
-            "instrument", "source", "funding_time", name="uq_funding_event_identity"
-        ),
+        UniqueConstraint("instrument", "source", "funding_time", name="uq_funding_event_identity"),
         Index("ix_funding_events_instrument_source_time", "instrument", "source", "funding_time"),
     )
 
