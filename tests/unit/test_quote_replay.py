@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 import pytest
 
-from nexus.domain.backtesting import ExecutionCostModel
+from nexus.domain.backtesting import BacktestTrade, ExecutionCostModel
 from nexus.domain.market_data import Source
 from nexus.domain.quote_execution import HistoricalQuote
 from nexus.domain.quote_replay import evaluate_quote_signal_path
@@ -12,7 +12,7 @@ T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
 def signal(direction: str = "LONG") -> TradingSignal:
     return TradingSignal(
-        instrument="BTCUSDC-PERP",
+        instrument="BTC-USDC-PERP",
         source="hyperliquid",
         direction=direction,  # type: ignore[arg-type]
         generated_at=T0 + timedelta(seconds=10),
@@ -57,7 +57,7 @@ def evaluate(
     rows: tuple[HistoricalQuote, ...],
     *,
     costs: ExecutionCostModel = ExecutionCostModel(1.0, 0.0, 0.0),
-) -> object:
+) -> BacktestTrade | None:
     return evaluate_quote_signal_path(
         signal(direction),
         rows,
