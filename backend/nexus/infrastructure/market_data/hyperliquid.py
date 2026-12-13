@@ -89,7 +89,7 @@ class HyperliquidAdapter:
                 retrieved_at=retrieved_at,
                 raw_payload=dict(row),
             )
-            event.validate()()
+            event.validate()
             events.append(event)
         return tuple(events)
 
