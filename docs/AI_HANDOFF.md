@@ -448,3 +448,7 @@ PR #7 head `8e1bdf7c072b6bafcfa5bbf3a64074b780a79092`: Python PR CI and Frontend
 Added a standalone quote-execution domain primitive and deterministic tests. It selects only the latest same-venue quote observed at or before simulated order arrival, rejects stale/missing/future/cross-venue/non-monotonic data, and applies conservative marketable top-of-book sides (LONG entry ask/exit bid; SHORT entry bid/exit ask). Commits: `599afe08c45e66cba1f9af8b120ccfa627d3e768` and `df1365387b89ee623efe189c4ee42a608e60dcb5`.
 
 This is not yet integrated into production replay. Existing replay remains candle-next-open based with fixed spread/slippage assumptions. Before integration, measure actual persisted quote cadence and stale gaps, then specify supported order-arrival latency and stop/target fill semantics. Top-of-book depth does not prove executable quantity; partial fills and impact require supporting historical data. CI on the new head remains to be checked. See HIST-20261213-010 and Task Board.
+
+
+### Quote validation hardening — 2026-12-13
+The causal quote selector now validates every supplied row, including records after the simulated arrival boundary, so a cross-venue or malformed later record cannot hide behind an early loop break. Executable-price selection rejects unsupported direction/action values. Regression tests cover both cases. Commits: `c61e2a20da22fcb401b194ba9577390dcb4b0853`, `01a92aee7a0a03c09664caa86aaa1541e454c77d`. Latest Python CI was pending; recheck before claiming verification.
