@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from datetime import timedelta
 from math import isfinite
+from typing import cast
 
 from nexus.domain.backtesting import BacktestTrade, ExecutionCostModel
+from nexus.domain.market_data import Source
 from nexus.domain.quote_execution import (
     HistoricalQuote,
     executable_quote_price,
@@ -35,8 +37,11 @@ def evaluate_quote_signal_path(
         raise ValueError("Order latency cannot be negative")
     if max_quote_age <= timedelta(0):
         raise ValueError("Maximum quote age must be positive")
+    if signal.source not in ("hyperliquid", "binance"):
+        raise ValueError("Unsupported quote replay venue")
     if signal.direction not in ("LONG", "SHORT"):
         return None
+    source = cast(Source, signal.source)
     if signal.entry is None or signal.stop is None or signal.target_1 is None:
         raise ValueError("Directional signal is missing entry, stop or target")
     if any(
@@ -69,7 +74,7 @@ def evaluate_quote_signal_path(
         return None
     entry_quote = select_causal_quote(
         quotes,
-        source=signal.source,
+        source=source,
         order_arrival_at=order_arrival_at,
         max_age=max_quote_age,
     )
