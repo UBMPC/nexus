@@ -85,7 +85,7 @@ def test_executable_quote_price_uses_correct_bid_ask_side(
         executable_quote_price(
             quote(0),
             direction=direction,
-            action=action,  # type: ignore[arg-type]
+            action=action,
         )
         == expected
     )
@@ -112,7 +112,7 @@ def test_executable_quote_price_rejects_unknown_action_or_direction() -> None:
         executable_quote_price(
             quote(0),
             direction=cast(TradeDirection, "SIDEWAYS"),
-            action="ENTRY"
+            action="ENTRY",
         )
 
 
