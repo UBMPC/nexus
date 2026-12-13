@@ -73,13 +73,9 @@ def evaluate_quote_signal_path(
         order_arrival_at=order_arrival_at,
         max_age=max_quote_age,
     )
-    raw_entry = executable_quote_price(
-        entry_quote, direction=signal.direction, action="ENTRY"
-    )
+    raw_entry = executable_quote_price(entry_quote, direction=signal.direction, action="ENTRY")
     slippage = costs.slippage_bps_per_side / 10_000.0
-    entry_price = raw_entry * (
-        1.0 + slippage if signal.direction == "LONG" else 1.0 - slippage
-    )
+    entry_price = raw_entry * (1.0 + slippage if signal.direction == "LONG" else 1.0 - slippage)
     if signal.direction == "LONG":
         if entry_price <= signal.stop or entry_price >= signal.target_1:
             return None
@@ -92,9 +88,7 @@ def evaluate_quote_signal_path(
     for quote in quotes:
         if quote.observed_at <= order_arrival_at or quote.observed_at > signal.expires_at:
             continue
-        raw_exit = executable_quote_price(
-            quote, direction=signal.direction, action="EXIT"
-        )
+        raw_exit = executable_quote_price(quote, direction=signal.direction, action="EXIT")
         if signal.direction == "LONG":
             if raw_exit <= signal.stop:
                 exit_reason = "STOP"
@@ -113,9 +107,7 @@ def evaluate_quote_signal_path(
                 order_arrival_at=exit_arrival_at,
                 max_age=max_quote_age,
             )
-            raw_fill = executable_quote_price(
-                fill_quote, direction=signal.direction, action="EXIT"
-            )
+            raw_fill = executable_quote_price(fill_quote, direction=signal.direction, action="EXIT")
             exit_price = raw_fill * (
                 1.0 - slippage if signal.direction == "LONG" else 1.0 + slippage
             )
@@ -132,23 +124,15 @@ def evaluate_quote_signal_path(
         )
         if expiry_quote.observed_at <= order_arrival_at:
             raise ValueError("No post-entry quote exists before signal expiry")
-        raw_exit = executable_quote_price(
-            expiry_quote, direction=signal.direction, action="EXIT"
-        )
-        exit_price = raw_exit * (
-            1.0 - slippage if signal.direction == "LONG" else 1.0 + slippage
-        )
+        raw_exit = executable_quote_price(expiry_quote, direction=signal.direction, action="EXIT")
+        exit_price = raw_exit * (1.0 - slippage if signal.direction == "LONG" else 1.0 + slippage)
         exit_time = expiry_arrival_at
         exit_reason = "EXPIRY"
 
     sign = 1.0 if signal.direction == "LONG" else -1.0
     gross_bps = sign * (exit_price / entry_price - 1.0) * 10_000.0
     execution_bps = 2.0 * costs.fee_bps_per_side + 2.0 * costs.slippage_bps_per_side
-    funding_bps = (
-        costs.funding_bps_long
-        if signal.direction == "LONG"
-        else -costs.funding_bps_long
-    )
+    funding_bps = costs.funding_bps_long if signal.direction == "LONG" else -costs.funding_bps_long
     if exit_time is None or exit_reason is None:
         raise RuntimeError("Quote replay exit state was not resolved")
 
