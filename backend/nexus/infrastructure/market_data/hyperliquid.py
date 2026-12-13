@@ -9,6 +9,7 @@ from typing import Any
 from websockets.asyncio.client import connect
 from websockets.exceptions import WebSocketException
 
+from nexus.domain.funding import FundingEvent
 from nexus.domain.market_data import INSTRUMENT, Candle, MarketSnapshot
 from nexus.infrastructure.market_data.http_json import request_json
 
@@ -38,6 +39,57 @@ class HyperliquidAdapter:
     @property
     def websocket_last_error(self) -> str | None:
         return self._stream_error
+
+    async def fetch_funding_history(
+        self, start_at: datetime, end_at: datetime
+    ) -> tuple[FundingEvent, ...]:
+        if (
+            start_at.tzinfo is None
+            or end_at.tzinfo is None
+            or start_at >= end_at
+        ):
+            raise ValueError("Funding history bounds must be aware and increasing")
+        start_ms = int(start_at.timestamp() * 1000)
+        end_ms = int(end_at.timestamp() * 1000)
+        payload = await asyncio.to_thread(
+            request_json,
+            self.endpoint,
+            method="POST",
+            payload={
+                "type": "fundingHistory",
+                "coin": self.coin,
+                "startTime": start_ms,
+                "endTime": end_ms,
+            },
+            timeout=self.timeout,
+        )
+        if not isinstance(payload, list):
+            raise TypeError("Unexpected Hyperliquid funding-history response")
+        retrieved_at = datetime.now(UTC)
+        events: list[FundingEvent] = []
+        previous_at: datetime | None = None
+        for row in payload:
+            if not isinstance(row, dict) or row.get("coin") != self.coin:
+                raise ValueError("Hyperliquid funding event coin does not match BTC")
+            timestamp = datetime.fromtimestamp(int(row["time"]) / 1000, UTC)
+            if not start_at.astimezone(UTC) <= timestamp <= end_at.astimezone(UTC):
+                raise ValueError("Hyperliquid funding event is outside requested bounds")
+            if previous_at is not None and timestamp <= previous_at:
+                raise ValueError("Hyperliquid funding events are not strictly chronological")
+            previous_at = timestamp
+            events.append(
+                FundingEvent(
+                    source="hyperliquid",
+                    instrument=INSTRUMENT,
+                    timestamp=timestamp,
+                    funding_rate=float(row["fundingRate"]),
+                    reference_price=None,
+                    price_basis=None,
+                    retrieved_at=retrieved_at,
+                    raw_payload=dict(row),
+                )
+            )
+        return tuple(events)
 
     async def fetch_snapshot(self, limit: int = 500) -> MarketSnapshot:
         now = datetime.now(UTC)
