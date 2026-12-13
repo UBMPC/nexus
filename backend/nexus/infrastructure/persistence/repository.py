@@ -182,9 +182,7 @@ class MarketRepository:
             event.validate()
         with self.sessions() as session:
             for event in events:
-                identity = (
-                    f"{event.instrument}|{event.source}|{event.timestamp.isoformat()}"
-                )
+                identity = f"{event.instrument}|{event.source}|{event.timestamp.isoformat()}"
                 event_id = hashlib.sha256(identity.encode()).hexdigest()
                 session.merge(
                     FundingEventRecord(
