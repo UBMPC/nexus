@@ -80,7 +80,9 @@ def test_executable_quote_price_uses_correct_bid_ask_side(
 ) -> None:
     assert (
         executable_quote_price(
-            quote(0), direction=direction, action=action  # type: ignore[arg-type]
+            quote(0),
+            direction=direction,
+            action=action,  # type: ignore[arg-type]
         )
         == expected
     )
@@ -100,11 +102,15 @@ def test_quote_selection_validates_entire_history_after_arrival_boundary() -> No
 def test_executable_quote_price_rejects_unknown_action_or_direction() -> None:
     with pytest.raises(ValueError, match="order action"):
         executable_quote_price(
-            quote(0), direction="LONG", action="UNKNOWN"  # type: ignore[arg-type]
+            quote(0),
+            direction="LONG",
+            action="UNKNOWN",  # type: ignore[arg-type]
         )
     with pytest.raises(ValueError, match="trade direction"):
         executable_quote_price(
-            quote(0), direction="SIDEWAYS", action="ENTRY"  # type: ignore[arg-type]
+            quote(0),
+            direction="SIDEWAYS",
+            action="ENTRY",  # type: ignore[arg-type]
         )
 
 
