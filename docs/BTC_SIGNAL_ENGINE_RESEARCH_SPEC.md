@@ -237,3 +237,9 @@ Implemented `backend/nexus/domain/quote_execution.py` as a standalone, tested fo
 - Tests cover causal selection, data-quality rejection and all four side/action combinations.
 
 **Not yet integrated:** `replay_production_signal_series` still uses candle-next-open fills and fixed spread/slippage assumptions. Do not describe the replay as quote-level or execution-realistic. First measure actual persisted quote cadence and coverage; then integrate with defensible latency and stop/target semantics. Top-of-book depth alone does not establish fill capacity or partial-fill behavior.
+
+
+### Event-driven quote-path evaluator foundation — 2026-12-13
+A standalone evaluator now exists in `backend/nexus/domain/quote_replay.py`. It uses simulated order-arrival latency, a causal same-venue entry quote, and subsequent quote observations to trigger stop/target exits from the executable side of the book. LONG entry/exit uses ask/bid; SHORT entry/exit uses bid/ask. If no trigger occurs, it marks at the latest fresh causal quote at expiry. Observed bid/ask already includes spread, so the evaluator rejects a separate non-zero spread cost; fees and adverse slippage remain explicit. Missing/stale/future/cross-venue data fails closed.
+
+This evaluator is a standalone research component and is **not yet integrated** into `replay_production_signal_series` or the API. Existing production replay remains candle-based. It does not model queue position, partial fills, depth impact, maker/taker selection, liquidation or exact timestamped venue funding. CI verification is pending; do not describe this as a verified quote-level production backtest until all checks pass and integration is complete.
