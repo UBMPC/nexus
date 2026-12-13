@@ -4,6 +4,8 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 
+import pytest
+
 from nexus.domain.funding import FundingEvent
 from nexus.domain.indicators import calculate_indicators
 from nexus.domain.market_data import Candle, MarketSnapshot
@@ -80,6 +82,19 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
     assert order_books[0].timestamp == observed_at
     assert repository.historical_replay_data("binance", start_at, end_at) == ((), ())
 
+    execution_quotes = repository.historical_execution_quotes(
+        "hyperliquid", observed_at - timedelta(seconds=1), observed_at + timedelta(seconds=1)
+    )
+    assert len(execution_quotes) == 1
+    assert execution_quotes[0].observed_at == observed_at
+    assert execution_quotes[0].best_bid == snapshot.best_bid
+    assert execution_quotes[0].best_ask == snapshot.best_ask
+    assert execution_quotes[0].bid_depth == snapshot.bid_depth
+    assert execution_quotes[0].ask_depth == snapshot.ask_depth
+    assert repository.historical_execution_quotes(
+        "binance", observed_at - timedelta(seconds=1), observed_at + timedelta(seconds=1)
+    ) == ()
+
     legacy_quote = replace(snapshot, book_received_at=None)
     repository.save_quote(legacy_quote)
     _, verified_books = repository.historical_replay_data("hyperliquid", start_at, end_at)
@@ -131,4 +146,21 @@ def test_repository_persists_and_loads_funding_events_by_venue_and_time() -> Non
         event,
     )
     assert repository.historical_funding_events("binance", now - timedelta(seconds=1), now) == ()
+    engine.dispose()
+
+
+
+def test_historical_execution_quotes_reject_invalid_bounds_and_limit() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    repository = MarketRepository(sessionmaker(bind=engine, expire_on_commit=False))
+    now = datetime.now(UTC)
+    with pytest.raises(ValueError, match="aware and increasing"):
+        repository.historical_execution_quotes(
+            "hyperliquid", now, now - timedelta(seconds=1)
+        )
+    with pytest.raises(ValueError, match="limit"):
+        repository.historical_execution_quotes(
+            "hyperliquid", now - timedelta(days=1), now, limit=0
+        )
     engine.dispose()
