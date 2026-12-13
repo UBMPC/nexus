@@ -171,7 +171,6 @@ def test_quote_replay_rejects_negative_latency() -> None:
         )
 
 
-
 def test_exit_fill_uses_quote_available_after_exit_latency() -> None:
     trade = evaluate(
         "LONG",
