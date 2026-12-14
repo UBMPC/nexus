@@ -90,9 +90,12 @@ def test_repository_persists_idempotent_candles_and_signal() -> None:
     assert execution_quotes[0].best_ask == snapshot.best_ask
     assert execution_quotes[0].bid_depth == snapshot.bid_depth
     assert execution_quotes[0].ask_depth == snapshot.ask_depth
-    assert repository.historical_execution_quotes(
-        "binance", observed_at - timedelta(seconds=1), observed_at + timedelta(seconds=1)
-    ) == ()
+    assert (
+        repository.historical_execution_quotes(
+            "binance", observed_at - timedelta(seconds=1), observed_at + timedelta(seconds=1)
+        )
+        == ()
+    )
 
     legacy_quote = replace(snapshot, book_received_at=None)
     repository.save_quote(legacy_quote)
@@ -154,11 +157,7 @@ def test_historical_execution_quotes_reject_invalid_bounds_and_limit() -> None:
     repository = MarketRepository(sessionmaker(bind=engine, expire_on_commit=False))
     now = datetime.now(UTC)
     with pytest.raises(ValueError, match="aware and increasing"):
-        repository.historical_execution_quotes(
-            "hyperliquid", now, now - timedelta(seconds=1)
-        )
+        repository.historical_execution_quotes("hyperliquid", now, now - timedelta(seconds=1))
     with pytest.raises(ValueError, match="limit"):
-        repository.historical_execution_quotes(
-            "hyperliquid", now - timedelta(days=1), now, limit=0
-        )
+        repository.historical_execution_quotes("hyperliquid", now - timedelta(days=1), now, limit=0)
     engine.dispose()
