@@ -1,8 +1,8 @@
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import create_engine, func, select
 import pytest
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 
 from nexus.domain.funding import FundingEvent
@@ -146,7 +146,6 @@ def test_repository_persists_and_loads_funding_events_by_venue_and_time() -> Non
     )
     assert repository.historical_funding_events("binance", now - timedelta(seconds=1), now) == ()
     engine.dispose()
-
 
 
 def test_historical_execution_quotes_reject_invalid_bounds_and_limit() -> None:
