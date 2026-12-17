@@ -918,3 +918,13 @@ The previous generated/approximate logo asset was removed and must not be reused
 - **Tests:** Added `tests/unit/test_catalysts.py` for bearish/bullish bias, as-of exclusion, publisher deduplication, independent corroboration, conflict, verification discounting and invalid data.
 - **Current boundary:** This is a domain foundation only. No news provider, RSS/API ingestion, NLP/LLM extraction, fact-checking workflow, historical catalyst database, live monitoring or signal-fusion integration has yet been implemented. The supplied event labels are trusted structured inputs; future ingestion must verify them and preserve original evidence/provenance.
 - **Authorization:** Work remains within the existing BTC research scope and no-cost/public-source constraint. No paid data provider, new service, VPS deployment, PR merge, live order or production trading is authorized.
+
+
+## HIST-20261218-017 — Bounded public RSS/Atom feed parser
+
+- **Implementation:** Added `backend/nexus/infrastructure/news/feed_parser.py` and the news infrastructure package. `parse_news_feed()` parses RSS 2.0 and Atom 1.0 XML bytes without performing network access.
+- **Preserved fields:** Publisher, stable article identity (GUID/Atom ID or URL fallback), title, HTTP(S) article URL, source publication timestamp and caller-supplied first-observed timestamp; bounded summary text and explicit skipped-entry count.
+- **Data-quality/security behavior:** Requires timezone-aware observation and publication times, excludes future-dated entries, rejects oversized payloads, DTD/entity declarations, malformed XML, unsupported roots, credential-bearing/non-HTTP URLs and invalid configured limits. Malformed or duplicate individual entries are skipped and counted; no missing publication timestamp is fabricated.
+- **Tests:** Added `tests/unit/test_news_feed_parser.py` for RSS/Atom parsing, timestamp preservation, future/malformed entry handling, URL validation, duplicate identities, DTD/entity rejection, XML errors and bounds.
+- **Boundary:** This is a parser only. It does not fetch feeds, follow redirects, persist articles, classify catalysts, verify facts or connect news to trading signals. Network retrieval must separately enforce source allowlists, redirect validation, strict timeouts, response-size limits, retry/backoff and rate limits.
+- **Authorization:** Public/no-cost news ingestion research within BTC scope. No paid provider, new service, VPS deployment, PR merge, live order or production trading is authorized.
