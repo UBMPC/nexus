@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import App from "./App";
+import { describe, expect, it, vi } from "vitest";
+import App, { LoginPage, PublicChartPreview } from "./App";
+
+vi.mock("./components/HyperliquidLiveChart", () => ({
+  HyperliquidLiveChart: () => <div data-testid="hyperliquid-preview-chart">Chart preview</div>,
+}));
 
 describe("Nexus Terminal shell", () => {
   it("renders the nine main sections without adding Notifications to navigation", () => {
@@ -220,4 +224,22 @@ describe("Nexus Terminal shell", () => {
     expect(screen.getByText("No signals are being generated")).toBeInTheDocument();
     expect(screen.getByText(/no simulated prices, signals or performance figures/i)).toBeInTheDocument();
   });
+
+  it("offers a public chart preview without weakening the private login gate", () => {
+    const onShowChart = vi.fn();
+    render(<LoginPage onLogin={async () => undefined} error="" onShowChart={onShowChart} />);
+    expect(screen.getByLabelText("Access key")).toBeRequired();
+    fireEvent.click(screen.getByRole("button", { name: "VIEW PUBLIC BTC CHART PREVIEW" }));
+    expect(onShowChart).toHaveBeenCalledOnce();
+  });
+
+  it("renders a read-only chart preview with a return-to-login control", () => {
+    const onBack = vi.fn();
+    render(<PublicChartPreview onBack={onBack} />);
+    expect(screen.getByRole("heading", { name: "BTC perpetual market chart" })).toBeInTheDocument();
+    expect(screen.getByTestId("hyperliquid-preview-chart")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "BACK TO SIGN IN" }));
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
 });

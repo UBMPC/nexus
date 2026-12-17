@@ -45,3 +45,19 @@ Detailed tables, columns, constraints and indexes are deferred to the migration 
 - Manual audit-record removal requires a protected override and second confirmation; an independently protected tombstone must preserve the deletion event.
 - Live-record deletion does not alter independent, fully configurable backup retention.
 - Backup-retention enforcement must protect the minimum usable base-backup plus continuous WAL recovery chain; no retention policy may delete a required link.
+
+## Implemented paper-trading record — migration 0002
+
+paper_trades stores simulated positions separately from live exchange activity:
+
+| Column | Meaning |
+|---|---|
+| id | Deterministic account-scoped paper-trade identifier |
+| instrument, source | Structured BTC perpetual instrument and venue used for the simulation |
+| signal_id, account_id | Source signal identity and selected account scope |
+| direction, status | LONG/SHORT and OPEN/SUSPENDED/CLOSED lifecycle |
+| entry_price, stop_price, target_price, quantity | Simulated entry, stop, TP1 and risk-approved size |
+| based_on_candle_at, opened_at | Signal candle and simulation creation timestamps |
+| closed_at, exit_price, exit_reason, gross_pnl | Simulated exit and gross result; nullable until closed |
+
+Indexes support status/open-time and instrument/open-time lookups. Source mismatch and total feed loss suspend an open simulation. It can resume only when its original source is validated again. Fees, funding and slippage are not included in gross PnL. This table contains no exchange order IDs and is not evidence of real fills.

@@ -7,11 +7,15 @@ on:
     paths:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
+      - "docs/**"
+      - "README.md"
   push:
-    branches: ["main", "feat/p11-13-frontend-shell"]
+    branches: ["main", "feat/p11-13-frontend-shell", "feat/btc-intelligence-core"]
     paths:
       - "frontend/**"
       - ".github/workflows/frontend.yml"
+      - "docs/**"
+      - "README.md"
 
 permissions:
   contents: read
@@ -36,12 +40,18 @@ jobs:
         run: npm test
       - name: Type-check and build
         run: npm run build
+      - name: Build test-only browser-check bundle
+        run: npm run build:test
       - name: Install pinned Playwright browser runner
         run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run real-browser responsive and keyboard checks
         run: node scripts/responsive-browser-check.mjs
+      - name: Verify production authentication screen
+        run: node scripts/auth-browser-check.mjs
+        working-directory: frontend
+
       - name: Upload verified static frontend
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -52,7 +62,7 @@ jobs:
 
   deploy-staging:
     needs: build
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/feat/p11-13-frontend-shell' && vars.NEXUS_STAGING_DEPLOY_ENABLED == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feat/p11-13-frontend-shell' || github.ref == 'refs/heads/feat/btc-intelligence-core') && vars.NEXUS_STAGING_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
@@ -65,7 +75,7 @@ jobs:
         id: freshness
         run: |
           set -eu
-          latest="$(git ls-remote https://github.com/UBMPC/nexus.git refs/heads/feat/p11-13-frontend-shell | awk '{print $1}')"
+          latest="$(git ls-remote https://github.com/UBMPC/nexus.git "refs/heads/$GITHUB_REF_NAME" | awk '{print $1}')"
           if [ "$latest" = "$GITHUB_SHA" ]; then
             echo "current=true" >> "$GITHUB_OUTPUT"
           else

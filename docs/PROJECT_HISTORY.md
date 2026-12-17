@@ -541,7 +541,390 @@ Append new dated entries below the newest date. Do not rewrite retrospective ent
 - **Date:** 2026-12-10.
 - **Type/status:** Explicit owner MOBE order; source hierarchy approved and recorded. No adapter implementation or live feed verification is claimed by this documentation entry.
 - **Owner instruction:** The owner clarified that their primary trading instrument is Hyperliquid BTC-USDC and ordered Nexus to prioritize Hyperliquid. Binance data must use the separate BTCUSDC perpetual instrument, not BTCUSDT, and only serve as fallback during Hyperliquid data problems.
-- **Binding source policy:** Hyperliquid BTC-USDC is the authoritative primary source for BTC candles, price action, market context and all Nexus trading signals while healthy. Binance BTCUSDC perpetual is a fallback-only source when Hyperliquid data is stale, unavailable or invalid. Binance must not influence signals while Hyperliquid is healthy.
+- **Binding source policy:** Hyperliquid BTC-USDC is the authoritative primary source for BTC candles, price action, market context and all Nexus trading signals while healthy. Binance USDⓈ-M BTCUSDC perpetual is a fallback-only source when Hyperliquid data is stale, unavailable or invalid. Binance must not influence signals while Hyperliquid is healthy.
 - **Failover requirements:** Label the active source and failover state; never silently blend venue data; never substitute BTCUSDT; validate recovered Hyperliquid data before failback. Verify exact native market identifiers and contract/quote conventions when implementing adapters.
 - **MOBE scope:** Unanimous ChatGPT/Claude/Gemini review is bypassed for this exact source-hierarchy order. Existing Phase 1.1 scope, task dependencies and safeguards remain; this does not authorize live order execution, production deployment or unrelated work.
 - **Implementation status:** Documentation/architecture decision only. No market-data adapter, feed, signal calculation or failover code has been implemented or verified as part of this order.
+
+
+### HIST-20261210-004 — MOBE master order: build the complete operational BTC intelligence system
+- **Date:** 2026-12-10.
+- **Type/status:** Explicit owner master order (MOBE); end-to-end BTC system build authorized.
+- **Owner instruction:** After issuing MOBE, the owner directed: “now start working. and dont stop on small milestones, directly stop at when we have proper working nexus BTC system.” This is a continuation and expansion of the MOBE authority already exercised for the BTC market-data source hierarchy.
+- **Authorization:** Proceed with the complete initial BTC trading-intelligence system, including backend foundation, configuration, validated market-data ingestion, persistence, analysis/indicators, market-structure/regime detection, signal lifecycle and invalidation, independent risk veto, authenticated/versioned API, frontend integration, monitoring/health, tests and staging deployment needed to demonstrate an operational system. Do not pause for routine milestone approvals or unanimous ChatGPT/Claude/Gemini review within this BTC-system scope.
+- **Binding data policy:** Hyperliquid BTC-USDC is authoritative for primary BTC market data and signals while healthy. Binance BTCUSDC (matching spot/perpetual market type to be confirmed) is fallback-only for Hyperliquid stale/unavailable/invalid data. Never substitute BTCUSDT, silently blend venues, or conceal failover. Validate Hyperliquid recovery before failback.
+- **Boundaries retained:** No live exchange order execution, no production trading, no fabricated or unverified market data, no secrets in GitHub, no extra provider or paid service, no unrelated asset-class implementation, and no unrelated scope expansion. Keep Nexus portable and provider-neutral. Preserve the independent risk veto and stale-data/clock suppression rules.
+- **Working method:** Build in coherent end-to-end slices and continue across routine milestones. Update the Task Board, technical/architecture records and handoff as substantive implementation and test evidence changes. Stop only when the BTC system is genuinely operational in the approved staging environment, or when a real external dependency/owner-only action blocks further work; report that blocker clearly rather than claiming completion.
+- **Branch:** `feat/btc-intelligence-core`, created from the current frontend/documentation branch. PR #6 remains separate and unmerged.
+- **Implementation status at order entry:** No backend application package or operational market-data/signal engine existed yet; the frontend shell and Python toolchain were present. This entry authorizes the work; it is not evidence of implementation or verification.
+
+
+### HIST-20261210-005 — Correction: BTCUSDC market type must be confirmed before adapter activation
+- **Date:** 2026-12-10.
+- **Type/status:** Instrument-identity clarification / awaiting owner answer.
+- **Finding:** The owner specified Hyperliquid BTCUSDC and a separate Binance BTCUSDC fallback feed, but did not explicitly state spot versus perpetual. The initial implementation provisionally assumed Hyperliquid perpetual coin `BTC` and Binance USD-M futures `BTCUSDC`. The owner subsequently confirmed this is the correct market type in HIST-20261210-009; the former uncertainty is resolved.
+- **Official API distinction:** Hyperliquid's developer documentation distinguishes perpetual markets (coin identifiers from perpetual metadata) from spot markets; the app's BTC/USDC spot pair maps to `UBTC/USDC` in the spot universe. The adapter must resolve the actual spot pair from `spotMeta` if the owner confirms spot.
+- **Required correction:** Ask whether the owner trades Hyperliquid BTC perpetual or BTC/USDC spot. Configure Binance BTCUSDC fallback using the matching market type (USD-M futures for perp; spot API for spot). No mixed spot/perpetual comparison or silent basis conversion. Q-005 is now resolved by HIST-20261210-009. Keep live activation pending only until actual exchange and failover staging tests pass.
+- **Related:** Q-005, TD-032, DEC-021, PR #7.
+
+### HIST-20261210-006 — Initial BTC system foundation and automated verification
+
+- **Date:** 2026-12-10.
+- **Type/status:** Implementation progress / first backend and frontend foundation CI-verified; not operational in staging.
+- **Branch/PR:** `feat/btc-intelligence-core`, draft PR [#7](https://github.com/UBMPC/nexus/pull/7), targeting `feat/p11-13-frontend-shell`. PR #6 remains separate and unmerged.
+- **Backend implemented:** FastAPI application and strict settings; Hyperliquid-primary REST snapshot adapter; Binance BTCUSDC fallback adapter; source-exclusive failover and three-consecutive-success Hyperliquid recovery; OHLC/candle ordering/freshness/gap and top-of-book validation; PostgreSQL SQLAlchemy models and Alembic migration for candles, quotes, signals, risk configs and system settings; repository backfill/idempotency; 1m indicators and derived 5m/15m trend context; preliminary multi-timeframe/order-book signal rules; signal expiry, invalidation, suspension and supersession; independent fail-closed risk calculation; persisted per-account manual-capital risk configuration and active-account selection; authenticated v1 API, signed HttpOnly browser sessions, login/logout and health routes.
+- **Frontend implemented:** Authenticated production login screen; no token in local/session storage; source-labelled BTC market snapshot and 1m candlestick chart; latest signal detail and risk veto; manual account/risk configuration form; API polling; existing nine-section shell and explicit WIP sections preserved. Test-mode build bypass exists only for CI browser acceptance; production build always requires login.
+- **Python CI:** [Run 48427409824](https://github.com/UBMPC/nexus/actions/runs/48427409824) passed. It verified the dependency lock, installed locked dependencies, applied the Alembic migration to a PostgreSQL 16 service, verified the schema, passed Ruff lint/format, strict mypy, environment smoke tests, dependency audit and **22 tests**, including PostgreSQL repository round-trip/idempotency.
+- **Frontend CI:** [Run 48427409857](https://github.com/UBMPC/nexus/actions/runs/48427409857) passed frontend tests, TypeScript, production build, test-only browser build, Chromium responsive/keyboard checks and production authentication-screen verification.
+- **Not yet verified:** No VPS backend/PostgreSQL deployment, real exchange response, confirmed spot/perpetual instrument mapping, live feed, WebSocket streaming, source failover against real exchange outages, sustained staging operation or manual owner browser acceptance. Owner has since confirmed BTCUSDC perpetual futures (HIST-20261210-009); real exchange and failover verification remain outstanding.
+- **Next:** Confirm exact instrument type; build WebSocket/reconnect/recovery, market structure/range/regime analysis, supported derivatives context, news/catalysts and paper trading; deploy backend/PostgreSQL and API proxy to existing staging; run end-to-end source, persistence, signal, risk, UI and soak verification. No live order execution.
+
+
+### HIST-20261210-007 — Automatic frontend-only staging deployment completed
+
+- **Date:** 2026-12-10.
+- **Type/status:** Deployment setup completion and verification.
+- **Owner action:** The owner completed the one-time `nexus-deploy` account/key setup in Tabby, verified the VPS SSH host key and configured the GitHub repository secret and variables. The temporary root-side private-key copies were subsequently deleted; the GitHub Actions secret and deploy account's authorized public key remain in place.
+- **Automation:** Repository variable `NEXUS_STAGING_DEPLOY_ENABLED=true`. Automatic deployment is restricted to pushes affecting `frontend/**` on `feat/p11-13-frontend-shell`, after full frontend CI/browser checks, with a current-branch-head guard and a separate deploy job.
+- **Verification:** [Frontend run #160](https://github.com/UBMPC/nexus/actions/runs/48417575656) completed successfully. The `build` job passed locked install, UI tests, TypeScript, production build, Playwright/Chromium responsive/keyboard checks and artifact upload. The separate `deploy-staging` job passed branch-head validation, artifact download, strict SSH preparation, rsync publication and HTTPS verification.
+- **Result:** Static frontend-only staging remains available at [https://nexus.ubmpc.com](https://nexus.ubmpc.com). This does not deploy the BTC backend, PostgreSQL, API or exchange feed; it does not merge/accept PR #6 or authorize production.
+- **Remaining:** Backend/API and PostgreSQL staging deployment, API reverse-proxy configuration, live feed verification, end-to-end BTC system soak testing and manual frontend acceptance remain outstanding. See [VPS_STAGING_DEPLOYMENT.md](VPS_STAGING_DEPLOYMENT.md).
+
+
+### HIST-20261210-008 — Interactive Hyperliquid chart controls
+
+- **Date:** 2026-12-10.
+- **Type/status:** Frontend implementation committed; automated verification and manual parity check pending.
+- **Owner feedback:** The initial chart was fast and visually close to Hyperliquid but lacked its interactivity, timeframe choices, panning and zooming. Owner directed that the chart be made interactive before continuing the main BTC intelligence objective.
+- **Implemented:** Expanded timeframe selector (1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 8h, 12h, 1d, 3d, 1w, 1M); drag-to-pan; wheel zoom; crosshair; UTC time and price axes; reset view; touch-friendly pointer handling. WebSocket status now waits for a valid candle update before displaying LIVE.
+- **Data policy:** Public comparison chart remains Hyperliquid BTC perpetual only. It does not use Binance data or the backend failover adapter.
+- **Commits:** chart component `d1fbf390dcc703dfd2b81638e521099cbe0de000`; chart CSS `c7806e2b0365ec01c12c1da9d1f074f2a55ebfd5`.
+- **Not claimed:** CI, browser interaction, live chart accuracy, historical pagination beyond 500 loaded candles and exact parity with Hyperliquid have not yet been verified for this revision.
+- **Next:** Verify this frontend revision, then continue the integrated BTC intelligence system through ingestion, persistence, analysis, signal lifecycle, risk veto, API, frontend integration and staging soak. No live order execution.
+
+
+### HIST-20261210-009 — BTC perpetual market type confirmed
+
+- **Date:** 2026-12-10.
+- **Type/status:** Owner clarification / Q-005 resolved.
+- **Owner confirmation:** The owner confirmed the traded instrument is BTCUSDC perpetual futures on Hyperliquid, not spot. Binance fallback must be the matching BTCUSDC USDⓈ-M perpetual contract.
+- **Implementation mapping:** Hyperliquid perpetual API coin `BTC`; Binance USDⓈ-M futures symbol `BTCUSDC` via `/fapi`. Spot market endpoints and BTCUSDT are not substitutes.
+- **Effect:** Resolve Q-005 and remove the market-type assumption blocker. Existing backend market identity `BTC-USDC-PERP` and adapter mapping match the confirmed intent.
+- **Still unverified:** Live Hyperliquid/Binance API responses, source failover/failback and sustained staging operation remain outstanding. This confirmation does not authorize live order execution.
+
+### HIST-20261210-010 — Interactive BTC chart and paper-trading workflow
+
+- **Date:** 2026-12-10.
+- **Type/status:** BTC intelligence implementation / code complete for this slice; CI verified; staging deployment and owner live acceptance pending.
+- **Chart:** Expanded Hyperliquid-only preview to 14 native intervals (1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 8h, 12h, 1d, 3d, 1w, 1M); added drag-to-pan, wheel zoom, crosshair OHLC, UTC time and price axes, reset view. Browser checks cover interval changes, wheel event and reset. Loaded history is capped at 500 candles pending a deeper-history requirement.
+- **Paper trading:** Added domain exit rules, persistent paper_trades table (migration 0002_paper_trading), account-scoped repository lifecycle, source-bound suspension/resumption, feed-loss suspension, authenticated API and Performance UI. Risk-approved ACTIVE signals only; one open/suspended trade per account/instrument; completed 1m candle exit logic; stop-first ambiguous-bar resolution; gross PnL excludes fees, funding and slippage. Simulation only; no exchange orders.
+- **Verification:** Python CI #745 passed PostgreSQL migration/schema, Ruff, strict mypy, 33 tests and dependency audit. Frontend CI #344 passed tests, production build and Playwright browser checks. These were PR checks; current-head push deployment and live acceptance remain outstanding.
+- **Owner constraints:** Hyperliquid BTC perpetual remains primary. Binance USDⓈ-M BTCUSDC perpetual remains fallback-only for the main system; no spot/BTCUSDT substitution or silent venue blending. Public chart preview remains Hyperliquid-only. Q-005 resolved per HIST-20261210-009.
+- **Next:** Complete news/catalyst ingestion and remaining intelligence integration; deploy backend and current frontend to staging; validate live data, failover/failback, chart parity, signal lifecycle and paper simulation under a monitored soak. No live trading execution.
+
+
+## 2026-12-10 — BTC signal-engine research and indicator work
+
+The owner emphasized that signal quality is a critical dependency for eventual real-money decisions and requested independent Claude/Gemini cross-checks after implementation. Added `docs/BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md` defining causal features, signal-family hypotheses, costs, backtest methodology, walk-forward/holdout gates, calibration, uncertainty, immutable signal records, tests and release stages. Recorded the requirement in Owner Requirements, Task Board and AI Handoff.
+
+Code inspection identified that the current 0–100 signal quality score is an arbitrary additive heuristic, not a calibrated probability or demonstrated edge; dedicated signal tests are thin. Corrected RSI and ATR from simple trailing-period averages to Wilder recursive smoothing over the full available history. Added deterministic regression tests for RSI/ATR formulas and edge cases. Relevant commits: `aac36ccc6d92270bd4d0612220bafe1bc7d7b08b` (research spec), `505717b4ff0507dcdda3597244cb8a2886ef2e52` (Wilder RSI/ATR), `f57bf985d3bfc47f08f1ec6156c364e9cf0e63ca` (RSI tests), `6427b45a5c2fbb505cc30ed90025768e3880f40d` (ATR test). Latest CI is queued/in progress; verification is not yet claimed. No live orders are authorized.
+
+
+### Official Nexus logo integration — 2026-12-10
+- Added the owner-supplied transparent Nexus logo as `frontend/public/nexus-logo.webp` (optimized 256×256 WebP, preserving transparency).
+- Replaced the placeholder “N” brand tile with the official mark in the authenticated sidebar, sign-in screen and public Hyperliquid chart header.
+- Updated the browser favicon to use the same logo. No other visual theme or trading functionality was changed.
+- Implementation commits: `f00fbf7cb96f905428b48b2dcd11e128587a1fcf` (asset, app, styles, favicon), `27d9fe41a79a707d04f7aab48cf6478a8ff6c14c` (public chart header). CI and staging deployment verification pending.
+
+### Owner's exact Nexus logo — corrected asset, 2026-12-10
+The previous generated/approximate logo asset was removed and must not be reused. The canonical brand asset is now `frontend/public/nexus-logo.png`, sourced directly from the owner's uploaded `Untitled Design (85)(1).webp`. It preserves the supplied artwork (gold left candlestick forms, teal right candlestick forms, central white crossing swoosh) and transparent background; it is a 512×512 optimized PNG for app use. Sidebar, sign-in page, public chart header and favicon all reference `/nexus-logo.png`. Do not substitute, redraw, search for, or generate another logo. Commit: `320de1ee346cc16d87fef9963d3ee52c51fae1c2`.
+
+### Canonical logo switched to owner's original GitHub upload — 2026-12-10
+- Canonical asset: `frontend/public/Untitled Design (86).png` (Git blob `7776a09026f78c913678b1e7a28fb87b9a96dd3c`). This is the exact PNG uploaded by the owner; it is served directly, not re-encoded, recoloured, resized, or recompressed.
+- Sidebar, sign-in branding, public chart header and browser favicon now reference that exact asset. The prior processed `frontend/public/nexus-logo.png` was removed from the branch.
+- Do not substitute or process this logo. Keep the original uploaded file as the single canonical brand asset.
+- Integration commit: `e3c0394e81abbb054fcd9f90dfbf58c3986042b3`. CI and staging deployment verification pending.
+
+### HIST-20261210-001 — Causal single-signal backtest evaluator
+- **Type/status:** BTC intelligence research foundation / Implemented; CI and independent review pending.
+- **Change:** Added a deterministic single-signal path evaluator. Entry uses the next eligible candle open; input candles must be strictly later than the decision candle and chronologically ordered; stop wins same-candle stop/target collisions; expiry marks at the final eligible close. Explicit fee, spread, slippage and signed funding assumptions produce gross and net basis-point returns.
+- **Tests:** Added long/short outcome tests, next-open entry, conservative collision, cost arithmetic, expiry, no-future-candle, ordering and invalid-cost cases.
+- **Limitations:** Not a portfolio simulator and not yet connected to historical ingestion or production signal replay. No partial fills, variable fee tiers, historical funding events, impact, latency or margin model. No edge/profitability claim.
+- **Commits:** See PR #7 history; verify current branch head and CI before treating as verified.
+- **Related:** [BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+### HIST-20261210-002 — Sequential backtest summary metrics
+- **Type/status:** BTC intelligence research foundation / Implemented; CI pending.
+- **Change:** Added a sequential non-overlapping trade summary for sample count, win/loss/breakeven counts, win rate, mean net return, profit factor and cumulative-bps drawdown. Overlapping trades are rejected pending proper portfolio accounting; profit factor is undefined when no losses exist.
+- **Tests:** Added summary arithmetic, no-loss profit-factor and ordering/overlap rejection tests.
+- **Limitations:** Descriptive sequential statistics only; no confidence intervals, Sharpe/Sortino, capital/margin/exposure accounting, portfolio equity curve or regime attribution.
+- **Related:** [BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md](BTC_SIGNAL_ENGINE_RESEARCH_SPEC.md), [TASK_BOARD.md](TASK_BOARD.md), [AI_HANDOFF.md](AI_HANDOFF.md).
+
+
+### HIST-20261210-011 — Backtest path continuity and production replay constraint
+- **Date:** 2026-12-10.
+- **Type/status:** Quantitative research data-integrity correction; code and regression tests committed; CI pending.
+- **Change:** evaluate_signal_path now requires the first eligible post-decision candle to be exactly one minute after the decision candle and every subsequent eligible candle in the evaluation window to be exactly one minute apart. Missing bars are rejected rather than interpolated or treated as continuous exposure.
+- **Tests added:** Missing first post-decision candle and internal one-minute gap.
+- **Commits:** implementation 43eb8a4629e2ff959f3f37a9a494a916eeb034c7; tests 6e0eb3d1584024503b4b74a4d748b0d6c9f2ab1b; research spec 0626287ed80cba2fe03fe48a5c4133ff2c62238c.
+- **Important integration finding:** The current production generate_signal requires live order-book imbalance for directional setups. Historical OHLCV alone cannot reproduce this gate. A faithful historical replay must use timestamped historical order-book data, or a separately specified/versioned OHLCV-only strategy with its own independent evaluation. Do not fabricate historical book state or claim an OHLCV-only replay is the production strategy.
+- **Verification:** CI for the resulting branch head is not yet verified. No performance or profitability claim follows from this safeguard.
+- **Next:** Build the production-path replay with explicit historical feature availability, risk approval and venue provenance; preserve Hyperliquid primary / Binance BTCUSDC perpetual fallback-only source isolation.
+
+- **Follow-up:** Replay now validates one-minute continuity across the entire input series before invoking the signal factory, including no-signal periods. Added a regression test proving a gap is rejected even when the factory always returns no signal. Commits: implementation 68b4c6ef92954cec9b133a3e7b86b5543326ddd5; test ea93575b26add17d465268053e4302215ccad5fd. Latest-head CI pending.
+
+- **CI finding and correction:** Python run 910 failed at Ruff lint (RUF007 for successive-pair zip usage in backtesting and I001 in test imports). Replaced those adjacent-pair loops with itertools.pairwise and sorted the test imports. PostgreSQL migrations/schema checks passed before lint stopped the job. Fresh CI is required; no full pass is claimed.
+
+
+### HIST-20261210-012 — Production-path replay and expiry-boundary correction
+- **Date:** 2026-12-10.
+- **Change:** Added `backend/nexus/domain/production_replay.py` to run the existing indicator, signal and risk functions in causal order. It consumes a single-source candle dataset and timestamped order-book snapshots from the same venue, selects only observations at or before the decision time, enforces a configurable freshness ceiling (10 seconds by default), and never fabricates order-book imbalance. It reports book coverage, no-trade decisions, risk rejects/approvals, censored outcomes, trades and sequential summary statistics.
+- **Tests:** Added coverage for real indicator invocation, missing/stale book coverage, cross-venue rejection, future-book look-ahead prevention and the manual risk-configuration gate.
+- **Expiry correction:** Signals now expire at the decision candle's six-minute boundary (one minute to candle completion plus five-minute signal life). Backtests require a candle at the expiry boundary when no earlier stop/target occurs, use its open as the expiry exit, and refuse to label truncated data as expired. Stop/target exits use the completed candle boundary as their conservative timestamp.
+- **Limitations:** No historical order-book download/ingestion or provenance manifest has yet been implemented. A caller must supply verified single-venue data. No strategy performance or profitability conclusion follows from this engine.
+- **CI:** Latest observed Python run failed at Ruff import-block formatting and an undefined UTC symbol; both corrections are included in this commit. Fresh CI verification pending.
+
+- **CI follow-up:** Latest Python run passed dependency lock, installation, PostgreSQL migrations and schema verification, then failed only at Ruff I001 in `production_replay.py`. Adjusted the module import-block spacing; full lint, format, mypy, pytest and audit remain unverified until the next run.
+
+- **Formatter follow-up:** CI lint passed. Ruff formatter identified seven files with canonical layout differences; exact formatter diffs were applied and the temporary `--diff` diagnostic was removed from Python CI. Full verification remains pending.
+
+- **CI progress:** On the current production replay branch, dependency lock/install, PostgreSQL migration/schema checks, Ruff lint and Ruff format passed. Strict mypy reported two test-fixture typing errors in `tests/unit/test_signals.py`; the Literal annotation and typed dynamic override correction are committed. Unit tests and pip-audit have not yet been verified.
+
+- **CI follow-up:** The typing corrections removed the two mypy errors, but the next run stopped at Ruff I001 in `tests/unit/test_signals.py`. Simplified the dynamic test override to a local `arg-type` ignore and removed unnecessary typing imports; final verification pending.
+
+- **CI test correction:** Ruff lint, Ruff format and strict mypy passed. Pytest isolated one stale fixture: the timestamp-mismatch test returned a signal matching the first decision candle, so the new expiry-censoring guard correctly raised first. Updated the factory to emit the deliberately stale signal only on the second prefix, exercising the intended mismatch check. Full suite rerun pending.
+
+
+### HIST-20261210-013 — Causal order-book receipt timestamps and replay data retrieval
+- **Date:** 2026-12-10.
+- **Finding:** Quote persistence previously used snapshot poll time. For WebSocket data this could be later than the book event's actual local arrival and could falsely make an old book sample appear available at a later decision timestamp.
+- **Correction:** `MarketSnapshot` now has optional `book_received_at` and `book_observed_at`. Hyperliquid stores local WebSocket message-receipt time separately from exchange event time (which remains the freshness check). Hyperliquid and Binance REST adapters timestamp book observations after their responses arrive. Quote persistence keys and stores observations by book-receipt time, deduplicating repeated polls of the same WebSocket book.
+- **Data access:** Added `MarketRepository.historical_replay_data` to load one venue's 1m candles and quote/book observations over an aware, end-exclusive interval. It filters by instrument and source, restores UTC awareness for SQLite-compatible reads, and fails closed on invalid bounds or exceeded row limits rather than silently truncating.
+- **Tests:** Added validation for book receipt time after snapshot time, WebSocket event-time vs local receipt-time separation, repository retrieval and source isolation.
+- **Migration:** None; the existing `market_quotes.received_at` column now stores the actual local book-observation receipt time.
+- **Verification:** CI pending; no claim of full verification until the latest Python run passes.
+
+- **Follow-up schema correction:** Kept `market_quotes.received_at` as snapshot/poll time and introduced nullable `book_received_at` for the actual local book-observation receipt. The replay loader excludes legacy rows with NULL book timestamps, avoiding false historical precision. Added migration `0003_quote_book_receipt_time` and a schema-verification check. Binance lint also identified an unused pre-request timestamp after moving receipt time to response completion; removed it. CI pending.
+
+- **Follow-up:** Added local WebSocket receipt-time freshness alongside exchange event-time freshness and normalized repository query bounds to UTC. The prior run passed migration/schema and Ruff lint; formatter identified only two test-file formatting differences, now corrected. CI rerun pending.
+
+- **CI follow-up:** Latest run passed PostgreSQL migration/schema and Ruff lint. Ruff format identified one repository bounds-validation condition; corrected to formatter's canonical layout. Remaining checks pending.
+
+- **Application orchestration:** Added `HistoricalBacktestService` to join persisted venue-isolated candles/book observations with the production signal/risk replay. Enforces full interval coverage, warm-up plus expiry horizon, non-empty timestamped book history, explicit execution costs and complete risk configuration. Returns source, requested/actual bounds, dataset row counts and replay result. Tests cover success and key rejection paths. API/UI integration pending.
+
+- **Service refinement:** Execution-cost validation now occurs before database retrieval; complete-interval rejection message is concise and explicit. Authenticated API integration remains pending.
+
+- **CI correction:** Initial service run passed migrations/schema then failed only at Ruff I001 import ordering. Reordered the uppercase warm-up constant before class imports. Full verification pending.
+
+- **Formatter follow-up:** Lint passed; Ruff format flagged one unnecessary multiline repository call in the service. Collapsed to canonical single-line form. Full verification pending.
+
+
+### HIST-20261210-015 — Authenticated historical backtest API
+- **Date:** 2026-12-10.
+- **Endpoint:** `POST /api/v1/backtesting/run` using existing authenticated session/bearer access.
+- **Inputs:** One explicit venue, aware interval, per-side fees, round-trip spread, per-side slippage, supplied long funding assumption; active account risk config is read from the running MarketService.
+- **Outputs:** Source/time provenance, candle/book counts, decision and book coverage, no-trade/risk/censored counters, sequential summary and per-trade bps results.
+- **Safety:** Historical-replay-only; no live orders. Response discloses no portfolio equity curve and no reconstructed historical funding schedule.
+- **Status:** Route tests and CI verification pending.
+
+
+### HIST-20261211-001 — Production replay funnel accounting
+- **Date:** 2026-12-11.
+- **Change:** Split candles suppressed while a prior simulated position remains open from actual production-signal decisions. Added explicit count for risk-approved setups that do not achieve a valid entry. End-of-dataset censoring remains separate.
+- **Reason:** Previously `decisions` incremented before the open-position guard, so the reported decision count included candles where the strategy was never invoked. This made coverage/funnel denominators misleading.
+- **Tests:** Added a risk-approved directional replay case that verifies three sequential stop-first trades, three suppressed opportunities, four actual strategy evaluations and one censored final setup on a controlled fixture.
+- **Commits:** implementation 923941e3dbd21e8815e285c2d0ab7524d8b4e463; tests 442a67d7ce7978e5a6af6d8d0980974de13c2305.
+- **Verification:** CI for this change is pending; test expectations are not represented as executed results.
+
+- **API follow-through:** `POST /api/v1/backtesting/run` now includes `suppressed_while_open` and `entry_skipped` in `data_quality`, preserving separate replay funnel categories for clients. API specification updated. Commits: route 3443ea7118df631fd63d4d0445279b96fbf50b83; API docs 96f05fe00c1ff7cb156faa1395abac271b559c84. Latest CI pending.
+
+- **Historical quote provenance:** Production replay now sets `MarketSnapshot.book_received_at` from the selected persisted order-book observation timestamp. Added a regression test verifying a quote received two seconds before the candle decision remains timestamped two seconds earlier. Commits: implementation 69fb6f063e0bcbcea4e66f950bfccafcb98b48ec; test 751146e71f0ad867bfdd034838a27b872a23a464; test typing correction 7e4a97380b509b474a2f30015c07362791bcae81.
+- **Execution realism caveat:** Replay still assumes decision at the candle boundary and next-candle-open fills. This is an idealized latency assumption, not a verified representation of live processing delay or quote-level execution. Model this before claiming execution-realistic performance.
+
+- **Live analysis retry fix:** `MarketService._recalculate` now updates `_last_analysis_key` only after indicators, signal generation and risk evaluation all complete. Previously, an exception after setting the key prevented retrying the same candle; the next poll could then clear the error without a fresh analysis. Added a transient-failure retry test and verified the intended behavior in test design; CI remains pending. Commits: implementation 336b7b6c3bf59f8ae6e4d008d3a32638220ec2c4; test 3f11e1b4de1e998dfd22d3835672d726a2c05226; typed test cleanup 7e5259389765f6eb7997cf00aae6ed3cd337361a.
+
+
+### Signal generation versus executable candle timing — 2026-12-11
+- **Problem:** Live signal analysis can finish seconds after the next one-minute candle has already opened. A replay that fills at that candle's open would use a price that occurred before the signal existed; its earlier high/low could also falsely trigger a stop or target.
+- **Change:** `evaluate_signal_path` now validates timezone-aware `generated_at`, rejects generation before the completed decision-candle boundary, and selects only candles whose open timestamp is at or after actual signal generation. A partially elapsed candle is excluded from both entry and exit-path evaluation.
+- **Tests added:** delayed generation skips the partially elapsed candle and its pre-entry extremes; no subsequent eligible candle yields no fill; naive generation timestamps and pre-boundary generation are rejected.
+- **Scope caveat:** The production replay still assigns decision time to the completed-candle boundary. Historical processing latency, timestamped executable bid/ask fills and market impact remain to be implemented before execution realism can be claimed.
+- **Commits:** evaluator b1d6c03903b1f6f6178dcfa3a31df18b3e0ffdaf; tests f66b2ea2ab88552a769ad5556801e7b8c5a09e9a.
+- **Verification:** Python CI is pending for the latest commits; do not treat the regression tests as passing until CI completes.
+
+
+### Historical replay coverage visibility — 2026-12-11
+- **Problem:** The backtest endpoint required a complete interval and fresh same-venue order-book observations, but users had no direct way to inspect stored coverage before requesting a replay.
+- **Change:** Added a coverage report in `HistoricalBacktestService` and authenticated `GET /api/v1/backtesting/coverage`. It reports expected/available candles, continuity/gaps, invalid records, order-book observations, and fresh-book availability at the same decision boundaries used by production replay. Hyperliquid and Binance BTCUSDC remain isolated.
+- **Readiness semantics:** `replay_ready` means the interval is complete, minimum warm-up history exists, stored candle/book records validate, and at least one decision has a fresh book. It is not an edge/profitability assessment and does not require 100% book coverage; callers must inspect the explicit coverage percentage and missing-book count.
+- **Tests:** Added service tests for complete candle/book coverage, a missing minute, and stale book observations. Route-level API tests are still pending.
+- **Verification:** Latest CI pending; no staging or persisted-data verification yet.
+
+
+## 2026-12-13 — API test independence and chart stale-feed recovery
+
+- **API test harness:** Replaced the new historical coverage API tests' dependency on FastAPI TestClient with a direct ASGI request harness. The installed Starlette version required httpx2, which was not part of the locked development dependencies; the test now exercises the actual FastAPI router without adding that dependency.
+- **Formatting follow-up:** The first rerun reached Ruff formatting and identified one test-file formatting difference. Applied the exact formatter layout and started a new Python CI run.
+- **Chart recovery:** The Hyperliquid chart previously changed its status to reconnecting when candle messages became stale but did not close the still-open WebSocket. It now closes a stale open socket after 15 seconds, allowing the existing close handler and exponential retry path to reconnect. The timeout also detects a socket that opened but never delivered a valid candle.
+- **Verification:** Latest Python CI and Frontend CI are running on the current branch head. Earlier runs are superseded/cancelled; no passing result is claimed yet.
+- **Scope:** No Binance/Hyperliquid source hierarchy change, no live orders, no production trading, no PR merge and no VPS action.
+- **Next:** Add a dedicated chart stale-feed regression test; build portfolio-aware replay accounting and continue statistical validation.
+
+
+### HIST-20261213-001 — Compounded portfolio accounting in production replay
+- **Date:** 2026-12-13.
+- **Change:** Added `backend/nexus/domain/portfolio.py` and connected it to the production-faithful historical replay. Each sequential trade is sized from the current simulated equity, configured risk fraction, maximum notional fraction, actual next-open fill and signal stop distance. Realized PnL is applied to equity before the next trade is sized.
+- **Outputs:** Per-trade quantity, notional, stop-risk amount, equity before/after and net PnL; portfolio summary includes initial/final equity, net return percentage, trade count, wins/losses, peak-to-trough percentage drawdown and a bankruptcy flag. The authenticated replay API exposes `portfolio_summary` and `portfolio_trades`.
+- **Tests:** Added deterministic coverage for equity compounding, dynamic sizing, risk and notional limits, percentage drawdown, invalid configuration, depleted-equity stop and production-replay integration.
+- **Method:** Quantity = minimum of risk-budget quantity and max-notional quantity. PnL = actual entry notional × net trade return bps / 10,000. The replay remains one position at a time.
+- **Limitations:** No exchange leverage/margin tiers, maintenance margin, liquidation, partial fills, queue position, market impact, historical funding schedule or concurrent positions. Not a complete derivatives-account simulator; no profitability claim.
+- **Verification:** Latest Python and Frontend workflows were queued on the current branch head at documentation time. Do not treat as CI-verified until completed.
+- **Scope:** Historical simulation only. No live order execution, production trading, merge or VPS change.
+
+
+### HIST-20261213-002 — Dynamic-equity risk approvals
+- **Problem:** Portfolio sizing compounded equity after each closed trade, but subsequent signal risk approval still received the original configured capital. This made the risk gate inconsistent with the simulated account path.
+- **Change:** Production replay now updates running portfolio equity immediately after each completed trade and passes that current equity into the next risk evaluation. The immutable owner-configured risk fraction and max-notional fraction are preserved. Actual-fill sizing remains calculated by the portfolio accounting model.
+- **Regression:** Added an integration assertion proving that consecutive losing trades reduce the capital supplied to subsequent risk evaluations.
+- **Scope:** Sequential historical simulation only; no live trading, merge, or VPS change.
+- **Verification:** Latest CI pending; no pass claimed until the current head completes.
+
+
+### HIST-20261213-003 — Clarify portfolio drawdown basis
+- **Change:** The historical replay API now explicitly states that portfolio maximum drawdown is calculated from closed-trade realized equity only.
+- **Limitation:** Intratrade unrealized adverse excursion, liquidation and margin depletion are not captured. This is not a full account-level maximum drawdown measure.
+
+
+### HIST-20261213-004 — Production replay exit-boundary lockout correction
+- **Failure:** Python CI exposed a mismatch in the controlled production-replay fixture: the implementation counted four suppressed opportunities where the documented replay funnel expected three.
+- **Root cause:** The open-position lockout compared the decision candle's opening timestamp with the prior trade's exit timestamp, even though strategy decisions are available at the completed-candle boundary one minute later. This suppressed the first eligible post-exit decision as well as the decision made at the exit boundary.
+- **Correction:** Compare the actual decision timestamp (`decision_at`) with the prior exit timestamp. A decision at the exit boundary remains suppressed conservatively; the next completed-candle decision is eligible.
+- **Regression expectations:** The fixture now expects three suppressed opportunities, four evaluated/risk-checked decisions, three completed trades and one final censored setup. It also verifies the fourth risk check receives equity after all three realised losses (approximately 9,940.11992 from 10,000 initial capital).
+- **Commits:** implementation bdf43a5825cc29e4047f718f18e6646ed4236c9e; regression test 837f98c6ea393a499a8ac909071940baddb97dea.
+- **Verification:** CI has been triggered by the latest branch commits; results pending. No pass is claimed until the latest head completes.
+- **Scope:** Historical simulation only. No merge, production deployment, live orders or live trading.
+
+
+
+### HIST-20261213-005 — Owner clarification: Nexus purpose, quantitative research and documentation completeness
+- **Type/status:** Owner question and scope clarification; recorded, not a new implementation approval.
+- **Discussion:** The owner asked whether every discussion, approval, decision, completed item and remaining item is being preserved in GitHub, and whether the current development is for “quantum research” in trade analysis.
+- **Documentation answer:** The repository's existing canonical recordkeeping rule requires every material Nexus discussion/outcome to be captured in the appropriate records, not as a verbatim chat transcript. This includes requirements, proposals, corrections, decisions, rejections, approvals, unresolved questions, rationale, implementation commits, verification evidence, pending work and authorization boundaries. The latest records did not yet capture every material historical detail; this clarification is therefore recorded explicitly. See PROJECT_RECORDS.md and docs/README.md for the governing workflow.
+- **Product purpose:** Nexus is UBMPC's cloud-first, venue-agnostic, multi-asset trading-intelligence and control platform; Nexus Terminal is its interface. BTC is the first operational instrument, not the permanent asset limit. The platform's intended intelligence combines technical/chart and market-structure analysis with catalysts, news, macro, sentiment and cross-market context; it ranks LONG, SHORT or NO TRADE, evaluates risk and records outcomes for quantitative evaluation/improvement. It is not an exchange. Any future execution is subject to the existing authorization boundaries.
+- **Terminology clarification:** The current research is conventional **quantitative financial/trading research**, not quantum-computing research. The current PR #7 work is a classical Python historical signal replay and sequential portfolio/risk-accounting foundation. It tests causal signal evaluation, one-position sequencing, dynamic equity, risk approvals, simulated fills, costs and drawdown assumptions. It is one component of the broader BTC intelligence build, not the whole Nexus product and not proof of profitability.
+- **Quantum-computing boundary:** Quantum computing/quantum algorithms are not part of the currently approved BTC implementation scope. This entry does not permanently prohibit future research; any future quantum-computing work would require a separately defined and authorized scope rather than being silently added to PR #7.
+- **Approval status:** No new feature approval, scope expansion, live-trading authorization or waiver of existing review/approval gates was requested or granted in this discussion.
+- **Follow-through:** README, AI handoff and owner requirements were clarified to state the product purpose and distinguish quantitative research from quantum computing. Continue updating the appropriate canonical records for each subsequent material project outcome.
+
+### HIST-20261213-006 — Owner clarification: comprehensive event-aware trading intelligence
+- **Date:** 2026-12-13.
+- **Type/status:** Owner product-requirement clarification; records the intended quality and breadth of market intelligence. It is not a new provider approval, paid-service approval, scope expansion beyond the existing BTC MOBE order, or live-trading authorization.
+- **Owner intent:** Nexus should be a powerful overall trading-analysis system that produces properly researched LONG, SHORT or NO TRADE signals after analysing the full relevant market context, not just chart indicators or historical backtests.
+- **Required evidence domains:** Technical charts and multi-timeframe structure; market structure, liquidity, volume and order flow; derivatives conditions; global news and event catalysts; macroeconomic and central-bank developments; regulation; institutional/ETF flows; exchange, custody, protocol and cryptographic security developments; sentiment; geopolitical events; and relevant cross-market context. Data should be included only where its source, freshness and relevance can be established.
+- **Breaking-event example:** The owner cited reports about a potential Bitcoin vulnerability and AI-related security research as an example of a catalyst that may rapidly change market expectations and price. This is an illustrative scenario, not a factual finding that Bitcoin was compromised or that the cited report was verified.
+- **Expected event workflow:** Detect material developments promptly; retain source URL, publisher, publication/update timestamp and retrieval time; corroborate important claims; distinguish confirmed information from speculation, false/outdated claims and sensational headlines; assess the technical/economic mechanism and affected assets; estimate plausible impact horizon and uncertainty; compare the thesis with live market reaction; then integrate the event with chart/market/derivatives evidence and independent risk controls.
+- **Signal quality:** A signal should state its thesis, supporting and opposing evidence, catalyst/source confidence and freshness, market confirmation, time horizon, entry conditions, invalidation, risk and reasons for NO TRADE. News alone must not trigger an unverified trade. Missing, stale, contradictory or low-confidence inputs must reduce confidence or cause abstention rather than fabricated certainty.
+- **Performance honesty:** Timely detection and sound analysis are goals, not guarantees. Nexus cannot promise detection of every event, predictability or profitable trades; latency, coverage gaps and uncertainty must be explicit and performance must be validated.
+- **Scope relationship:** This expands the specificity of the existing news/catalyst and integrated market-intelligence requirement already covered by DEC-002 and the 2026-12-10 MOBE authorization. Initial operational asset remains BTC. No new data provider, paid service, unrelated asset class, live order execution or production trading is authorized by this clarification.
+- **Documentation:** Owner Requirements, Decision Register, Task Board and AI Handoff updated to preserve this requirement and identify remaining work.
+
+### HIST-20261213-007 — Correct final-censored-setup regression fixture
+- **Date:** 2026-12-13.
+- **Finding:** The PR #7 Python CI run on the previous head failed one assertion in `test_production_replay_counts_only_evaluated_decisions_and_executes_risk_approved_setups`. The test expected the final eligible setup to be censored, but the fixture's final candle also touched the LONG stop, so the replay correctly recorded a fourth completed trade instead.
+- **Correction:** Changed only the final candle in the controlled fixture to a narrow range that touches neither stop nor target and leaves insufficient candles to reach signal expiry. This preserves the intended end-of-sample censoring scenario without changing production replay logic or weakening assertions.
+- **Commit:** `e2666fe96cdf8aa7c5fc5e7555a00d49f33a2b45`.
+- **Verification:** New Python and frontend PR checks were triggered on this code head. Results pending; do not claim CI pass until completed.
+- **Scope:** Regression-test fixture only. No strategy behavior, live execution, merge, staging deployment or production authorization changed.
+
+### HIST-20261213-008 — Correct venue-specific historical funding price basis
+- **Date:** 2026-12-13.
+- **Finding:** Review against the official venue documentation showed that a generic event-mark-price formula is incorrect for Hyperliquid. Hyperliquid's funding mechanics define payment using position size, oracle price and funding rate; its public `fundingHistory` response supplies the rate/time but not the historical oracle price. The current `metaAndAssetCtxs` endpoint's oracle price cannot be substituted for a historical event price. See [Hyperliquid funding mechanics](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding) and [perpetual info endpoint](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals).
+- **Binance distinction:** Binance USDⓈ-M `/fapi/v1/fundingRate` returns the mark price associated with each funding charge, along with funding time, rate and rate type; `/fapi/v1/fundingInfo` reports adjusted interval/cap/floor information. See [official Binance USDⓈ-M market-data documentation](https://developers.binance.info/en/docs/catalog/core-trading-derivatives-trading-usd-m-futures/api/rest-api/market-data).
+- **Correction:** Research specification now requires Hyperliquid historical oracle-price coverage (or account-specific actual funding ledger where appropriate) and Binance event mark price. If the correct reference price or schedule is missing, funding-adjusted PnL is unavailable/invalid; do not substitute mark for oracle or silently use zero.
+- **Implementation status:** Specification corrected; adapters, persistence, event coverage validation and cashflow implementation remain outstanding.
+- **Scope:** Documentation/mathematical correctness correction within existing BTC research scope. No new provider, paid service, asset, execution or production authorization.
+
+### HIST-20261213-009 — Venue-aware historical funding ingestion foundation
+- **Date:** 2026-12-13.
+- **Implementation:** Added `backend/nexus/domain/funding.py` with validated venue-specific funding events, strict price-basis enforcement, signed long/short cashflow calculation and conservative strict-interior position/event boundary semantics. Added Hyperliquid BTC `fundingHistory` ingestion and paginated Binance USDⓈ-M BTCUSDC `fundingRate` ingestion, preserving raw payload, retrieval time, rate type where supplied and the venue-correct price basis.
+- **Persistence:** Added `FundingEventRecord`, migration `0004_historical_funding_events`, database schema verification, and source-isolated repository save/load methods. Added domain, adapter and repository tests for sign handling, negative rates, missing/wrong price basis, event boundaries, pagination, source identity and persistence idempotency.
+- **Mathematical safeguards:** Hyperliquid events are stored without a reference price because the public `fundingHistory` endpoint does not include historical oracle price. The calculation refuses exact cashflow without the required oracle price. Binance uses the event mark price returned with each USDⓈ-M funding-history record.
+- **Verification:** On PR #7 head `8e1bdf7c072b6bafcfa5bbf3a64074b780a79092`, Python CI passed PostgreSQL migrations/schema verification, Ruff lint/format, strict MyPy, all 126 pytest tests and dependency audit. Frontend CI passed frontend tests, type-check/build, Chromium responsive/keyboard browser checks and production-authentication browser verification. Push-triggered Python CI was still pending at the time of this entry; PR checks passed.
+- **Remaining:** Complete funding schedule/event/reference-price coverage validation, source a verified historical Hyperliquid BTC oracle-price series or actual account-specific ledger where appropriate, integrate exact funding cashflows into replay/API, and add replay-level funding tests. Do not claim funding-adjusted historical PnL is complete yet.
+- **Scope:** Initial BTC research only. No additional provider, paid service, new asset, live order execution, production trading, PR merge or staging deployment was authorized.
+
+
+### HIST-20261213-010 — Causal quote execution primitives
+- **Date:** 2026-12-13.
+- **Implementation:** Added `backend/nexus/domain/quote_execution.py` with a validated venue-specific historical quote model, strictly chronological source-isolated quote selection at or before simulated order arrival, explicit maximum-age rejection, and conservative top-of-book execution prices.
+- **Side semantics:** LONG entry uses ask and LONG exit uses bid; SHORT entry uses bid and SHORT exit uses ask. The selector rejects future-only observations, stale observations, cross-venue quotes, naive timestamps and non-monotonic quote histories.
+- **Tests:** Added `tests/unit/test_quote_execution.py` covering causal timestamp selection, stale/missing data, source isolation, ordering and all four side/action combinations.
+- **Important boundary:** This is a tested domain primitive only. It is not yet wired into `replay_production_signal_series`; production replay still enters/exits using candle paths and fixed spread/slippage assumptions. No quote-cadence/freshness threshold has been selected because persisted quote coverage must first be measured. Top-of-book size is not a guarantee of fill capacity; partial fills, latency, stop/target order semantics and impact remain unimplemented.
+- **Verification:** Commits `599afe08c45e66cba1f9af8b120ccfa627d3e768` (implementation) and `df1365387b89ee623efe189c4ee42a608e60dcb5` (tests) were pushed to PR #7 branch. CI was triggered; results must be checked on the latest head before marking verified.
+- **Scope:** Initial BTC quantitative-research foundation only. No new provider, paid service, asset, merge, deployment, live order or production trading authorization.
+
+
+### HIST-20261213-011 — Harden causal quote validation
+- **Date:** 2026-12-13.
+- **Correction:** Quote selection now validates the entire supplied chronological history and venue provenance rather than stopping validation at the first future observation. Executable-price selection explicitly rejects unknown trade directions and order actions.
+- **Tests:** Added regression coverage for cross-venue data appearing after the arrival boundary and invalid direction/action values.
+- **Commits:** `c61e2a20da22fcb401b194ba9577390dcb4b0853` and `01a92aee7a0a03c09664caa86aaa1541e454c77d`.
+- **Verification:** Python CI for latest head was pending at documentation time. Do not mark verified until workflow completion.
+
+
+### HIST-20261213-012 — Event-driven quote execution evaluator foundation
+- **Date:** 2026-12-13.
+- **Implementation:** Added `backend/nexus/domain/quote_replay.py`, a standalone evaluator for timestamped quote paths. It selects a causal same-venue entry quote at simulated order arrival, applies LONG-entry ask / SHORT-entry bid fills, and triggers stop/target exits from the executable side of subsequent observations (LONG exit bid; SHORT exit ask). If no trigger occurs, it uses the latest fresh causal quote at expiry.
+- **Cost treatment:** Observed bid/ask already embeds spread, so the evaluator rejects a separate non-zero spread assumption to prevent double counting. It applies explicit per-side fees and adverse slippage; the existing flat funding assumption remains clearly separate and is not exact venue funding reconstruction.
+- **Safeguards:** Rejects future/stale/missing quotes, cross-venue histories, invalid timestamp ordering, negative latency and unaligned signal state. Missing or stale expiry data raises rather than fabricating a fill.
+- **Tests:** Added `tests/unit/test_quote_replay.py` for LONG/SHORT executable sides, stop/target behavior, expiry, latency, slippage/fees, spread double-counting and data-quality failures.
+- **Verification status:** Implemented; CI verification pending on the latest branch head. Do not mark verified until Ruff, format, strict MyPy, PostgreSQL checks, full pytest and dependency audit pass.
+- **Boundary:** This evaluator is a standalone domain foundation and is not yet integrated into `replay_production_signal_series` or the API. Existing production replay remains candle-based. It does not model queue position, partial fills, depth impact, maker/taker selection or liquidation.
+- **Scope:** Initial BTC quantitative-research scope only. No provider, paid service, new asset, PR merge, VPS deployment, live order or production trading authorization.
+
+### HIST-20261213-013 — Apply simulated latency to quote exits
+- **Date:** 2026-12-13.
+- **Correction:** The quote-path evaluator now applies the configured order latency to both entry and exit. A stop/target trigger is detected from a quote observation; the simulated exit fill is selected from the latest same-venue quote available at trigger time plus latency. Expiry exits are submitted at expiry and filled from the latest causal quote available at expiry plus latency.
+- **Tests:** Added a regression proving that an exit uses a newer quote observed during the exit-latency window, and adjusted expected exit timestamps for latency.
+- **Verification:** Python CI is pending on the latest code commit; do not mark verified until the complete workflow passes.
+- **Boundary:** The evaluator remains standalone and is not integrated into production replay/API. This models sampled quote observations, not exchange queue position, partial fills, guaranteed depth, or target-limit queue priority.
+
+### HIST-20261213-014 — Persisted historical quote retrieval for execution replay
+- **Date:** 2026-12-13.
+- **Implementation:** Added `MarketRepository.historical_execution_quotes()` to load BTC quote observations for exactly one requested venue, using the persisted `book_received_at` as the observation timestamp. Bounds are timezone-aware and end-exclusive; query limits are bounded and fail closed; rows are ordered and validated before returning domain quotes.
+- **Data integrity:** Legacy records without an explicit book receipt timestamp are excluded rather than assigned a synthetic time. Aggregate `bid_depth` / `ask_depth` retain their meaning in `HistoricalQuote`; they are not treated as guaranteed top-of-book executable size or proof of fill capacity.
+- **Tests:** Extended repository round-trip coverage to assert timestamps, bid/ask, depth, source isolation and empty results for another venue; added invalid-bound and invalid-limit tests.
+- **Verification:** CI pending for the latest commit; do not mark verified until PostgreSQL migration/schema checks, Ruff, strict MyPy, pytest, smoke tests and dependency audit pass.
+- **Boundary:** This makes persisted quote history available to research code; it does not yet connect `evaluate_quote_signal_path()` to `replay_production_signal_series()`. Production replay remains candle-based.
+
+### HIST-20261218-015 — Integrated quote-driven production BTC replay
+- **Date:** 2026-12-18.
+- **Implementation:** Added `backend/nexus/domain/quote_production_replay.py` with `replay_production_quote_signal_series()`. This is a separate production-signal research path that reuses the actual indicator calculation, signal generation, risk approval, open-position suppression and sequential portfolio accounting while evaluating approved trades against persisted same-venue quote observations.
+- **Execution semantics:** Signal snapshots use the latest fresh quote at or before the completed one-minute decision boundary. Entries use the latest causal quote at simulated order arrival; LONG entry is ask and exit is bid, SHORT entry is bid and exit is ask. Stop/target triggers and expiry fills use configured latency, with explicit fees and adverse slippage. Existing candle-based `replay_production_signal_series()` is unchanged as a comparison baseline.
+- **Funding safeguard:** The integrated quote path rejects non-zero static funding-bps assumptions. Exact funding must be calculated from event-specific venue rates and the correct reference-price basis. Hyperliquid public funding records without historical oracle prices cannot produce exact cashflow and must remain unavailable rather than use a substituted price.
+- **Tests:** Added `tests/unit/test_quote_production_replay.py` covering the integrated signal/risk/portfolio pipeline, quote stop exits, suppression while a position is open, censored end-of-sample coverage and rejection of static funding assumptions.
+- **Verification status:** The previous CI exposed two strict-MyPy source-type errors in quote replay; both were corrected by passing the validated `Source` value to causal quote selection. The latest integrated implementation and tests are not yet CI-verified. Recheck the latest branch-head Python and frontend workflows before claiming verification.
+- **Limitations:** This is sampled top-of-book research, not guaranteed exchange execution. It does not model queue position, target-limit priority, partial fills, market impact, liquidation or intratrade mark-to-market drawdown. It is not exposed as a live order path or API execution facility.
+- **Scope:** BTC quantitative research within existing authorization. No new provider, paid service, asset, merge, VPS deployment, live order or production trading authorization.
+
+
+## HIST-20261218-016 — Timestamped market catalyst assessment foundation
+
+- **Owner context:** The BTC intelligence system must not rely on charts alone. Material news, technology/security developments, regulation, macro events and geopolitical catalysts can change crypto-market expectations and trigger volatility before conventional technical indicators fully react.
+- **Implementation:** Added `backend/nexus/domain/catalysts.py` with immutable `MarketCatalyst` and `CatalystAssessment` records plus `assess_catalysts()`. Events retain publisher, source URL, publication and observation timestamps, event identity, direction, severity, BTC relevance, source reliability, verification status and concise summary.
+- **Causal availability:** Assessment is explicitly `as_of`; events published or observed after that timestamp are excluded. Naive timestamps, future observation before publication, invalid scores, duplicate event IDs and invalid verification/direction values fail closed.
+- **Evidence handling:** Reports are deduplicated per event and publisher, while independent publishers can corroborate the same event. Repeated articles from one publisher do not inflate corroboration. Unverified, disputed and false reports receive progressively lower weight; false claims contribute no directional weight. Catalyst influence decays with a configurable half-life.
+- **Conflicting evidence:** Material bullish and bearish catalyst weights can yield `CONFLICTED`; the function does not force a long/short interpretation. The normalized score is an evidence-prioritisation heuristic, not a predicted return or a calibrated trading probability.
+- **Tests:** Added `tests/unit/test_catalysts.py` for bearish/bullish bias, as-of exclusion, publisher deduplication, independent corroboration, conflict, verification discounting and invalid data.
+- **Current boundary:** This is a domain foundation only. No news provider, RSS/API ingestion, NLP/LLM extraction, fact-checking workflow, historical catalyst database, live monitoring or signal-fusion integration has yet been implemented. The supplied event labels are trusted structured inputs; future ingestion must verify them and preserve original evidence/provenance.
+- **Authorization:** Work remains within the existing BTC research scope and no-cost/public-source constraint. No paid data provider, new service, VPS deployment, PR merge, live order or production trading is authorized.
+
+
+## HIST-20261218-017 — Bounded public RSS/Atom feed parser
+
+- **Implementation:** Added `backend/nexus/infrastructure/news/feed_parser.py` and the news infrastructure package. `parse_news_feed()` parses RSS 2.0 and Atom 1.0 XML bytes without performing network access.
+- **Preserved fields:** Publisher, stable article identity (GUID/Atom ID or URL fallback), title, HTTP(S) article URL, source publication timestamp and caller-supplied first-observed timestamp; bounded summary text and explicit skipped-entry count.
+- **Data-quality/security behavior:** Requires timezone-aware observation and publication times, excludes future-dated entries, rejects oversized payloads, DTD/entity declarations, malformed XML, unsupported roots, credential-bearing/non-HTTP URLs and invalid configured limits. Malformed or duplicate individual entries are skipped and counted; no missing publication timestamp is fabricated.
+- **Tests:** Added `tests/unit/test_news_feed_parser.py` for RSS/Atom parsing, timestamp preservation, future/malformed entry handling, URL validation, duplicate identities, DTD/entity rejection, XML errors and bounds.
+- **Boundary:** This is a parser only. It does not fetch feeds, follow redirects, persist articles, classify catalysts, verify facts or connect news to trading signals. Network retrieval must separately enforce source allowlists, redirect validation, strict timeouts, response-size limits, retry/backoff and rate limits.
+- **Authorization:** Public/no-cost news ingestion research within BTC scope. No paid provider, new service, VPS deployment, PR merge, live order or production trading is authorized.
