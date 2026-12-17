@@ -490,3 +490,14 @@ Added `backend/nexus/domain/catalysts.py`:
 - Tests: `tests/unit/test_catalysts.py` covers causality, corroboration, duplicate suppression, conflicting events, verification weighting and validation.
 
 **Important:** This is not yet a working news feed. No external source adapter, RSS polling, article extraction, fact-checking, NLP/LLM classification, persistent event store or production signal integration exists yet. Do not wire unverified raw headlines directly into the signal engine. Next steps are no-cost public-source ingestion with provenance and source-health controls, deterministic event normalization, historical point-in-time replay, then multi-factor signal fusion. No paid provider or new service without owner approval.
+
+
+## Public news-feed parsing foundation (2026-12-18)
+
+Added `backend/nexus/infrastructure/news/feed_parser.py` and `backend/nexus/infrastructure/news/__init__.py`.
+- `parse_news_feed(payload, publisher=..., observed_at=...)` parses RSS 2.0 and Atom 1.0 bytes without network access.
+- Preserves stable article identity, title, HTTP(S) URL, publisher, publication timestamp and first-seen timestamp; returns an explicit skipped-entry count.
+- Bounded to 1 MB and 200 entries by default; rejects DTD/entity declarations, invalid XML, unsafe URL schemes/embedded credentials, missing or timezone-naive timestamps, future-dated entries and invalid bounds. Malformed/duplicate entries are skipped and counted.
+- Tests: `tests/unit/test_news_feed_parser.py` covers RSS, Atom, namespace handling, timestamps, future/malformed records, URL safety, duplicates and payload limits.
+
+This is not yet a connected news feed. There is no HTTP fetcher, source registry, polling scheduler, persistence, article extraction, fact verification or catalyst classification. Before network retrieval, implement strict allowlisted sources, safe redirect validation, bounded response bodies, timeouts, rate-limit/retry behavior and source-health monitoring. Keep raw article evidence and first-seen times for point-in-time backtesting.
