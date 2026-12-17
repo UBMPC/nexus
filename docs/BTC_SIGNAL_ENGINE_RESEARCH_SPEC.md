@@ -280,3 +280,10 @@ The first domain foundation is `backend/nexus/domain/catalysts.py`:
 5. Only then fuse catalyst evidence with technical, order-book, derivatives, liquidity and macro features. A catalyst may raise risk, suspend entries or strengthen/oppose a setup, but must not bypass configured risk controls. If evidence is stale, unverified or conflicting, the system should lower confidence or return NO TRADE.
 
 **Current status:** The domain assessment primitive and deterministic tests exist. News ingestion, extraction/verification, persistence, monitoring, historical event replay and integration into the production signal path remain unimplemented. This foundation alone must not be described as news-aware live signals. No paid provider or new service is authorized.
+
+
+## 14. Public news feed ingestion boundary — 2026-12-18
+
+Added a network-independent RSS 2.0 / Atom 1.0 parser at `backend/nexus/infrastructure/news/feed_parser.py`. It preserves publisher identity, article GUID/Atom ID (or URL fallback), title, HTTP(S) URL, publication timestamp and caller-supplied first-observed timestamp. It returns malformed/future/duplicate entry counts rather than inventing data. Payload size and entry count are bounded; DTD/entity declarations, malformed XML, unsafe URL schemes, credential-bearing URLs, missing publication times and timezone-naive timestamps are rejected or skipped as appropriate.
+
+The parser intentionally does not fetch URLs. A future fetcher must use an explicit source allowlist, validate every redirect and final destination, enforce connect/read timeouts and response-size limits, apply rate limits and retry/backoff, record retrieval/first-seen times, and expose feed health/polling lag. Do not build a general arbitrary-URL fetch endpoint. Persist raw article provenance and corrections/retractions before deriving normalized catalysts. News classification and signal fusion remain separate, later stages; this parser alone does not make the BTC signal engine news-aware.
