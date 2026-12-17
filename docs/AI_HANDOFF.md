@@ -479,3 +479,14 @@ Integration coverage is in `tests/unit/test_quote_production_replay.py`. It test
 **CI correction:** The CI run on commit `632c12a` passed PostgreSQL migration/schema checks, Ruff lint and Ruff formatting, but strict MyPy identified two incorrect `str` arguments where the validated `Source` literal should be passed into `select_causal_quote()`. Corrected both call sites in `quote_replay.py` in commit `88196e81340e94ca64a6a1a3808703ad2cc966fc`. The new integrated replay and test commits follow that fix. Latest branch-head CI still needs to complete before verification can be claimed.
 
 **Limitations remain:** sampled top-of-book only; no queue position, guaranteed fill capacity, target-limit priority, partial fills, market impact, liquidation or intratrade mark-to-market drawdown. No API exposure, live order or deployment is authorized. See HIST-20261218-015 and the Task Board.
+
+
+## Timestamped news and market catalyst foundation (2026-12-18)
+
+Added `backend/nexus/domain/catalysts.py`:
+- `MarketCatalyst` stores event identity, publisher/source URL, publication and observation timestamps, directional assessment, severity, BTC relevance, source reliability, verification status and summary.
+- `assess_catalysts(events, as_of=...)` excludes events not yet published/observed at the decision time, applies configurable time decay, discounts unverified/disputed/false reports, deduplicates repeated reporting per publisher, and allows independent publishers to corroborate one event.
+- Material bullish/bearish opposition can produce `CONFLICTED`; this layer does not force a direction. The score is an evidence-prioritisation heuristic, not a return forecast or calibrated probability.
+- Tests: `tests/unit/test_catalysts.py` covers causality, corroboration, duplicate suppression, conflicting events, verification weighting and validation.
+
+**Important:** This is not yet a working news feed. No external source adapter, RSS polling, article extraction, fact-checking, NLP/LLM classification, persistent event store or production signal integration exists yet. Do not wire unverified raw headlines directly into the signal engine. Next steps are no-cost public-source ingestion with provenance and source-health controls, deterministic event normalization, historical point-in-time replay, then multi-factor signal fusion. No paid provider or new service without owner approval.
