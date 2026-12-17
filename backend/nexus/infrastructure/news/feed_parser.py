@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from email.utils import parsedate_to_datetime
-from math import isfinite
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
@@ -110,16 +109,15 @@ def parse_news_feed(
 
     root_name = _local_name(root.tag)
     if root_name == "rss":
-        container = next(
+        channel = next(
             (child for child in root if _local_name(child.tag) == "channel"),
             None,
         )
-        if container is None:
+        if channel is None:
             raise ValueError("RSS feed has no channel")
-        entries = [child for child in container if _local_name(child.tag) == "item"]
+        entries = [child for child in channel if _local_name(child.tag) == "item"]
         atom = False
     elif root_name == "feed":
-        container = root
         entries = [child for child in root if _local_name(child.tag) == "entry"]
         atom = True
     else:
@@ -136,11 +134,10 @@ def parse_news_feed(
             article_id = _child_text(entry, "guid") if not atom else _child_text(entry, "id")
             article_url = _validate_http_url(article_url)
             article_id = article_id or article_url
-            published_text = (
-                _child_text(entry, "published") or _child_text(entry, "updated")
-                if atom
-                else _child_text(entry, "pubdate")
-            )
+            if atom:
+                published_text = _child_text(entry, "published") or _child_text(entry, "updated")
+            else:
+                published_text = _child_text(entry, "pubdate")
             published_at = _parse_timestamp(published_text)
             if not title or len(title) > MAX_TITLE_LENGTH:
                 raise ValueError("Feed title is missing or too long")
