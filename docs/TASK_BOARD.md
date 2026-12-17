@@ -509,3 +509,13 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [ ] Measure actual persisted quote cadence, stale gaps and venue coverage before choosing operational freshness/latency defaults.
 - [ ] Add exact venue funding cashflows, intratrade mark-to-market drawdown, margin/liquidation constraints and depth/partial-fill modelling only after data requirements are met.
 - [ ] Expose this replay path through a research API only after data coverage and execution semantics are validated; it is not a live order path.
+
+
+### Timestamped BTC news and catalyst intelligence foundation — 2026-12-18
+- [x] Add immutable, source-attributed catalyst records with publication/observation timestamps, BTC relevance, severity, source reliability and explicit verification status.
+- [x] Add an as-of assessment function that excludes information not yet published/observed, decays stale catalysts, discounts unverified/disputed/false claims, deduplicates repeat reporting by publisher and preserves independent corroboration.
+- [x] Detect materially conflicting bullish/bearish event evidence and report `CONFLICTED` rather than forcing a directional conclusion.
+- [x] Add deterministic tests for causality, source corroboration, duplicate suppression, verification weighting, conflict and invalid data.
+- [ ] Connect no-cost public news/event ingestion with provenance, polling cadence, retry/rate-limit handling and source-health monitoring; no new paid provider without owner authorization.
+- [ ] Add event classification and factual verification pipeline, then replay catalyst availability against historical market data without look-ahead.
+- [ ] Integrate catalyst assessments into a separate multi-factor signal-fusion layer only after news ingestion and historical event-time coverage are validated. Do not allow unverified headlines to override risk controls or produce live orders.
