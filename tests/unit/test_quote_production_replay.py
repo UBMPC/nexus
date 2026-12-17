@@ -1,7 +1,10 @@
 from datetime import UTC, datetime, timedelta
 
+import pytest
+
+from nexus.domain.indicators import IndicatorSet
 from nexus.domain.backtesting import ExecutionCostModel
-from nexus.domain.market_data import Candle
+from nexus.domain.market_data import Candle, MarketSnapshot
 from nexus.domain.quote_execution import HistoricalQuote
 from nexus.domain.quote_production_replay import replay_production_quote_signal_series
 from nexus.domain.risk import RiskConfig
@@ -9,7 +12,7 @@ from nexus.domain.signals import TradingSignal
 
 
 def test_quote_replay_integrates_real_signal_risk_and_portfolio_pipeline(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     start = datetime(2026, 1, 1, tzinfo=UTC)
     candles = tuple(
@@ -35,7 +38,9 @@ def test_quote_replay_integrates_real_signal_risk_and_portfolio_pipeline(
         for index, candle in enumerate(candles)
     )
 
-    def directional_signal(snapshot, _indicators) -> TradingSignal:
+    def directional_signal(
+        snapshot: MarketSnapshot, _indicators: IndicatorSet
+    ) -> TradingSignal:
         return TradingSignal(
             instrument=snapshot.instrument,
             source=snapshot.source,
@@ -82,14 +87,12 @@ def test_quote_replay_integrates_real_signal_risk_and_portfolio_pipeline(
     assert len(result.trades) == 3
     assert all(trade.exit_reason == "STOP" for trade in result.trades)
     assert result.portfolio_summary.trade_count == 3
-    assert result.portfolio_trades[0].notional == 2_000.0
+    assert result.portfolio_trades[0].notional == pytest.approx(2_000.0)
 
 
 def test_quote_replay_rejects_static_funding_assumptions() -> None:
-    from pytest import raises
-
     start = datetime(2026, 1, 1, tzinfo=UTC)
-    with raises(ValueError, match="event-specific funding"):
+    with pytest.raises(ValueError, match="event-specific funding"):
         replay_production_quote_signal_series(
             (),
             (),
