@@ -2,8 +2,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from nexus.domain.indicators import IndicatorSet
 from nexus.domain.backtesting import ExecutionCostModel
+from nexus.domain.indicators import IndicatorSet
 from nexus.domain.market_data import Candle, MarketSnapshot
 from nexus.domain.quote_execution import HistoricalQuote
 from nexus.domain.quote_production_replay import replay_production_quote_signal_series
@@ -91,7 +91,6 @@ def test_quote_replay_integrates_real_signal_risk_and_portfolio_pipeline(
 
 
 def test_quote_replay_rejects_static_funding_assumptions() -> None:
-    start = datetime(2026, 1, 1, tzinfo=UTC)
     with pytest.raises(ValueError, match="event-specific funding"):
         replay_production_quote_signal_series(
             (),
