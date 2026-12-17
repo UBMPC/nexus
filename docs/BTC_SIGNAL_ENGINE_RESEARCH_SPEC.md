@@ -236,7 +236,7 @@ Implemented `backend/nexus/domain/quote_execution.py` as a standalone, tested fo
 - Apply side-correct marketable top-of-book prices: LONG entry ask / exit bid; SHORT entry bid / exit ask.
 - Tests cover causal selection, data-quality rejection and all four side/action combinations.
 
-**Not yet integrated:** `replay_production_signal_series` still uses candle-next-open fills and fixed spread/slippage assumptions. Do not describe the replay as quote-level or execution-realistic. First measure actual persisted quote cadence and coverage; then integrate with defensible latency and stop/target semantics. Top-of-book depth alone does not establish fill capacity or partial-fill behavior.
+**Integration status (2026-12-18):** A separate `replay_production_quote_signal_series()` path now reuses actual indicator calculation, signal generation, risk approval, open-position suppression and sequential portfolio accounting while using causal same-venue quote execution. The original `replay_production_signal_series()` remains candle-next-open based as a comparison baseline. The new path is a sampled top-of-book research approximation, not exchange-execution realism: it does not establish queue position, fill capacity, partial fills, market impact, target-limit priority or liquidation. Latest CI must pass before this integration is considered verified. Actual quote cadence and stale-gap coverage still need measurement before defaults are operationally calibrated.
 
 
 ### Event-driven quote-path evaluator foundation — 2026-12-13
@@ -247,3 +247,15 @@ This evaluator is a standalone research component and is **not yet integrated** 
 The configured latency is applied to both entry and exit. Stop/target trigger detection occurs on an observed quote; the exit fill uses the latest causal quote available at trigger time plus latency. An expiry exit is submitted at expiry and uses the latest quote available at expiry plus latency. This is a sampled top-of-book approximation, not queue-position or depth-guaranteed execution.
 
 Historical quote retrieval is available through `MarketRepository.historical_execution_quotes()`. It loads one venue only, uses explicit `book_received_at`, applies timezone-aware start / exclusive-end bounds and a hard limit, validates chronological observations, and excludes legacy rows without explicit book timestamps. Stored bid/ask depth remains aggregate depth; it is not a guaranteed fill-size measure. This repository layer is not yet wired into production replay, which remains candle-based.
+
+### Integrated quote-driven BTC replay path — 2026-12-18
+
+`backend/nexus/domain/quote_production_replay.py` provides `replay_production_quote_signal_series()`, a separate research replay that:
+- Builds signal snapshots from the latest fresh, causal quote at or before the completed one-minute decision boundary.
+- Reuses production indicator calculation, signal generation, risk approval and open-position suppression.
+- Evaluates risk-approved signals using causal same-venue quote fills, configured order latency, side-correct bid/ask, fees and adverse slippage.
+- Accounts for sequential portfolio sizing and equity from actual simulated quote fills; missing/stale post-entry quote coverage is censored, not filled with synthetic prices.
+- Rejects non-zero static funding-bps assumptions. Exact funding requires event-specific venue records and the correct timestamped price basis; Hyperliquid funding history without historical oracle price cannot be converted into exact cashflow.
+- Leaves the original candle-based replay unchanged for side-by-side comparison.
+
+This path is not a live-order path and is not yet a production execution claim. Quote observations are sampled snapshots, not full order-book event streams. Queue position, limit-order priority, partial fills, market impact, liquidation and intratrade mark-to-market drawdown remain outside the model. CI verification and quote-coverage measurement are still required before drawing strategy conclusions.
