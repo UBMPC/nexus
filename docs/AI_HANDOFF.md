@@ -463,3 +463,19 @@ Latency is applied at both sides of the simulated round trip: entry uses the quo
 
 ### Historical quote repository access
 `MarketRepository.historical_execution_quotes(source, start_at, end_at, limit=...)` now returns venue-isolated `HistoricalQuote` rows ordered by explicit `book_received_at`, with an exclusive end bound and a hard query limit. Legacy rows missing the book timestamp are excluded rather than backfilled with a made-up observation time. `bid_depth` / `ask_depth` are preserved as aggregate depth, not treated as guaranteed executable size. Repository tests cover timestamp/depth round-trip, source isolation, invalid bounds and limits. CI verification is pending. This retrieval method does not itself integrate the standalone quote evaluator into production replay.
+
+## Integrated quote-driven production BTC replay — 2026-12-18
+
+A separate production-signal replay path is now implemented in `backend/nexus/domain/quote_production_replay.py`:
+- Public entry point: `replay_production_quote_signal_series(candles, quotes, *, source, risk_config, costs, order_latency, max_quote_age, max_book_age_seconds=10.0)`.
+- It reuses the actual indicator calculation, signal generation and risk evaluation. Signal snapshots are built from the latest fresh same-venue quote observed at or before each completed one-minute candle boundary.
+- Risk-approved signals are passed to `evaluate_quote_signal_path()`, using causal quote fills, LONG ask/bid and SHORT bid/ask semantics, entry and exit latency, fees and adverse slippage.
+- Position suppression and sequential portfolio sizing/accounting are retained. Quote data gaps that prevent a causal entry/exit are counted as censored rather than fabricated.
+- Existing `replay_production_signal_series()` remains unchanged and candle-based, preserving a comparison baseline.
+- Non-zero static `funding_bps_long` is rejected in this path. Exact venue funding must be event-specific; Hyperliquid public funding history without timestamp-matched historical oracle price cannot support exact cashflow.
+
+Integration coverage is in `tests/unit/test_quote_production_replay.py`. It tests the integrated signal/risk/portfolio path, stop exits, suppression while open, end-of-sample censoring and rejection of static funding assumptions.
+
+**CI correction:** The CI run on commit `632c12a` passed PostgreSQL migration/schema checks, Ruff lint and Ruff formatting, but strict MyPy identified two incorrect `str` arguments where the validated `Source` literal should be passed into `select_causal_quote()`. Corrected both call sites in `quote_replay.py` in commit `88196e81340e94ca64a6a1a3808703ad2cc966fc`. The new integrated replay and test commits follow that fix. Latest branch-head CI still needs to complete before verification can be claimed.
+
+**Limitations remain:** sampled top-of-book only; no queue position, guaranteed fill capacity, target-limit priority, partial fills, market impact, liquidation or intratrade mark-to-market drawdown. No API exposure, live order or deployment is authorized. See HIST-20261218-015 and the Task Board.
