@@ -108,7 +108,7 @@ def evaluate_quote_signal_path(
             exit_arrival_at = quote.observed_at + order_latency
             fill_quote = select_causal_quote(
                 quotes,
-                source=signal.source,
+                source=source,
                 order_arrival_at=exit_arrival_at,
                 max_age=max_quote_age,
             )
