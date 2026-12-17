@@ -479,7 +479,7 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [x] Add conservative side-correct top-of-book price selection: LONG entry ask/exit bid; SHORT entry bid/exit ask.
 - [x] Add deterministic unit tests for causal selection, stale/missing quote rejection, venue isolation, ordering and all four bid/ask execution sides.
 - [ ] Measure persisted quote cadence and coverage before integrating the primitive into replay or choosing a freshness threshold.
-- [ ] Integrate quote-level fills into production replay, including order-arrival latency and explicit stop/target execution semantics. Current production replay remains candle-next-open based.
+- [x] Integrate quote-level fills into a separate production BTC replay entry point, reusing the actual indicator, signal-generation and risk-approval pipeline with causal same-venue quote execution. Existing candle replay remains available as a comparison baseline.
 
 - [x] Harden quote selection to validate the complete supplied history (including records after arrival) and reject unsupported direction/action values; added regression tests. CI verification pending on latest branch head.
 
@@ -492,9 +492,20 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [x] Add tests for LONG/SHORT entry and exit sides, stop/target triggers, expiry marking, latency, stale/future/cross-venue data, spread double-counting and explicit costs.
 - [ ] Verify latest Python CI, strict typing and tests before marking this implementation verified.
 - [ ] Measure persisted quote cadence/depth coverage and calibrate latency/freshness assumptions from real collected data.
-- [ ] Integrate this evaluator into production replay only after data coverage and trigger/limit-order semantics are validated. Existing replay remains candle-based; this standalone evaluator is not yet used by production replay or the API.
+- [x] Add `replay_production_quote_signal_series()` as a separate integrated research path; preserve the existing candle replay unchanged for side-by-side comparison. Integration tests cover signal/risk execution, position suppression, censored quote coverage and portfolio accounting.
 - [ ] Add depth-aware partial-fill and impact modelling only where historical data supports it.
 - [x] Apply the configured order latency to both entry and exit: after a stop/target trigger, select the latest causal quote at simulated exit arrival; at expiry, submit the exit at expiry and select the latest quote available at expiry plus latency. Added regression coverage for the exit-latency window.
 - [x] Add source-isolated `historical_execution_quotes()` persistence retrieval using explicit book-receipt timestamps, exclusive end bounds, bounded queries, chronological validation and fail-closed handling; legacy rows without a book timestamp are excluded rather than assigned synthetic times.
 - [x] Preserve aggregate bid/ask depth semantics in the quote domain model; these fields are not represented as guaranteed executable top-level size.
-- [ ] Verify this persistence/retrieval extension and the complete quote suite in CI; do not mark verified until all checks pass.
+- [ ] Verify the integrated quote replay and complete quote suite in CI, including strict MyPy and all tests; do not mark verified until all checks pass.
+
+### Integrated quote-driven production BTC replay — 2026-12-18
+- [x] Add `replay_production_quote_signal_series()` as a separate path that reuses real indicator calculation, signal generation, risk approval, open-position suppression and sequential portfolio accounting.
+- [x] Feed signal generation from fresh causal same-venue quote snapshots and evaluate approved setups using quote-level bid/ask fills, configured entry/exit latency, explicit fees and adverse slippage.
+- [x] Preserve the candle-based production replay unchanged as a comparison baseline; do not silently change its execution assumptions.
+- [x] Reject static funding-bps assumptions in the quote-driven path until event-specific venue funding can be calculated exactly. Hyperliquid events without historical oracle prices remain ineligible for exact funding cashflow.
+- [x] Add an integration test for the real signal/risk/portfolio pipeline, stop exits, position suppression and a censored end-of-sample setup.
+- [ ] Pass strict MyPy, full pytest, PostgreSQL checks, smoke tests and dependency audit on the latest PR head.
+- [ ] Measure actual persisted quote cadence, stale gaps and venue coverage before choosing operational freshness/latency defaults.
+- [ ] Add exact venue funding cashflows, intratrade mark-to-market drawdown, margin/liquidation constraints and depth/partial-fill modelling only after data requirements are met.
+- [ ] Expose this replay path through a research API only after data coverage and execution semantics are validated; it is not a live order path.
