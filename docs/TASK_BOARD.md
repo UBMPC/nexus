@@ -519,3 +519,12 @@ The owner clarified that the target is a strong integrated trading-analysis syst
 - [ ] Connect no-cost public news/event ingestion with provenance, polling cadence, retry/rate-limit handling and source-health monitoring; no new paid provider without owner authorization.
 - [ ] Add event classification and factual verification pipeline, then replay catalyst availability against historical market data without look-ahead.
 - [ ] Integrate catalyst assessments into a separate multi-factor signal-fusion layer only after news ingestion and historical event-time coverage are validated. Do not allow unverified headlines to override risk controls or produce live orders.
+
+
+### Public RSS/Atom news-feed parsing foundation — 2026-12-18
+- [x] Add a bounded, network-independent parser for RSS 2.0 and Atom 1.0 feeds using standard-library XML parsing.
+- [x] Preserve publisher, article identity, canonical HTTP(S) URL, publication timestamp and first-observed timestamp.
+- [x] Reject oversized feeds, DTD/entity declarations, invalid XML, credential-bearing/non-HTTP URLs and invalid timestamp/limit configuration; skip malformed, duplicate and future-dated entries with an explicit skipped count.
+- [x] Add deterministic parser tests for RSS, Atom namespaces, first-seen time, malformed/future entries, unsafe URLs, duplicate IDs and payload bounds.
+- [ ] Implement controlled network retrieval with source allowlists, strict timeouts, redirect validation, response-size limits, retry/backoff and rate-limit handling; parser itself deliberately performs no network access.
+- [ ] Persist raw feed/article provenance and normalized event links; add source-health and polling-lag monitoring.
