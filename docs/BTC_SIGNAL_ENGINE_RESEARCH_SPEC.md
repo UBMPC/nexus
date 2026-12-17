@@ -259,3 +259,24 @@ Historical quote retrieval is available through `MarketRepository.historical_exe
 - Leaves the original candle-based replay unchanged for side-by-side comparison.
 
 This path is not a live-order path and is not yet a production execution claim. Quote observations are sampled snapshots, not full order-book event streams. Queue position, limit-order priority, partial fills, market impact, liquidation and intratrade mark-to-market drawdown remain outside the model. CI verification and quote-coverage measurement are still required before drawing strategy conclusions.
+
+
+## 13. Timestamped news and market catalyst intelligence — 2026-12-18
+
+Nexus BTC signals must incorporate more than chart and derivatives data. Relevant event classes include protocol/security developments, exchange and custody incidents, regulation, institutional flows, macroeconomic releases, central-bank policy, geopolitics and major technology breakthroughs. A catalyst may alter market expectations before the price chart fully reflects the event.
+
+The first domain foundation is `backend/nexus/domain/catalysts.py`:
+- Each structured event carries an event key, publisher and source URL, publication timestamp, first-observed timestamp, directional assessment, severity, BTC relevance, source reliability, verification status and summary.
+- `assess_catalysts(..., as_of=...)` enforces point-in-time availability: no event published or observed after the decision timestamp can influence the assessment.
+- Reports are deduplicated per event/publisher, while independent publishers corroborate one event. Verification state and source reliability affect weight; false reports contribute zero directional weight. A configurable exponential half-life reduces stale-event influence.
+- Opposing material event evidence produces `CONFLICTED` rather than a forced long/short bias. The score and confidence are transparent heuristics only; they are not expected returns, calibrated probabilities or proof of causality.
+
+### Required next stages
+
+1. Add no-cost public-source adapters for primary announcements, official regulatory/macro calendars and reputable news/RSS sources. Persist original URL, publisher, publication time, first-seen time, retrieval time, raw evidence hash and normalized event identity. Monitor polling lag, failures, rate limits and source health.
+2. Separate claims from facts. Verify important claims against primary sources and independent reporting; preserve corrections, retractions and disputed status. Never infer that an AI/cryptography headline means Bitcoin signatures have actually been broken without technical evidence.
+3. Classify asset relevance, catalyst category, direction, severity, expected time horizon and uncertainty. Keep source reliability separate from claim verification and estimated market impact.
+4. Backtest with point-in-time event availability, not today's corrected article text or hindsight labels. Measure event-to-market reaction windows, volatility, liquidity, derivatives and cross-market confirmation; account for duplicate syndication and delayed publication.
+5. Only then fuse catalyst evidence with technical, order-book, derivatives, liquidity and macro features. A catalyst may raise risk, suspend entries or strengthen/oppose a setup, but must not bypass configured risk controls. If evidence is stale, unverified or conflicting, the system should lower confidence or return NO TRADE.
+
+**Current status:** The domain assessment primitive and deterministic tests exist. News ingestion, extraction/verification, persistence, monitoring, historical event replay and integration into the production signal path remain unimplemented. This foundation alone must not be described as news-aware live signals. No paid provider or new service is authorized.
