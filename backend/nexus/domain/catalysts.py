@@ -34,6 +34,16 @@ class MarketCatalyst:
             raise ValueError("Catalyst source attribution is required")
         if not self.summary.strip():
             raise ValueError("Catalyst summary must not be empty")
+        if self.direction not in ("BULLISH", "BEARISH", "NEUTRAL"):
+            raise ValueError("Catalyst direction is invalid")
+        if self.verification not in (
+            "VERIFIED",
+            "CORROBORATED",
+            "UNVERIFIED",
+            "DISPUTED",
+            "FALSE",
+        ):
+            raise ValueError("Catalyst verification status is invalid")
         if self.published_at.tzinfo is None or self.observed_at.tzinfo is None:
             raise ValueError("Catalyst timestamps must be timezone-aware")
         if self.observed_at < self.published_at:
@@ -66,11 +76,12 @@ def assess_catalysts(
     minimum_absolute_score: float = 0.08,
     conflict_ratio: float = 0.55,
 ) -> CatalystAssessment:
-    """Aggregate only information available by as_of, deduplicating one event.
+    """Aggregate only information available by as_of, deduplicating reports.
 
-    Scores are a transparent prioritisation heuristic, not a return forecast.
-    A model or analyst supplies event direction/severity/relevance; this function
-    does not infer facts from headlines or claim causal price prediction.
+    Repeated articles from one publisher count once per event. Independent
+    publishers can corroborate the same event without treating it as multiple
+    separate market catalysts. Scores prioritise evidence; they are not a
+    return forecast and do not infer facts from raw headlines.
     """
     if as_of.tzinfo is None:
         raise ValueError("Assessment timestamp must be timezone-aware")
@@ -81,7 +92,7 @@ def assess_catalysts(
     if not isfinite(conflict_ratio) or not 0 <= conflict_ratio <= 1:
         raise ValueError("Conflict ratio must be between zero and one")
 
-    unique: dict[str, MarketCatalyst] = {}
+    reports: dict[tuple[str, str], MarketCatalyst] = {}
     seen_ids: set[str] = set()
     for event in events:
         event.validate()
@@ -90,18 +101,20 @@ def assess_catalysts(
         seen_ids.add(event.event_id)
         if event.published_at > as_of or event.observed_at > as_of:
             continue
-        current = unique.get(event.event_key)
+        key = (event.event_key, event.publisher.casefold().strip())
+        current = reports.get(key)
         if current is None or (
             event.source_reliability * event.severity * event.btc_relevance
             > current.source_reliability * current.severity * current.btc_relevance
         ):
-            unique[event.event_key] = event
+            reports[key] = event
 
     weighted_direction = 0.0
     total_weight = 0.0
     bullish_weight = 0.0
     bearish_weight = 0.0
     publishers: set[str] = set()
+    event_keys: set[str] = set()
     rationale: list[str] = []
 
     verification_weight: dict[Verification, float] = {
@@ -111,7 +124,8 @@ def assess_catalysts(
         "DISPUTED": 0.1,
         "FALSE": 0.0,
     }
-    for event in unique.values():
+    for event in reports.values():
+        event_keys.add(event.event_key)
         age_minutes = max(0.0, (as_of - event.published_at).total_seconds() / 60.0)
         decay = exp(-0.6931471805599453 * age_minutes / half_life_minutes)
         weight = (
@@ -161,7 +175,7 @@ def assess_catalysts(
         bias=bias,
         impact_score=max(-1.0, min(1.0, score)),
         confidence=max(0.0, min(1.0, confidence)),
-        event_count=len(unique),
+        event_count=len(event_keys),
         independent_publishers=len(publishers),
         rationale=tuple(rationale),
     )
